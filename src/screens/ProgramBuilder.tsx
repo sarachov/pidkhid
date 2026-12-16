@@ -294,7 +294,7 @@ export function ProgramBuilder({
                 <View style={[b.row, phone && b.rowPhone]}>
                   <Text style={[b.rowNum, phone && { width: 16 }, { color: day.color }]}>{i + 1}</Text>
                   <Tap onPress={() => ex && setOpenEx(openEx === bl.ids[0] ? null : bl.ids[0])} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 }} accessibilityRole="button" accessibilityLabel={tr("Як виконувати: {0}", ex?.name ?? bl.ids[0])}>
-                  {ex ? <ExerciseThumb ex={ex} width={phone ? 42 : 52} animated={openEx !== bl.ids[0]} /> : null}
+                  {ex ? <ExerciseThumb ex={ex} width={phone ? 42 : 52} /> : null}
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={b.rowName} numberOfLines={2}>{ex?.name ?? bl.ids[0]}</Text>
                     <Text style={b.rowMeta} numberOfLines={1}>
@@ -388,7 +388,7 @@ export function ProgramBuilder({
                     <View style={b.result}>
                       {/* натиснув на вправу — бачиш, як її робити; «+» — додає в день */}
                       <Tap onPress={() => setPeek(peek === e.id ? null : e.id)} style={b.resultMain} accessibilityRole="button" accessibilityLabel={tr("Як виконувати: {0}", e.name)}>
-                        <ExerciseThumb ex={e} width={48} animated={peek === e.id} />
+                        <ExerciseThumb ex={e} width={48} />
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <Text style={[b.resultText, (has || isAlt) && { color: colors.muted }]} numberOfLines={2}>{e.name}</Text>
                           {isAlt ? <Text style={b.rowMeta} numberOfLines={1}>{tr("Заміна для: {0}", alt?.name ?? main ?? '')}</Text> : null}

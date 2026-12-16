@@ -486,7 +486,7 @@ function ExerciseCard({
   return (
     <Card style={[st.card, allDone && { borderColor: alpha(colors.up, 0.4) }]}>
       <Tap onPress={onOpen} style={st.cardHead} accessibilityRole="button" accessibilityLabel={tr("{0}, подробиці", ex.name)}>
-        <ExerciseThumb ex={ex} width={84} animated />
+        <ExerciseThumb ex={ex} width={84} />
         <View style={{ flex: 1, minWidth: 0, marginLeft: 4 }}>
           <Text style={[st.exGroup, { color: g.color }]}>{g.name}</Text>
           <Text style={st.exName} numberOfLines={2}>{ex.name}</Text>
@@ -629,7 +629,7 @@ function ExerciseCard({
           <Tap onPress={addRow} hitSlop={6} style={st.footBtn} accessibilityRole="button"><Text style={[st.footText, { color: colors.ink }]}>{tr("+ підхід")}</Text></Tap>
           {!ex.timed && <Tap onPress={addWarm} hitSlop={6} style={st.footBtn} accessibilityRole="button"><Text style={st.footText}>{tr("розминка")}</Text></Tap>}
           {rows.length > 0 && <Tap onPress={removeLast} hitSlop={6} style={st.footBtn} accessibilityRole="button"><Text style={st.footText}>{tr("− підхід")}</Text></Tap>}
-          <View style={{ flex: 1 }} />
+          <View style={st.footIcons}>
           {(onUp || onDown) && (
             <>
               <Tap onPress={onUp} disabled={!onUp} hitSlop={6} style={[st.iconBtn, !onUp && { opacity: 0.25 }]} accessibilityLabel={tr("Пересунути вище")}><Icon name="up" size={18} color={colors.muted} /></Tap>
@@ -642,6 +642,7 @@ function ExerciseCard({
           <Tap onPress={() => (doneCount || rows.length ? setConfirmRemove(true) : removeExercise(date, exerciseId))} hitSlop={8} style={st.iconBtn} accessibilityLabel={tr("Прибрати вправу")}>
             <Icon name="trash" size={18} color={colors.muted} />
           </Tap>
+          </View>
         </View>
         </>
       )}
@@ -764,7 +765,8 @@ const st = StyleSheet.create({
   typeNum: { fontFamily: fonts.display, fontSize: 22, width: 22, textAlign: 'center' },
   footBtn: { height: 36, justifyContent: 'center', paddingHorizontal: 4 },
   footText: { color: colors.muted, fontSize: 14, fontWeight: '700' },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 10 },
+  foot: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, marginTop: 10 },
+  footIcons: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 'auto' },
   iconBtn: { width: 32, height: 36, alignItems: 'center', justifyContent: 'center' },
   confirmRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' },
   confirmText: { color: colors.ink, fontSize: 14, flex: 1, minWidth: 160 },

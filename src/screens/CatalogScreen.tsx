@@ -1,13 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { FlatList, Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { caesarThumb, caesarTone, musclesOf } from '../components/ExerciseArt';
+import { ExercisePic, hasPic, musclesOf } from '../components/ExerciseArt';
 import { bestSide, MuscleMap } from '../components/MuscleMap';
 import { Header, Tap } from '../components/ui';
-import { CAESAR, CAESAR_RATIO } from '../data/exerciseCaesar';
 import type { Exercise } from '../data/exercises';
 import { Equip, equipList, equipName, equipOf } from '../data/exerciseInfo';
-import { packOf } from '../data/exerciseMedia';
 import { useFavs } from '../favorites';
 import { tr } from '../i18n';
 import { useStore } from '../store';
@@ -113,14 +111,12 @@ export function CatalogScreen({ onBack, onOpen }: { onBack?: () => void; onOpen:
 
 function ExerciseTile({ ex, width, onPress }: { ex: Exercise; width: number; onPress: () => void }) {
   const g = groupById(ex.group);
-  const caesar = CAESAR[ex.id];
-  const pic = caesar ? caesarThumb(ex.id) : packOf(ex.id);
   const e = equipOf(ex.id);
   const mu = musclesOf(ex);
   return (
     <Tap onPress={onPress} style={[st.tile, { width }]} accessibilityRole="button" accessibilityLabel={ex.name}>
-      <View style={[st.pic, { height: width - 2 }, !!caesar && { backgroundColor: caesarTone(ex.id) }]}>
-        {pic ? <Image source={pic} style={{ width: '100%', height: '100%' }} resizeMode={caesar && (CAESAR_RATIO[ex.id] ?? 1) > 1.15 ? 'cover' : 'contain'} />
+      <View style={[st.pic, { height: width - 2 }]}>
+        {hasPic(ex.id) ? <ExercisePic id={ex.id} />
           : <MuscleMap primary={mu.p} secondary={mu.s} color={g.color} height={width - 24} side={bestSide(mu.p)} legend={false} light />}
       </View>
       <View style={st.info}>

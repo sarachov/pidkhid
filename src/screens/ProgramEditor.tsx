@@ -265,7 +265,7 @@ export function ProgramEditor({
                       <View key={e.id} style={{ gap: 8 }}>
                         <View style={st.result}>
                           <Tap onPress={() => setPeek(peek === e.id ? null : e.id)} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityRole="button" accessibilityLabel={tr("Як виконувати: {0}", e.name)}>
-                            <ExerciseThumb ex={e} width={40} animated={peek === e.id} />
+                            <ExerciseThumb ex={e} width={40} />
                             <Text style={st.resultText} numberOfLines={2}>{e.name}</Text>
                           </Tap>
                           <Tap onPress={() => edit((x) => { if (!x[di].blocks[bi].ids.includes(e.id)) x[di].blocks[bi].ids.push(e.id); })} hitSlop={6} style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }} accessibilityRole="button" accessibilityLabel={tr("Додати вправу")}>
