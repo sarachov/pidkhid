@@ -1,9 +1,10 @@
 # Збирає анімації вправ із Цезарем для застосунку.
 #   python3 -I tools/import-caesar.py <папка або zip> [ще одна — її файли мають перевагу]
+# Дописує нові поверх наявних: вправи, яких у джерелі нема, лишаються як були.
 # Беремо лише справжні анімації. Файл, де одна картинка порізана на 6 шматків, не беремо:
 # для такої вправи застосунок показує старий рух на пергаменті.
 # Ручні правки (порядок кадрів, зсув кадрів, що не брати) — tools/caesar-fixes.json.
-import io, json, os, re, shutil, sys, zipfile
+import io, json, os, re, sys, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageChops, ImageOps, ImageStat
 
@@ -64,17 +65,19 @@ def one(job):
     save(fr, BIG, f'{OUT}/{name}.webp', 76); save(fr, SMALL, f'{THUMB}/{name}.webp', 70)
     return name, tone(fr[0])
 
-shutil.rmtree(OUT, ignore_errors=True); os.makedirs(THUMB)
+os.makedirs(THUMB, exist_ok=True)
+TS = R + '/src/data/exerciseCaesar.ts'
+old = dict(re.findall(r"'([^']+)': '(#[0-9A-F]{6})'", open(TS).read())) if os.path.exists(TS) else {}
 skipped = sorted(n for n in found if n not in ids or n in fix['skip'])
 jobs = [(n, found[n]()) for n in sorted(found) if n not in skipped]
 with ThreadPoolExecutor(8) as ex: got = list(ex.map(one, jobs))
-tones = {n: t for n, t in got if t}; still = [n for n, t in got if not t]
+new = {n: t for n, t in got if t}; tones = dict(sorted({**old, **new}.items())); still = [n for n, t in got if not t]
 
 rows = lambda f: ''.join(f"  '{n}': {f(n)},\n" for n in tones)
-open(R + '/src/data/exerciseCaesar.ts', 'w').write(
+open(TS, 'w').write(
     "// Анімації вправ із Цезарем. Файл пише tools/import-caesar.py — руками не міняти.\n"
     "export const CAESAR: Record<string, number> = {\n" + rows(lambda n: f"require('../../assets/ex-caesar/{n}.webp')")
     + "};\n/** Той самий рух, легший файл для списків */\nexport const CAESAR_THUMB: Record<string, number> = {\n"
     + rows(lambda n: f"require('../../assets/ex-caesar/t/{n}.webp')")
     + "};\n/** Колір тла картинки */\nexport const CAESAR_TONE: Record<string, string> = {\n" + rows(lambda n: f"'{tones[n]}'") + "};\n")
-print(f'анімацій {len(tones)}\nбез руху {len(still)}: {still}\nне взято {skipped}')
+print(f'анімацій {len(tones)}, з них замінено {len(new.keys() & old.keys())}, додано {len(new.keys() - old.keys())}\nбез руху {len(still)}: {still}\nне взято {skipped}')
