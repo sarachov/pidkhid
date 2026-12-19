@@ -11,6 +11,7 @@ import { tr } from '../i18n';
 import { similarTo } from '../components/ExerciseArt';
 import { Equip, equipList, equipName, equipOf } from '../data/exerciseInfo';
 import { useFavs } from '../favorites';
+import { regionsOf, type Region } from '../data/muscleRegions';
 
 export function PickerScreen({ date, onBack, onOpen, swapFor }: { date: string; onBack: () => void; onOpen: (exerciseId: string) => void; swapFor?: string }) {
   const { exercises, sessions, addExercise, workoutOn, planFor, workouts } = useStore();
@@ -18,6 +19,8 @@ export function PickerScreen({ date, onBack, onOpen, swapFor }: { date: string; 
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
   const [eq, setEq] = useState<Equip | null>(null);
+  const [grp, setGrp] = useState<GroupId | null>(null);
+  const [reg, setReg] = useState<Region | null>(null);
   const favs = useFavs();
 
   const lastSession = useMemo(() => {
@@ -31,8 +34,17 @@ export function PickerScreen({ date, onBack, onOpen, swapFor }: { date: string; 
   const lastDone = useMemo(() => new Map([...lastSession].map(([k, v]) => [k, v.date])), [lastSession]);
 
   const q = query.trim().toLowerCase();
+  // фільтр за м'язом: група, а всередині неї — частина (верх грудей, задня дельта…), лише як основний м'яз
+  const passMuscle = (id: string) => {
+    if (!grp) return true;
+    const e = exercises.find((x) => x.id === id);
+    if (!e) return false;
+    const rg = regionsOf(e);
+    if (reg) return (rg[reg] ?? 0) >= 1;
+    return e.group === grp || (SUB[grp] ?? []).some((x) => (rg[x] ?? 0) >= 1);
+  };
   const matches = (name: string) => !q || q.split(/\s+/).every((w) => name.toLowerCase().includes(w));
-  const passEq = (id: string) => !eq || equipOf(id) === eq;
+  const passEq = (id: string) => (!eq || equipOf(id) === eq) && passMuscle(id);
   const exactMatch = exercises.some((e) => e.name.toLowerCase() === q);
 
   // Один спільний список без розбиття за групами м'язів:
@@ -50,9 +62,9 @@ export function PickerScreen({ date, onBack, onOpen, swapFor }: { date: string; 
   const tpl = templateById(workoutOn(date)?.typeId ?? 'free');
   const prevW = workouts.find((w) => w.typeId === tpl.id && w.date < date && sessions.some((x) => x.date === w.date));
   const lastIds = prevW ? sessions.filter((x) => x.date === prevW.date).map((x) => x.exerciseId).filter((id) => !inPlan.has(id)) : [];
-  const lastTime = q ? [] : lastIds.map((id) => exercises.find((e) => e.id === id)).filter((e): e is (typeof exercises)[number] => !!e);
+  const lastTime = q ? [] : lastIds.map((id) => exercises.find((e) => e.id === id)).filter((e): e is (typeof exercises)[number] => !!e && passEq(e.id));
   const dayIds = [...new Set(tpl.blocks.flatMap((b) => b.ids))].filter((id) => !inPlan.has(id) && !lastIds.includes(id));
-  const fromDay = q ? [] : exercises.filter((e) => dayIds.includes(e.id)).sort((a, b) => dayIds.indexOf(a.id) - dayIds.indexOf(b.id));
+  const fromDay = q ? [] : exercises.filter((e) => dayIds.includes(e.id) && passEq(e.id)).sort((a, b) => dayIds.indexOf(a.id) - dayIds.indexOf(b.id));
   // заміна: спершу схожі вправи на ті самі м'язи (коли тренажер зайнятий)
   const swapEx = swapFor ? exercises.find((e) => e.id === swapFor) : undefined;
   const similar = swapEx && !q ? similarTo(swapEx, exercises.filter((e) => passEq(e.id) && !inPlan.has(e.id))) : [];
@@ -101,9 +113,22 @@ export function PickerScreen({ date, onBack, onOpen, swapFor }: { date: string; 
           accessibilityLabel={tr("Пошук вправи")}
         />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={st.eqRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={st.chipScroll} contentContainerStyle={st.eqRow}>
+        <Chip label={tr("Усі м’язи")} active={!grp} onPress={() => { setGrp(null); setReg(null); }} />
+        {groups.map((g) => (
+          <Chip key={g.id} label={g.name} active={grp === g.id} onPress={() => { setGrp(grp === g.id ? null : g.id); setReg(null); }} />
+        ))}
+      </ScrollView>
+      {grp && (SUB[grp] ?? []).length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={st.chipScroll} contentContainerStyle={st.eqRow}>
+          {(SUB[grp] ?? []).map((x) => (
+            <Chip key={x} small label={SUB_NAME[x] ?? x} active={reg === x} onPress={() => setReg(reg === x ? null : x)} />
+          ))}
+        </ScrollView>
+      ) : null}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={st.chipScroll} contentContainerStyle={st.eqRow}>
         {equipList.map((x) => (
-          <Chip key={x.id} label={equipName(x.id)} active={eq === x.id} onPress={() => setEq(eq === x.id ? null : x.id)} />
+          <Chip key={x.id} small label={equipName(x.id)} active={eq === x.id} onPress={() => setEq(eq === x.id ? null : x.id)} />
         ))}
       </ScrollView>
 
@@ -168,22 +193,41 @@ export function PickerScreen({ date, onBack, onOpen, swapFor }: { date: string; 
   );
 }
 
-function Chip({ label, color, active, onPress }: { label: string; color?: string; active?: boolean; onPress: () => void }) {
+/** Частини групи для другого рядка фільтра */
+const SUB: Partial<Record<GroupId, Region[]>> = {
+  chest: ['chestUpper', 'chestMid', 'chestLower'],
+  back: ['lats', 'midBack', 'traps', 'lowerBack'],
+  shoulders: ['deltFront', 'deltSide', 'deltRear'],
+  arms: ['biceps', 'triceps', 'forearms'],
+  legs: ['quads', 'hamstrings', 'glutes', 'hips', 'calves'],
+  core: ['abs', 'obliques'],
+};
+const SUB_NAME: Partial<Record<Region, string>> = {
+  chestUpper: tr("Верх грудей"), chestMid: tr("Середина грудей"), chestLower: tr("Низ грудей"),
+  lats: tr("Широчайші"), midBack: tr("Середина спини"), traps: tr("Трапеції"), lowerBack: tr("Поперек"),
+  deltFront: tr("Передня дельта"), deltSide: tr("Середня дельта"), deltRear: tr("Задня дельта"),
+  biceps: tr("Біцепс"), triceps: tr("Трицепс"), forearms: tr("Передпліччя"),
+  quads: tr("Квадрицепс"), hamstrings: tr("Задня поверхня стегна"), glutes: tr("Сідниці"), hips: tr("Привідні й відвідні"), calves: tr("Литки"),
+  abs: tr("Прес"), obliques: tr("Косі м’язи"),
+};
+
+function Chip({ label, color, active, small, onPress }: { label: string; color?: string; active?: boolean; small?: boolean; onPress: () => void }) {
   void color;
   return (
     <Tap
       onPress={onPress}
-      style={[st.chip, active && st.chipActive]}
+      style={[st.chip, small && st.chipSmall, active && st.chipActive]}
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
     >
-      <Text style={[st.chipText, active && { color: colors.bg }]}>{label}</Text>
+      <Text style={[st.chipText, small && st.chipTextSmall, active && { color: colors.onAccent }]}>{label}</Text>
     </Tap>
   );
 }
 
 const st = StyleSheet.create({
-  eqRow: { gap: 8, paddingHorizontal: 16, paddingVertical: 8 },
+  chipScroll: { flexGrow: 0, flexShrink: 0 },
+  eqRow: { gap: 8, paddingHorizontal: 16, paddingVertical: 5, alignItems: 'center' },
   searchWrap: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 4 },
   search: {
     height: 48, borderRadius: 12, backgroundColor: colors.surface, color: colors.ink,
@@ -193,7 +237,9 @@ const st = StyleSheet.create({
     height: 36, borderRadius: 18, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center',
     backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
   },
-  chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chipSmall: { height: 30, borderRadius: 15, paddingHorizontal: 12 },
+  chipTextSmall: { fontSize: 13, color: colors.muted },
   chipText: { color: colors.ink, fontSize: 14, fontWeight: '600' },
   dot: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
   createBox: { marginHorizontal: 16, marginTop: 24 },

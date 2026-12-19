@@ -4,7 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-const KEYS = ['forma-prefs', 'forma-fav', 'forma-goals', 'forma-remind-dismiss', 'forma-remind-sent', 'virtus-coach-notes', 'forma-backup-at', 'virtus-coach-seen'];
+const KEYS = ['forma-prefs', 'forma-fav', 'forma-goals', 'forma-remind-dismiss', 'forma-remind-sent', 'virtus-coach-notes', 'forma-backup-at', 'virtus-coach-seen', 'virtus-muted-muscles'];
 const web = Platform.OS === 'web';
 const mem = new Map<string, string>();
 const ls = (): any => { try { return (globalThis as any).localStorage ?? null; } catch { return null; } };

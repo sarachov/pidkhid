@@ -3,7 +3,8 @@
 // (задня дельта проти жимів, задня поверхня стегна проти квадрицепса). Пасують сьогоднішньому дню, свіжі м'язи,
 // не більше одного «будь-коли» м'яза. Під ними — «Інші м'язи»: вкладки, плитки з тижневими підходами, а натиск
 // на плитку одразу показує вправи, які «+» додає в тренування.
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { kv } from '../kv';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import type { Exercise } from '../data/exercises';
 import { regionsOf, type Region } from '../data/muscleRegions';
@@ -85,15 +86,23 @@ const HIGH_REPS = new Set<Region>(['forearms', 'calves', 'abs', 'obliques', 'nec
 
 const kitOf = (id: string) => (/^cable-|-pushdown|pushdown$|face-pull|crossover|straight-pulldown|cable-row/.test(id) ? 'cable' : /machine|pec-deck|leg-ext|leg-curl|chest-row|ductor|calf-seated/.test(id) ? 'machine' : /^bb-|hip-thrust/.test(id) ? 'bb' : /^db-|lateral$|hammer|front-raise|rear-delt|incline-flyes/.test(id) ? 'db' : 'free');
 
+const MUTE_KEY = 'virtus-muted-muscles';
+const readMuted = (): Region[] => { try { const v = JSON.parse(kv.get(MUTE_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+
 type Lag = { r: Region; week: number; base: number; why: string; score: number };
 
 export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: string) => void }) {
-  const { sessions, workouts, exerciseById, planFor, addToPlan, removeExercise, historyOf, workoutOn } = useStore();
+  const { sessions, workouts, exerciseById, planFor, addToPlan, removeExercise, historyOf, workoutOn, setDraft, draftOf } = useStore();
   const [turn, setTurn] = useState<Record<string, number>>({});
   // що вже натиснув: лишається на місці з галочкою
   const [kept, setKept] = useState<Record<string, string>>({});
   // підказки, які прибрав хрестиком
   const [hidden, setHidden] = useState<Region[]>([]);
+  // м'язи, які просив не пропонувати ніколи (довгий натиск на хрестик)
+  const [muted, setMuted] = useState<Region[]>(readMuted);
+  const mute = (r: Region, on: boolean) => setMuted((m) => { const n = on ? [...new Set([...m, r])] : m.filter((x) => x !== r); kv.set(MUTE_KEY, JSON.stringify(n)); return n; });
+  // перший показаний набір підказок тримаємо, щоб список не стрибав після кожного підходу
+  const frozen = useRef<Region[] | null>(null);
   const [picking, setPicking] = useState(false);
   const [tab, setTab] = useState<string | null>(null);
   const [open, setOpen] = useState<Region | null>(null);
@@ -205,13 +214,19 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
   // підказки без прибраних, максимум 3, з них не більше одного «будь-коли» м'яза
   const tips: Lag[] = [];
   if (!data.young && !data.comeback) {
+    const ok = (r: Region) => !hidden.includes(r) && !muted.includes(r) && !kept[r];
+    // спершу ті, що вже показували, поки вони ще відстають
+    const lagBy = new Map(data.lags.map((l) => [l.r, l]));
     let anytime = 0;
-    for (const l of data.lags) {
-      if (hidden.includes(l.r) || kept[l.r]) continue;
-      if (ANYTIME.has(l.r)) { if (anytime) continue; anytime++; }
+    const take = (l: Lag) => {
+      if (!ok(l.r) || tips.some((x) => x.r === l.r) || tips.length >= 3) return;
+      if (ANYTIME.has(l.r)) { if (anytime) return; anytime++; }
       tips.push(l);
-      if (tips.length >= 3) break;
-    }
+    };
+    for (const r of frozen.current ?? []) { const l = lagBy.get(r); if (l) take(l); }
+    for (const l of data.lags) take(l);
+    if (tips.length && !frozen.current) frozen.current = tips.map((l) => l.r);
+    else if (frozen.current) frozen.current = [...new Set([...frozen.current, ...tips.map((l) => l.r)])];
   }
   const keptRows = (Object.keys(kept) as Region[]).map((r) => data.lags.find((l) => l.r === r) ?? { r, week: data.week[r] ?? 0, base: 0, why: '', score: 0 });
   const rows = [...keptRows, ...tips];
@@ -243,10 +258,21 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
     const top = h ? workSets(h.sets).reduce((m, s) => (s.weight > m.weight || (s.weight === m.weight && s.reps > m.reps) ? s : m)) : null;
     return top ? tr("{0} × {1} · минулого разу {2}", sets, reps, top.weight > 0 && !e.timed ? `${fmtW(top.weight)} ${wUnit()} × ${top.reps}` : fmtSet(top, e.timed)) : tr("{0} × {1} · нова, почни легко", sets, reps);
   };
+  /** Додати з готовими рядками: скільки підходів радимо, з минулою вагою й повторами */
+  const addWithDose = (r: Region, e: Exercise) => {
+    addToPlan(date, e.id);
+    if (draftOf(date, e.id)?.length) return;
+    const h = historyOf(e.id).find((s) => s.date < date && workSets(s.sets).length);
+    const top = h ? workSets(h.sets).reduce((m, s) => (s.weight > m.weight || (s.weight === m.weight && s.reps > m.reps) ? s : m)) : null;
+    const sets = Math.min(4, Math.max(2, Math.round(TARGET[r] - (data.week[r] ?? 0))));
+    const reps = top?.reps ?? (e.timed ? 30 : HIGH_REPS.has(r) ? 15 : 12);
+    setDraft(date, e.id, Array.from({ length: sets }, () => ({ weight: top?.weight ?? 0, reps, done: false })));
+  };
   const inPlan = (id: string) => plan.includes(id);
   const canUndo = (id: string) => !sessions.some((s) => s.date === date && s.exerciseId === id);
-  const toggleEx = (id: string) => {
-    if (!inPlan(id)) { addToPlan(date, id); return true; }
+  const toggleEx = (r: Region, id: string) => {
+    const e = exerciseById(id);
+    if (!inPlan(id)) { if (e) addWithDose(r, e); return true; }
     if (canUndo(id)) removeExercise(date, id);
     return false;
   };
@@ -287,7 +313,7 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
             </Tap>
             <Tap
               onPress={() => {
-                if (!keptId) { addToPlan(date, ex.id); setKept((k) => ({ ...k, [l.r]: ex.id })); return; }
+                if (!keptId) { addWithDose(l.r, ex); setKept((k) => ({ ...k, [l.r]: ex.id })); return; }
                 // назад можна, поки в цій вправі нема жодного записаного підходу
                 if (!canUndo(ex.id)) return;
                 removeExercise(date, ex.id);
@@ -307,7 +333,7 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
                     <Icon name="repeat" size={14} color={colors.muted} />
                   </Tap>
                 ) : null}
-                <Tap onPress={() => setHidden((h) => [...h, l.r])} hitSlop={6} style={st.mini} accessibilityRole="button" accessibilityLabel={tr("Прибрати {0} зі списку", NAME[l.r].toLowerCase())}>
+                <Tap onPress={() => setHidden((h) => [...h, l.r])} onLongPress={() => mute(l.r, true)} delayLongPress={450} hitSlop={6} style={st.mini} accessibilityRole="button" accessibilityLabel={tr("Прибрати {0} зі списку", NAME[l.r].toLowerCase())} accessibilityHint={tr("Довгий натиск — не пропонувати цей м’яз ніколи")}>
                   <Icon name="x" size={13} color={colors.muted} stroke={2.4} />
                 </Tap>
               </View>
@@ -370,7 +396,7 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
                           <ExerciseThumb ex={e} width={44} />
                         </Tap>
                         <Text style={st.trayName} numberOfLines={3}>{e.name}</Text>
-                        <Tap onPress={() => toggleEx(e.id)} hitSlop={6} style={[st.trayPlus, inp && st.plusOn]} accessibilityRole="button" accessibilityLabel={inp ? tr("Прибрати {0} з тренування", e.name) : tr("Додати {0}", e.name)}>
+                        <Tap onPress={() => toggleEx(o, e.id)} hitSlop={6} style={[st.trayPlus, inp && st.plusOn]} accessibilityRole="button" accessibilityLabel={inp ? tr("Прибрати {0} з тренування", e.name) : tr("Додати {0}", e.name)}>
                           <Icon name={inp ? 'check' : 'plus'} size={15} color={inp ? colors.accent : colors.onAccent} stroke={3} />
                         </Tap>
                       </View>
@@ -393,7 +419,18 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
                 })}
               </View>
               {out}
-              <Text style={st.pickHint}>{tr("Натисни м’яз — побачиш вправи. Числа — підходи за 7 днів із сьогоднішнім планом і тижнева норма.")}</Text>
+              <Text style={st.pickHint}>{tr("Натисни м’яз — побачиш вправи. Числа — підходи за 7 днів із сьогоднішнім планом і тижнева норма. Довгий натиск на хрестик у підказці — більше не пропонувати м’яз.")}</Text>
+              {muted.length ? (
+                <View style={st.mutedRow}>
+                  <Text style={st.mutedLabel}>{tr("Не пропоную:")}</Text>
+                  {muted.map((x) => (
+                    <Tap key={x} onPress={() => mute(x, false)} style={st.mutedChip} accessibilityRole="button" accessibilityLabel={tr("Знову пропонувати {0}", NAME[x].toLowerCase())}>
+                      <Text style={st.mutedText}>{NAME[x]}</Text>
+                      <Icon name="x" size={11} color={colors.muted} stroke={2.4} />
+                    </Tap>
+                  ))}
+                </View>
+              ) : null}
             </View>
           );
         })() : null}
@@ -443,5 +480,9 @@ const st = StyleSheet.create({
   trayThumb: { width: 44, height: 44, borderRadius: 9, overflow: 'hidden' },
   trayName: { flex: 1, color: colors.ink, fontSize: 12.5, fontWeight: '600', lineHeight: 15 },
   trayPlus: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  mutedRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 },
+  mutedLabel: { color: colors.faint, fontSize: 12 },
+  mutedChip: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: alpha('#FFFFFF', 0.06) },
+  mutedText: { color: colors.muted, fontSize: 12, fontWeight: '600' },
   pickHint: { color: colors.faint, fontSize: 12, lineHeight: 16, marginTop: 4 },
 });
