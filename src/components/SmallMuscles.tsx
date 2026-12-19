@@ -13,7 +13,6 @@ import { tr } from '../i18n';
 import { shiftDate, workSets } from '../utils';
 import { ExerciseThumb } from './ExerciseArt';
 import { Icon } from './Icon';
-import { MuscleMap, muscleName, type Muscle } from './MuscleMap';
 import { Tap } from './ui';
 
 /** Орієнтир робочих підходів за 7 днів (нижня межа звичних діапазонів; основний м'яз = 1, допоміжний = 0,5) */
@@ -59,22 +58,15 @@ const NAME: Record<Region, string> = {
   abs: tr("Прес"), obliques: tr("Косі м’язи"),
 };
 
-/** М'яз на фігурі → частини, на які він ділиться */
-const BODY: Record<Muscle, Region[]> = {
-  neck: [],
-  chest: ['chestUpper', 'chestMid', 'chestLower'], delts: ['deltFront', 'deltSide', 'deltRear'], abs: ['abs', 'obliques'],
-  traps: ['traps'], lats: ['lats'], midBack: ['midBack'], lowerBack: ['lowerBack'],
-  biceps: ['biceps'], triceps: ['triceps'], forearms: ['forearms'],
-  glutes: ['glutes'], quads: ['quads'], hamstrings: ['hamstrings'], adductors: ['hips'], abductors: ['hips'], calves: ['calves'],
-};
-/** Коротко для кнопок частин м'яза */
-const SHORT: Partial<Record<Region, string>> = {
-  chestUpper: tr("Верх"), chestMid: tr("Середина"), chestLower: tr("Низ"),
-  deltFront: tr("Передня"), deltSide: tr("Середня"), deltRear: tr("Задня"),
-  abs: tr("Прямий"), obliques: tr("Косі"),
-};
-const muscleTitle = (m: Muscle) => { const s = muscleName(m); return s.charAt(0).toUpperCase() + s.slice(1); };
-const MUSCLES = (Object.keys(BODY) as Muscle[]).filter((m) => BODY[m].length);
+/** Вкладки вибору: частини тіла та їхні м'язи */
+const GROUPS: { id: string; name: string; regions: Region[] }[] = [
+  { id: 'chest', name: tr("Груди"), regions: ['chestUpper', 'chestMid', 'chestLower'] },
+  { id: 'shoulders', name: tr("Плечі"), regions: ['deltFront', 'deltSide', 'deltRear', 'traps'] },
+  { id: 'back', name: tr("Спина"), regions: ['lats', 'midBack', 'lowerBack'] },
+  { id: 'arms', name: tr("Руки"), regions: ['biceps', 'triceps', 'forearms'] },
+  { id: 'core', name: tr("Прес"), regions: ['abs', 'obliques'] },
+  { id: 'legs', name: tr("Ноги"), regions: ['quads', 'hamstrings', 'glutes', 'hips', 'calves'] },
+];
 
 const DAY = 86400000;
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
@@ -89,7 +81,7 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
   // м'язи, які вибрав сам
   const [chosen, setChosen] = useState<Region[]>([]);
   const [picking, setPicking] = useState(false);
-  const [part, setPart] = useState<Muscle | null>(null);
+  const [tab, setTab] = useState<string | null>(null);
   const wide = useWindowDimensions().width >= 900;
   const plan = planFor(date);
   const typeId = workoutOn(date)?.typeId ?? 'free';
@@ -219,48 +211,56 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
       <View style={st.choose}>
         <Tap onPress={() => setPicking((x) => !x)} style={st.chooseHead} accessibilityRole="button" accessibilityState={{ expanded: picking }}>
           <Icon name="plus" size={16} color={colors.accent} stroke={2.6} />
-          <Text style={st.chooseTitle}>{tr("Вибрати м’яз на фігурі")}</Text>
+          <Text style={st.chooseTitle}>{tr("Вибрати м’яз самому")}</Text>
           <Icon name={picking ? 'up' : 'down'} size={16} color={colors.muted} />
         </Tap>
-        {picking ? (
-          <View style={[st.pickBox, wide && st.pickBoxWide]}>
-            <MuscleMap
-              primary={MUSCLES.filter((m) => BODY[m].every((x) => !lagging(x)))}
-              secondary={MUSCLES.filter((m) => BODY[m].some((x) => !lagging(x) || (result.done[x] ?? 0) >= 1) && !BODY[m].every((x) => !lagging(x)))}
-              color={colors.accent}
-              height={wide ? 210 : 190}
-              legend={false}
-              onPick={(m) => { const rs = BODY[m]; if (!rs.length) return; setPart(m); if (rs.length === 1 && !auto.includes(rs[0])) toggle(rs[0]); }}
-              selected={part}
-            />
-            <View style={[st.pickSide, wide && st.pickSideWide]}>
-              {part && BODY[part].length > 1 ? <Text style={st.segHead}>{muscleTitle(part)}</Text> : null}
-              {part && BODY[part].length > 1 ? (
-                <View style={st.seg}>
-                  {BODY[part].map((x) => {
-                    const on = shown.some((l) => l.r === x);
-                    return (
-                      <Tap key={x} onPress={() => (auto.includes(x) ? null : toggle(x))} style={[st.segBtn, on && st.segOn]} accessibilityRole="button" accessibilityState={{ selected: on }}>
-                        <Text style={[st.segName, on && { color: colors.accent }]} numberOfLines={1}>{SHORT[x] ?? NAME[x]}</Text>
-                        <Text style={[st.segNum, lagging(x) && { color: colors.accent }]}>{Math.floor(result.done[x] ?? 0)} / {TARGET[x]}</Text>
-                      </Tap>
-                    );
-                  })}
-                </View>
-              ) : (
-                <Text style={st.pickHint}>{tr("Натисни м’яз на фігурі, і він з’явиться в списку з вправою.")}</Text>
-              )}
-              <View style={st.legend}>
-                <View style={[st.dot, { backgroundColor: colors.accent }]} />
-                <Text style={st.legendText}>{tr("в нормі")}</Text>
-                <View style={[st.dot, { backgroundColor: alpha(colors.accent, 0.42) }]} />
-                <Text style={st.legendText}>{tr("мало")}</Text>
-                <View style={[st.dot, { backgroundColor: 'rgba(255,255,255,0.14)' }]} />
-                <Text style={st.legendText}>{tr("не було")}</Text>
+        {picking ? (() => {
+          // спершу відкрита вкладка, де найбільше відстає
+          const score = (g: typeof GROUPS[number]) => Math.min(...g.regions.map((x) => (result.done[x] ?? 0) / TARGET[x]));
+          const cur = GROUPS.find((g) => g.id === tab) ?? [...GROUPS].sort((a, b) => score(a) - score(b))[0];
+          return (
+            <View style={st.pickBox}>
+              <View style={st.tabs}>
+                {GROUPS.map((g) => {
+                  const on = g.id === cur.id;
+                  return (
+                    <Tap key={g.id} onPress={() => setTab(g.id)} style={[st.tab, on && st.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+                      <Text style={[st.tabText, on && st.tabTextOn]} numberOfLines={1}>{g.name}</Text>
+                    </Tap>
+                  );
+                })}
               </View>
+              <View style={st.tiles}>
+                {cur.regions.map((x) => {
+                  const on = shown.some((l) => l.r === x);
+                  const d = Math.floor(result.done[x] ?? 0);
+                  const fill = Math.min(1, (result.done[x] ?? 0) / TARGET[x]);
+                  const pic = (PICKS[x] ?? []).map((id) => exerciseById(id)).find((e): e is Exercise => !!e);
+                  return (
+                    <Tap
+                      key={x}
+                      onPress={() => (auto.includes(x) ? null : toggle(x))}
+                      style={[st.tile, wide && st.tileWide, on && st.tileOn]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={`${NAME[x]}, ${d} / ${TARGET[x]}`}
+                    >
+                      {pic ? <View style={st.tileThumb}><ExerciseThumb ex={pic} width={40} />{on ? <View style={st.tick}><Icon name="check" size={11} color={colors.onAccent} stroke={3.4} /></View> : null}</View> : null}
+                      <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
+                        <Text style={[st.tileName, on && { color: colors.accent }]} numberOfLines={2}>{NAME[x]}</Text>
+                        <View style={st.barRow}>
+                          <View style={st.bar}><View style={[st.barFill, { width: `${Math.max(4, fill * 100)}%` }, fill < 0.5 && st.barLow]} /></View>
+                          <Text style={st.tileNum}>{d}/{TARGET[x]}</Text>
+                        </View>
+                      </View>
+                    </Tap>
+                  );
+                })}
+              </View>
+              <Text style={st.pickHint}>{tr("Смужка — підходи за 7 днів з орієнтира. Натисни, щоб додати м’яз у список.")}</Text>
             </View>
-          </View>
-        ) : null}
+          );
+        })() : null}
       </View>
     </View>
   );
@@ -281,20 +281,25 @@ const st = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, minHeight: 52 },
   choose: { borderTopWidth: 1, borderTopColor: colors.hair, paddingHorizontal: 12, paddingBottom: 4, backgroundColor: alpha('#000000', 0.12) },
   chooseHead: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46 },
-  pickBox: { alignItems: 'center', gap: 14, paddingTop: 4, paddingBottom: 16 },
-  pickBoxWide: { flexDirection: 'row', alignItems: 'center', gap: 28, paddingHorizontal: 8 },
-  pickSide: { alignSelf: 'stretch', gap: 12 },
-  pickSideWide: { flex: 1, justifyContent: 'center' },
-  segHead: { color: colors.ink, fontSize: 15, fontWeight: '800', textAlign: 'center' },
-  pickHint: { color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' },
-  seg: { flexDirection: 'row', gap: 6 },
-  segBtn: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2, paddingVertical: 9, paddingHorizontal: 6, borderRadius: 14, backgroundColor: alpha('#FFFFFF', 0.05), borderWidth: 1, borderColor: 'transparent' },
-  segOn: { borderColor: alpha(colors.accent, 0.7), backgroundColor: alpha(colors.accent, 0.1) },
-  segName: { color: colors.ink, fontSize: 13, fontWeight: '700' },
-  segNum: { color: colors.faint, fontSize: 12, fontWeight: '700' },
-  legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  dot: { width: 9, height: 9, borderRadius: 3 },
-  legendText: { color: colors.faint, fontSize: 12, marginRight: 8 },
+  pickBox: { gap: 12, paddingBottom: 14 },
+  tabs: { flexDirection: 'row', gap: 4, padding: 3, borderRadius: 14, backgroundColor: alpha('#000000', 0.25) },
+  tab: { flex: 1, minWidth: 0, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  tabOn: { backgroundColor: colors.accent },
+  tabText: { color: colors.muted, fontSize: 13, fontWeight: '700' },
+  tabTextOn: { color: colors.onAccent },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tile: { width: '48.6%', flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 14, backgroundColor: alpha('#FFFFFF', 0.04), borderWidth: 1, borderColor: 'transparent' },
+  tileWide: { width: '32.3%' },
+  tileOn: { borderColor: alpha(colors.accent, 0.7), backgroundColor: alpha(colors.accent, 0.08) },
+  tileThumb: { width: 40, height: 40, borderRadius: 9, overflow: 'hidden' },
+  tileName: { color: colors.ink, fontSize: 13, fontWeight: '700', lineHeight: 16 },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  bar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: alpha('#FFFFFF', 0.08), overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 2, backgroundColor: colors.accent },
+  barLow: { backgroundColor: alpha(colors.accent, 0.45) },
+  tileNum: { color: colors.faint, fontSize: 11, fontWeight: '700' },
+  tick: { position: 'absolute', top: 2, right: 2, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  pickHint: { color: colors.faint, fontSize: 12, lineHeight: 16 },
   chooseTitle: { flex: 1, color: colors.muted, fontSize: 14, fontWeight: '700' },
   noteText: { color: colors.muted, fontSize: 13, flex: 1 },
 });
