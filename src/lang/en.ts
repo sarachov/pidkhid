@@ -2329,4 +2329,7 @@ export const en: Record<string, string> = {
   "робив {0} раз": "done {0} times",
   "ще не пробував": "not tried yet",
   "Інша вправа з каталогу": "Another exercise from the catalogue",
+  "давно": "long ago",
+  "{0} дн.": "{0} d",
+  "Інша вправа на {0}": "Another exercise for {0}",
 };
