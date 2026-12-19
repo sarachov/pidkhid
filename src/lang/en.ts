@@ -2342,4 +2342,6 @@ export const en: Record<string, string> = {
   "додано в тренування": "added to the workout",
   "Поради з’являться після тижня записів": "Tips appear after a week of logs",
   "За 7 днів жоден м’яз не відстає": "No muscle lags in the last 7 days",
+  "Або вибери м’яз сам": "Or pick a muscle yourself",
+  "Підказки з’являться після тижня записів": "Tips appear after a week of logs",
 };

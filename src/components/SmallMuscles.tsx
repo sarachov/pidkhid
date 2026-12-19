@@ -43,6 +43,9 @@ const PICKS: Partial<Record<Region, string[]>> = {
   quads: ['leg-ext'],
   glutes: ['hip-thrust'],
   chestMid: ['pec-deck'],
+  chestLower: ['crossover'],
+  lats: ['straight-pulldown', 'db-pullover'],
+  midBack: ['chest-row', 'machine-row', 'cable-row'],
   chestUpper: ['crossover-low', 'incline-flyes'],
 };
 
@@ -55,6 +58,10 @@ const NAME: Record<Region, string> = {
   abs: tr("Прес"), obliques: tr("Косі м’язи"),
 };
 
+/** Порядок кнопок «вибери сам»: зверху вниз по тілу */
+const ORDER: Region[] = ['chestUpper', 'chestMid', 'chestLower', 'deltFront', 'deltSide', 'deltRear', 'traps', 'lats', 'midBack', 'lowerBack',
+  'biceps', 'triceps', 'forearms', 'abs', 'obliques', 'glutes', 'quads', 'hamstrings', 'hips', 'calves'];
+
 const DAY = 86400000;
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 
@@ -65,6 +72,9 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
   const [turn, setTurn] = useState<Record<string, number>>({});
   // що вже натиснув: лишається на місці з галочкою, хоч план тепер цей м'яз і покриває
   const [kept, setKept] = useState<Record<string, string>>({});
+  // м'язи, які вибрав сам
+  const [chosen, setChosen] = useState<Region[]>([]);
+  const [picking, setPicking] = useState(false);
   const plan = planFor(date);
   const typeId = workoutOn(date)?.typeId ?? 'free';
 
@@ -120,27 +130,34 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
       lags.push({ r, done: d, ratio, lastMain: lastMain[r], picks });
     }
     lags.sort((a, b) => a.ratio - b.ratio || (a.lastMain ?? '0').localeCompare(b.lastMain ?? '0'));
-    return { young, lags: lags.slice(0, 3) };
+    return { young, lags: lags.slice(0, 3), done, lastMain };
   }, [sessions, workouts, exerciseById, plan, typeId, date]);
 
-  // ті, що вже натиснув, лишаються, навіть коли перестали відставати
-  const shown = [
-    ...result.lags,
-    ...(Object.keys(kept) as Region[]).filter((r) => !result.lags.some((l) => l.r === r)).map((r) => ({ r, done: 0, ratio: 0, picks: [] as Exercise[] })),
-  ].sort((a, b) => (a.r in kept ? 0 : 1) - (b.r in kept ? 0 : 1)).slice(0, Math.max(3, Object.keys(kept).length));
-
-  if (result.young && !Object.keys(kept).length) return <Note text={tr("Поради з’являться після тижня записів")} />;
-  if (!shown.length) return <Note text={tr("За 7 днів жоден м’яз не відстає")} />;
+  const lagOf = (r: Region): Lag => {
+    const d = result.done[r] ?? 0;
+    return { r, done: d, ratio: d / TARGET[r], lastMain: result.lastMain[r], picks: (PICKS[r] ?? []).map((id) => exerciseById(id)).filter((e): e is Exercise => !!e) };
+  };
+  // підказки (ті, що вже натиснув, лишаються, навіть коли перестали відставати), потім вибрані самим
+  const tips = result.young ? [] : result.lags.map((l) => l.r);
+  const auto = [...new Set([...(Object.keys(kept) as Region[]).filter((r) => !chosen.includes(r)), ...tips])].slice(0, Math.max(3, Object.keys(kept).length));
+  const shown = [...auto, ...chosen.filter((r) => !auto.includes(r))].map(lagOf);
+  const toggle = (r: Region) => setChosen((c) => (c.includes(r) ? c.filter((x) => x !== r) : [...c, r]));
 
   const reason = (l: Lag) => {
     const x = Math.floor(l.done);
-    if (x > 0) return tr("{0} з ~{1} підх. за 7 днів", x, TARGET[l.r]);
+    if (x > 0 || chosen.includes(l.r)) return tr("{0} з ~{1} підх. за 7 днів", x, TARGET[l.r]);
     if (l.lastMain) return tr("не було {0} дн.", daysBetween(l.lastMain, date));
     return tr("ще не робив");
   };
 
   return (
     <View style={st.card}>
+      {!shown.length ? (
+        <View style={st.note}>
+          <Icon name="check" size={16} color={colors.accent} stroke={3} />
+          <Text style={st.noteText}>{result.young ? tr("Підказки з’являться після тижня записів") : tr("За 7 днів жоден м’яз не відстає")}</Text>
+        </View>
+      ) : null}
       {shown.map((l, i) => {
         const keptId = kept[l.r];
         const added = !!keptId;
@@ -154,7 +171,7 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
         const ex = added ? exerciseById(keptId) : order[(turn[l.r] ?? 0) % Math.max(1, order.length)];
         if (!ex) return null;
         return (
-          <View key={l.r} style={[st.row, i > 0 && st.sep, added && st.rowAdded]}>
+          <View key={l.r} style={[st.row, (i > 0) && st.sep, added && st.rowAdded]}>
             <Tap onPress={() => onOpen(ex.id)} style={st.thumb} accessibilityRole="button" accessibilityLabel={ex.name}>
               <ExerciseThumb ex={ex} width={48} />
             </Tap>
@@ -182,15 +199,30 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
           </View>
         );
       })}
-    </View>
-  );
-}
-
-function Note({ text }: { text: string }) {
-  return (
-    <View style={[st.card, st.note]}>
-      <Icon name="check" size={16} color={colors.accent} stroke={3} />
-      <Text style={st.noteText}>{text}</Text>
+      <View style={st.choose}>
+        <Tap onPress={() => setPicking((x) => !x)} style={st.chooseHead} accessibilityRole="button" accessibilityState={{ expanded: picking }}>
+          <Icon name="plus" size={15} color={colors.accent} stroke={2.6} />
+          <Text style={st.chooseTitle}>{tr("Або вибери м’яз сам")}</Text>
+          <Icon name={picking ? 'up' : 'down'} size={16} color={colors.muted} />
+        </Tap>
+        {picking ? <View style={st.chips}>
+          {ORDER.filter((r) => PICKS[r]?.length).map((r) => {
+            const on = shown.some((l) => l.r === r);
+            const fixed = auto.includes(r);
+            return (
+              <Tap
+                key={r}
+                onPress={() => (fixed ? null : toggle(r))}
+                style={[st.chip, on && st.chipOn]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+              >
+                <Text style={[st.chipText, on && st.chipTextOn]}>{NAME[r]}</Text>
+              </Tap>
+            );
+          })}
+        </View> : null}
+      </View>
     </View>
   );
 }
@@ -208,5 +240,13 @@ const st = StyleSheet.create({
   plus: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   plusOn: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.accent },
   note: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, minHeight: 52 },
+  choose: { borderTopWidth: 1, borderTopColor: colors.hair, paddingHorizontal: 12, paddingBottom: 4, backgroundColor: alpha('#000000', 0.12) },
+  chooseHead: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46 },
+  chooseTitle: { flex: 1, color: colors.muted, fontSize: 14, fontWeight: '700' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 10 },
+  chip: { height: 30, paddingHorizontal: 11, borderRadius: 15, justifyContent: 'center', backgroundColor: alpha('#FFFFFF', 0.05), borderWidth: 1, borderColor: 'transparent' },
+  chipOn: { borderColor: alpha(colors.accent, 0.7), backgroundColor: alpha(colors.accent, 0.1) },
+  chipText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+  chipTextOn: { color: colors.accent },
   noteText: { color: colors.muted, fontSize: 13, flex: 1 },
 });
