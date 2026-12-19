@@ -4,10 +4,11 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ExerciseThumb } from '../components/ExerciseArt';
 import { CardioCard } from '../components/Cardio';
+import { SmallMuscles } from '../components/SmallMuscles';
 import { Icon } from '../components/Icon';
 import { Button, Card, Delta, Header, SectionTitle, Tap } from '../components/ui';
 import { SetsDelta } from '../components/WorkoutParts';
-import { dayTemplates, extras, freeDay, repRange, templateById } from '../data/templates';
+import { dayTemplates, freeDay, repRange, templateById } from '../data/templates';
 import { useRest } from '../rest';
 import { useStore } from '../store';
 import { useAccount } from '../cloud/account';
@@ -41,7 +42,7 @@ export function WorkoutScreen({
 }) {
   const acc = useAccount();
   const {
-    workoutOn, sessionsOn, startWorkout, toggleExtra, setWorkoutNote, deleteWorkout, planFor, finishWorkout, workouts, repeatLast, settings, moveExercise, draftOf: draftAt, historyOf: histAt, toggleSuper,
+    workoutOn, sessionsOn, startWorkout, setWorkoutNote, deleteWorkout, planFor, finishWorkout, workouts, repeatLast, settings, moveExercise, draftOf: draftAt, historyOf: histAt, toggleSuper,
   } = useStore();
   const supers = workout0Supers(workoutOn(date)?.supers);
   const rest = useRest();
@@ -205,25 +206,8 @@ export function WorkoutScreen({
           </View>
         )}
 
-        <SectionTitle hint={tr("просто відміть, що робив")}>{tr("Додатково")}</SectionTitle>
-        <View style={st.extras}>
-          {extras.map((x) => {
-            const on = workout?.extras?.includes(x.id) ?? false;
-            return (
-              <Tap
-                key={x.id}
-                onPress={() => toggleExtra(date, x.id)}
-                style={[st.extra, on && st.extraOn]}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: on }}
-                accessibilityLabel={x.label}
-              >
-                <Text style={[st.extraText, on && { color: textOn(colors.accent) }]}>{x.label}</Text>
-                {on ? <Icon name="check" size={16} color="#fff" stroke={3.2} /> : null}
-              </Tap>
-            );
-          })}
-        </View>
+        <SectionTitle hint={tr("давно не робив — першим")}>{tr("Дрібні м’язи")}</SectionTitle>
+        <SmallMuscles date={date} onMore={onPick} />
 
         <SectionTitle hint={tr("біг, вело, гра")}>{tr("Кардіо")}</SectionTitle>
         <CardioCard date={date} />
@@ -772,12 +756,6 @@ const st = StyleSheet.create({
   confirmText: { color: colors.ink, fontSize: 14, flex: 1, minWidth: 160 },
   confirmBtn: { paddingHorizontal: 10, paddingVertical: 8 },
 
-  extras: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16 },
-  extra: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, height: 50, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.surface, flexBasis: '46%', flexGrow: 1 },
-  extraOn: { backgroundColor: colors.accent },
-  check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
-  checkOn: { borderColor: colors.bg, backgroundColor: colors.bg },
-  extraText: { color: colors.ink, fontSize: 16, fontWeight: '600' },
   noteCard: { marginHorizontal: 16, padding: 16, borderRadius: 18, backgroundColor: colors.surface },
   noteInput: { color: colors.ink, fontSize: 15, lineHeight: 21, minHeight: 44, padding: 0, textAlignVertical: 'top' },
   deleteBox: { marginTop: 32, paddingHorizontal: 20 },
