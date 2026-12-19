@@ -18,7 +18,7 @@ import { Tap } from './ui';
 /** Орієнтир робочих підходів за 7 днів (нижня межа звичних діапазонів; основний м'яз = 1, допоміжний = 0,5) */
 const TARGET: Record<Region, number> = {
   quads: 10, hamstrings: 8, glutes: 8, hips: 4, calves: 8,
-  lats: 10, midBack: 8, traps: 6, lowerBack: 4,
+  lats: 10, midBack: 8, traps: 6, lowerBack: 4, neck: 4,
   deltFront: 4, deltSide: 8, deltRear: 6,
   biceps: 8, triceps: 8, forearms: 4,
   chestUpper: 6, chestMid: 6, chestLower: 3,
@@ -34,6 +34,7 @@ const PICKS: Partial<Record<Region, string[]>> = {
   abs: ['crunch', 'hanging-raise', 'cable-crunch', 'ab-wheel', 'machine-crunch'],
   obliques: ['cable-side-bend', 'bicycle', 'bb-standing-twist'],
   traps: ['bb-shrug', 'db-shrug', 'cable-shrug'],
+  neck: ['neck-flex', 'neck-ext', 'neck-side', 'neck-harness', 'neck-machine'],
   forearms: ['cable-wrist-curl', 'behind-wrist-curl', 'cable-reverse-curl'],
   lowerBack: ['hyperext', 'back-ext-machine'],
   biceps: ['cable-curl', 'hammer', 'db-curl'],
@@ -51,7 +52,7 @@ const PICKS: Partial<Record<Region, string[]>> = {
 
 const NAME: Record<Region, string> = {
   quads: tr("Квадрицепс"), hamstrings: tr("Задня поверхня стегна"), glutes: tr("Сідниці"), hips: tr("Привідні й відвідні"), calves: tr("Литки"),
-  lats: tr("Широчайші"), midBack: tr("Середина спини"), traps: tr("Трапеції"), lowerBack: tr("Поперек"),
+  lats: tr("Широчайші"), midBack: tr("Середина спини"), traps: tr("Трапеції"), neck: tr("Шия"), lowerBack: tr("Поперек"),
   deltFront: tr("Передня дельта"), deltSide: tr("Середня дельта"), deltRear: tr("Задня дельта"),
   biceps: tr("Біцепс"), triceps: tr("Трицепс"), forearms: tr("Передпліччя"),
   chestUpper: tr("Верх грудей"), chestMid: tr("Середина грудей"), chestLower: tr("Низ грудей"),
@@ -61,7 +62,7 @@ const NAME: Record<Region, string> = {
 /** Вкладки вибору: частини тіла та їхні м'язи */
 const GROUPS: { id: string; name: string; regions: Region[] }[] = [
   { id: 'chest', name: tr("Груди"), regions: ['chestUpper', 'chestMid', 'chestLower'] },
-  { id: 'shoulders', name: tr("Плечі"), regions: ['deltFront', 'deltSide', 'deltRear', 'traps'] },
+  { id: 'shoulders', name: tr("Плечі"), regions: ['deltFront', 'deltSide', 'deltRear', 'traps', 'neck'] },
   { id: 'back', name: tr("Спина"), regions: ['lats', 'midBack', 'lowerBack'] },
   { id: 'arms', name: tr("Руки"), regions: ['biceps', 'triceps', 'forearms'] },
   { id: 'core', name: tr("Прес"), regions: ['abs', 'obliques'] },
@@ -128,7 +129,8 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
     const lags: Lag[] = [];
     for (const r of Object.keys(TARGET) as Region[]) {
       const picks = (PICKS[r] ?? []).map((id) => exerciseById(id)).filter((e): e is Exercise => !!e);
-      if (!picks.length) continue;
+      // шию підказка не нав'язує, її беруть самі
+      if (!picks.length || r === 'neck') continue;
       const d = done[r] ?? 0;
       const ratio = d / TARGET[r];
       if (ratio >= 0.5) continue;

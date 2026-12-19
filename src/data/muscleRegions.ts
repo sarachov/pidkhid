@@ -9,7 +9,7 @@ export type Region =
   | 'deltFront' | 'deltSide' | 'deltRear'
   | 'biceps' | 'triceps' | 'forearms'
   | 'quads' | 'hamstrings' | 'glutes' | 'hips' | 'calves'
-  | 'abs' | 'obliques';
+  | 'abs' | 'obliques' | 'neck';
 
 export type Zone = { id: string; name: string; regions: { id: Region; name: string }[] };
 
@@ -93,6 +93,7 @@ export function regionsOf(ex: Exercise): Partial<Record<Region, number>> {
         case 'glutes': add('glutes', w); break;
         case 'adductors': case 'abductors': add('hips', w); break;
         case 'calves': add('calves', w); break;
+        case 'neck': add('neck', w); break;
         case 'abs': add(OBL.test(id) ? 'obliques' : 'abs', w); break;
         default: break;
       }
