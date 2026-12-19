@@ -207,7 +207,7 @@ export function WorkoutScreen({
         )}
 
         <SectionTitle hint={tr("за 7 днів")}>{tr("Що відстає")}</SectionTitle>
-        <SmallMuscles date={date} onOpen={onOpenExercise} />
+        <SmallMuscles key={date} date={date} onOpen={onOpenExercise} />
 
         <SectionTitle hint={tr("біг, вело, гра")}>{tr("Кардіо")}</SectionTitle>
         <CardioCard date={date} />
