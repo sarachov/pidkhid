@@ -2349,4 +2349,6 @@ export const en: Record<string, string> = {
   "Косі": "Obliques",
   "Вибрати м’яз самому": "Pick a muscle yourself",
   "Смужка — підходи за 7 днів з орієнтира. Натисни, щоб додати м’яз у список.": "The bar shows sets in 7 days against the guide. Tap to add the muscle to the list.",
+  "Прибрати {0} з тренування": "Remove {0} from the workout",
+  "Прибрати {0} зі списку": "Remove {0} from the list",
 };

@@ -76,12 +76,14 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.p
 type Lag = { r: Region; done: number; ratio: number; lastMain?: string; picks: Exercise[] };
 
 export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: string) => void }) {
-  const { sessions, workouts, exerciseById, planFor, addToPlan, historyOf, workoutOn } = useStore();
+  const { sessions, workouts, exerciseById, planFor, addToPlan, removeExercise, historyOf, workoutOn } = useStore();
   const [turn, setTurn] = useState<Record<string, number>>({});
   // що вже натиснув: лишається на місці з галочкою, хоч план тепер цей м'яз і покриває
   const [kept, setKept] = useState<Record<string, string>>({});
   // м'язи, які вибрав сам
   const [chosen, setChosen] = useState<Region[]>([]);
+  // підказки, які прибрав хрестиком
+  const [hidden, setHidden] = useState<Region[]>([]);
   const [picking, setPicking] = useState(false);
   const [tab, setTab] = useState<string | null>(null);
   const wide = useWindowDimensions().width >= 900;
@@ -149,7 +151,7 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
     return { r, done: d, ratio: d / TARGET[r], lastMain: result.lastMain[r], picks: (PICKS[r] ?? []).map((id) => exerciseById(id)).filter((e): e is Exercise => !!e) };
   };
   // підказки (ті, що вже натиснув, лишаються, навіть коли перестали відставати), потім вибрані самим
-  const tips = result.young ? [] : result.lags.map((l) => l.r);
+  const tips = result.young ? [] : result.lags.map((l) => l.r).filter((r) => !hidden.includes(r));
   const auto = [...new Set([...(Object.keys(kept) as Region[]).filter((r) => !chosen.includes(r)), ...tips])].slice(0, Math.max(3, Object.keys(kept).length));
   const shown = [...auto, ...chosen.filter((r) => !auto.includes(r))].map(lagOf);
   const lagging = (r: Region) => (result.done[r] ?? 0) / TARGET[r] < 0.5;
@@ -200,14 +202,31 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
               </Tap>
             ) : null}
             <Tap
-              onPress={() => { if (added) return; addToPlan(date, ex.id); setKept((k) => ({ ...k, [l.r]: ex.id })); }}
+              onPress={() => {
+                if (!added) { addToPlan(date, ex.id); setKept((k) => ({ ...k, [l.r]: ex.id })); return; }
+                // назад можна, поки в цій вправі нема жодного записаного підходу
+                if (sessions.some((s) => s.date === date && s.exerciseId === ex.id)) return;
+                removeExercise(date, ex.id);
+                setKept((k) => { const n = { ...k }; delete n[l.r]; return n; });
+              }}
               hitSlop={6}
               style={[st.plus, added && st.plusOn]}
               accessibilityRole="button"
-              accessibilityLabel={added ? tr("{0}, уже в тренуванні", ex.name) : tr("Додати {0}", ex.name)}
+              accessibilityLabel={added ? tr("Прибрати {0} з тренування", ex.name) : tr("Додати {0}", ex.name)}
             >
               <Icon name={added ? 'check' : 'plus'} size={18} color={added ? colors.accent : colors.onAccent} stroke={3} />
             </Tap>
+            {!added ? (
+              <Tap
+                onPress={() => (chosen.includes(l.r) ? toggle(l.r) : setHidden((h) => [...h, l.r]))}
+                hitSlop={8}
+                style={st.drop}
+                accessibilityRole="button"
+                accessibilityLabel={tr("Прибрати {0} зі списку", NAME[l.r].toLowerCase())}
+              >
+                <Icon name="x" size={14} color={colors.muted} stroke={2.4} />
+              </Tap>
+            ) : null}
           </View>
         );
       })}
@@ -281,6 +300,7 @@ const st = StyleSheet.create({
   swap: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha('#FFFFFF', 0.06) },
   plus: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   plusOn: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.accent },
+  drop: { width: 24, height: 32, marginLeft: -4, alignItems: 'center', justifyContent: 'center' },
   note: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, minHeight: 52 },
   choose: { borderTopWidth: 1, borderTopColor: colors.hair, paddingHorizontal: 12, paddingBottom: 4, backgroundColor: alpha('#000000', 0.12) },
   chooseHead: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46 },
