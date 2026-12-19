@@ -62,7 +62,8 @@ const NAME: Record<Region, string> = {
 /** Вкладки вибору: частини тіла та їхні м'язи */
 const GROUPS: { id: string; name: string; regions: Region[] }[] = [
   { id: 'chest', name: tr("Груди"), regions: ['chestUpper', 'chestMid', 'chestLower'] },
-  { id: 'shoulders', name: tr("Плечі"), regions: ['deltFront', 'deltSide', 'deltRear', 'traps', 'neck'] },
+  { id: 'shoulders', name: tr("Плечі"), regions: ['deltFront', 'deltSide', 'deltRear', 'traps'] },
+  { id: 'neck', name: tr("Шия"), regions: ['neck'] },
   { id: 'back', name: tr("Спина"), regions: ['lats', 'midBack', 'lowerBack'] },
   { id: 'arms', name: tr("Руки"), regions: ['biceps', 'triceps', 'forearms'] },
   { id: 'core', name: tr("Прес"), regions: ['abs', 'obliques'] },
@@ -219,7 +220,7 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
         {picking ? (() => {
           // спершу відкрита вкладка, де найбільше відстає
           const score = (g: typeof GROUPS[number]) => Math.min(...g.regions.map((x) => (result.done[x] ?? 0) / TARGET[x]));
-          const cur = GROUPS.find((g) => g.id === tab) ?? [...GROUPS].sort((a, b) => score(a) - score(b))[0];
+          const cur = GROUPS.find((g) => g.id === tab) ?? [...GROUPS].filter((g) => g.id !== 'neck').sort((a, b) => score(a) - score(b))[0];
           return (
             <View style={st.pickBox}>
               <View style={st.tabs}>
@@ -284,10 +285,10 @@ const st = StyleSheet.create({
   choose: { borderTopWidth: 1, borderTopColor: colors.hair, paddingHorizontal: 12, paddingBottom: 4, backgroundColor: alpha('#000000', 0.12) },
   chooseHead: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46 },
   pickBox: { gap: 12, paddingBottom: 14 },
-  tabs: { flexDirection: 'row', gap: 4, padding: 3, borderRadius: 14, backgroundColor: alpha('#000000', 0.25) },
-  tab: { flex: 1, minWidth: 0, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  tabs: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 14, backgroundColor: alpha('#000000', 0.25) },
+  tab: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 0, paddingHorizontal: 3, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: colors.accent },
-  tabText: { color: colors.muted, fontSize: 13, fontWeight: '700' },
+  tabText: { color: colors.muted, fontSize: 12.5, fontWeight: '700' },
   tabTextOn: { color: colors.onAccent },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { width: '48.6%', flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 14, backgroundColor: alpha('#FFFFFF', 0.04), borderWidth: 1, borderColor: 'transparent' },
