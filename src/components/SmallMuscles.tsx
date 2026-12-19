@@ -3,7 +3,7 @@
 // і показуємо до 3, які мають менше половини орієнтира підходів. Кожна — з причиною в цифрах і однією вправою,
 // яку «+» додає в тренування як звичайну. Замінило старі галочки «Додатково».
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import type { Exercise } from '../data/exercises';
 import { regionsOf, type Region } from '../data/muscleRegions';
 import { templateById } from '../data/templates';
@@ -13,6 +13,7 @@ import { tr } from '../i18n';
 import { shiftDate, workSets } from '../utils';
 import { ExerciseThumb } from './ExerciseArt';
 import { Icon } from './Icon';
+import { MuscleMap, muscleName, type Muscle } from './MuscleMap';
 import { Tap } from './ui';
 
 /** Орієнтир робочих підходів за 7 днів (нижня межа звичних діапазонів; основний м'яз = 1, допоміжний = 0,5) */
@@ -58,9 +59,22 @@ const NAME: Record<Region, string> = {
   abs: tr("Прес"), obliques: tr("Косі м’язи"),
 };
 
-/** Порядок кнопок «вибери сам»: зверху вниз по тілу */
-const ORDER: Region[] = ['chestUpper', 'chestMid', 'chestLower', 'deltFront', 'deltSide', 'deltRear', 'traps', 'lats', 'midBack', 'lowerBack',
-  'biceps', 'triceps', 'forearms', 'abs', 'obliques', 'glutes', 'quads', 'hamstrings', 'hips', 'calves'];
+/** М'яз на фігурі → частини, на які він ділиться */
+const BODY: Record<Muscle, Region[]> = {
+  neck: [],
+  chest: ['chestUpper', 'chestMid', 'chestLower'], delts: ['deltFront', 'deltSide', 'deltRear'], abs: ['abs', 'obliques'],
+  traps: ['traps'], lats: ['lats'], midBack: ['midBack'], lowerBack: ['lowerBack'],
+  biceps: ['biceps'], triceps: ['triceps'], forearms: ['forearms'],
+  glutes: ['glutes'], quads: ['quads'], hamstrings: ['hamstrings'], adductors: ['hips'], abductors: ['hips'], calves: ['calves'],
+};
+/** Коротко для кнопок частин м'яза */
+const SHORT: Partial<Record<Region, string>> = {
+  chestUpper: tr("Верх"), chestMid: tr("Середина"), chestLower: tr("Низ"),
+  deltFront: tr("Передня"), deltSide: tr("Середня"), deltRear: tr("Задня"),
+  abs: tr("Прямий"), obliques: tr("Косі"),
+};
+const muscleTitle = (m: Muscle) => { const s = muscleName(m); return s.charAt(0).toUpperCase() + s.slice(1); };
+const MUSCLES = (Object.keys(BODY) as Muscle[]).filter((m) => BODY[m].length);
 
 const DAY = 86400000;
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
@@ -75,6 +89,8 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
   // м'язи, які вибрав сам
   const [chosen, setChosen] = useState<Region[]>([]);
   const [picking, setPicking] = useState(false);
+  const [part, setPart] = useState<Muscle | null>(null);
+  const wide = useWindowDimensions().width >= 900;
   const plan = planFor(date);
   const typeId = workoutOn(date)?.typeId ?? 'free';
 
@@ -141,6 +157,7 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
   const tips = result.young ? [] : result.lags.map((l) => l.r);
   const auto = [...new Set([...(Object.keys(kept) as Region[]).filter((r) => !chosen.includes(r)), ...tips])].slice(0, Math.max(3, Object.keys(kept).length));
   const shown = [...auto, ...chosen.filter((r) => !auto.includes(r))].map(lagOf);
+  const lagging = (r: Region) => (result.done[r] ?? 0) / TARGET[r] < 0.5;
   const toggle = (r: Region) => setChosen((c) => (c.includes(r) ? c.filter((x) => x !== r) : [...c, r]));
 
   const reason = (l: Lag) => {
@@ -201,27 +218,49 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
       })}
       <View style={st.choose}>
         <Tap onPress={() => setPicking((x) => !x)} style={st.chooseHead} accessibilityRole="button" accessibilityState={{ expanded: picking }}>
-          <Icon name="plus" size={15} color={colors.accent} stroke={2.6} />
-          <Text style={st.chooseTitle}>{tr("Або вибери м’яз сам")}</Text>
+          <Icon name="plus" size={16} color={colors.accent} stroke={2.6} />
+          <Text style={st.chooseTitle}>{tr("Вибрати м’яз на фігурі")}</Text>
           <Icon name={picking ? 'up' : 'down'} size={16} color={colors.muted} />
         </Tap>
-        {picking ? <View style={st.chips}>
-          {ORDER.filter((r) => PICKS[r]?.length).map((r) => {
-            const on = shown.some((l) => l.r === r);
-            const fixed = auto.includes(r);
-            return (
-              <Tap
-                key={r}
-                onPress={() => (fixed ? null : toggle(r))}
-                style={[st.chip, on && st.chipOn]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: on }}
-              >
-                <Text style={[st.chipText, on && st.chipTextOn]}>{NAME[r]}</Text>
-              </Tap>
-            );
-          })}
-        </View> : null}
+        {picking ? (
+          <View style={[st.pickBox, wide && st.pickBoxWide]}>
+            <MuscleMap
+              primary={MUSCLES.filter((m) => BODY[m].every((x) => !lagging(x)))}
+              secondary={MUSCLES.filter((m) => BODY[m].some((x) => !lagging(x) || (result.done[x] ?? 0) >= 1) && !BODY[m].every((x) => !lagging(x)))}
+              color={colors.accent}
+              height={wide ? 210 : 190}
+              legend={false}
+              onPick={(m) => { const rs = BODY[m]; if (!rs.length) return; setPart(m); if (rs.length === 1 && !auto.includes(rs[0])) toggle(rs[0]); }}
+              selected={part}
+            />
+            <View style={[st.pickSide, wide && st.pickSideWide]}>
+              {part && BODY[part].length > 1 ? <Text style={st.segHead}>{muscleTitle(part)}</Text> : null}
+              {part && BODY[part].length > 1 ? (
+                <View style={st.seg}>
+                  {BODY[part].map((x) => {
+                    const on = shown.some((l) => l.r === x);
+                    return (
+                      <Tap key={x} onPress={() => (auto.includes(x) ? null : toggle(x))} style={[st.segBtn, on && st.segOn]} accessibilityRole="button" accessibilityState={{ selected: on }}>
+                        <Text style={[st.segName, on && { color: colors.accent }]} numberOfLines={1}>{SHORT[x] ?? NAME[x]}</Text>
+                        <Text style={[st.segNum, lagging(x) && { color: colors.accent }]}>{Math.floor(result.done[x] ?? 0)} / {TARGET[x]}</Text>
+                      </Tap>
+                    );
+                  })}
+                </View>
+              ) : (
+                <Text style={st.pickHint}>{tr("Натисни м’яз на фігурі, і він з’явиться в списку з вправою.")}</Text>
+              )}
+              <View style={st.legend}>
+                <View style={[st.dot, { backgroundColor: colors.accent }]} />
+                <Text style={st.legendText}>{tr("в нормі")}</Text>
+                <View style={[st.dot, { backgroundColor: alpha(colors.accent, 0.42) }]} />
+                <Text style={st.legendText}>{tr("мало")}</Text>
+                <View style={[st.dot, { backgroundColor: 'rgba(255,255,255,0.14)' }]} />
+                <Text style={st.legendText}>{tr("не було")}</Text>
+              </View>
+            </View>
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -242,11 +281,20 @@ const st = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, minHeight: 52 },
   choose: { borderTopWidth: 1, borderTopColor: colors.hair, paddingHorizontal: 12, paddingBottom: 4, backgroundColor: alpha('#000000', 0.12) },
   chooseHead: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46 },
+  pickBox: { alignItems: 'center', gap: 14, paddingTop: 4, paddingBottom: 16 },
+  pickBoxWide: { flexDirection: 'row', alignItems: 'center', gap: 28, paddingHorizontal: 8 },
+  pickSide: { alignSelf: 'stretch', gap: 12 },
+  pickSideWide: { flex: 1, justifyContent: 'center' },
+  segHead: { color: colors.ink, fontSize: 15, fontWeight: '800', textAlign: 'center' },
+  pickHint: { color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  seg: { flexDirection: 'row', gap: 6 },
+  segBtn: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2, paddingVertical: 9, paddingHorizontal: 6, borderRadius: 14, backgroundColor: alpha('#FFFFFF', 0.05), borderWidth: 1, borderColor: 'transparent' },
+  segOn: { borderColor: alpha(colors.accent, 0.7), backgroundColor: alpha(colors.accent, 0.1) },
+  segName: { color: colors.ink, fontSize: 13, fontWeight: '700' },
+  segNum: { color: colors.faint, fontSize: 12, fontWeight: '700' },
+  legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  dot: { width: 9, height: 9, borderRadius: 3 },
+  legendText: { color: colors.faint, fontSize: 12, marginRight: 8 },
   chooseTitle: { flex: 1, color: colors.muted, fontSize: 14, fontWeight: '700' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 10 },
-  chip: { height: 30, paddingHorizontal: 11, borderRadius: 15, justifyContent: 'center', backgroundColor: alpha('#FFFFFF', 0.05), borderWidth: 1, borderColor: 'transparent' },
-  chipOn: { borderColor: alpha(colors.accent, 0.7), backgroundColor: alpha(colors.accent, 0.1) },
-  chipText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
-  chipTextOn: { color: colors.accent },
   noteText: { color: colors.muted, fontSize: 13, flex: 1 },
 });
