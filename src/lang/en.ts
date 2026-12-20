@@ -2452,4 +2452,6 @@ export const en: Record<string, string> = {
   "{0} повт.": "{0} reps",
   "Радимо додати": "Worth adding",
   "мало підходів за 7 днів": "few sets in 7 days",
+  "без ваги, просто відміть": "no weights, just tick",
+  "Привідні": "Adductors",
 };

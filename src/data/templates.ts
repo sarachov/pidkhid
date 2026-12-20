@@ -58,9 +58,13 @@ export const dayMini = (t: { name: string; short: string }) => { const w = dayTa
 /** Додаткове, що відмічається просто галочкою, без вправ і підходів */
 export const extras = [
   { id: 'abs', label: tr("Прес") },
+  { id: 'obliques', label: tr("Косі м’язи") },
   { id: 'neck', label: tr("Шия") },
+  { id: 'traps', label: tr("Трапеції") },
   { id: 'forearms', label: tr("Передпліччя") },
   { id: 'lowerback', label: tr("Поперек") },
+  { id: 'calves', label: tr("Литки") },
+  { id: 'hips', label: tr("Привідні") },
 ];
 export const extraLabel = (id: string) => extras.find((e) => e.id === id)?.label ?? id;
 

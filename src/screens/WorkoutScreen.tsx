@@ -203,7 +203,7 @@ export function WorkoutScreen({
           </View>
         )}
 
-        {ids.length > 0 && !finished ? <SmallMuscles key={date} date={date} onOpen={onOpenExercise} /> : null}
+        {workout ? <SmallMuscles date={date} /> : null}
 
         {ids.length > 0 && (
           <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
