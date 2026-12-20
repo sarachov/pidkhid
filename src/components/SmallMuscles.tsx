@@ -1,11 +1,12 @@
-// «Що відстає» в тренуванні.
+// «Радимо додати» в тренуванні.
 // Підказки (до 3): м'яз за 7 днів набрав менше половини норми (своєї звичної, якщо вона є) або відстає від пари
 // (задня дельта проти жимів, біцепс стегна проти квадрицепса). Один м'яз на частину тіла, не більше одного
 // «будь-коли» м'яза, без великих м'язів, які закриває інший день програми. Додане згортається в тонкий рядок.
-// Під ними — «Обрати м'яз самому»: вкладки, плитки з тижневими підходами, під плиткою вправи з «+».
+// Стоїть одразу під вправами дня, над кнопкою «Додати вправу»; коли радити нічого, блоку нема зовсім.
+// Самому м'яз вибирають у каталозі («Додати вправу»), там є фільтри за м'язами.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { kv } from '../kv';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { Exercise } from '../data/exercises';
 import { regionsOf, type Region } from '../data/muscleRegions';
 import { templateById } from '../data/templates';
@@ -104,7 +105,7 @@ const readMuted = (): Region[] => { try { const v = JSON.parse(kv.get(MUTE_KEY) 
 
 type Lag = { r: Region; why: string; score: number };
 
-export function SmallMuscles({ date, onOpen, onMore }: { date: string; onOpen: (id: string) => void; onMore?: (r: Region) => void }) {
+export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: string) => void }) {
   const { sessions, workouts, exerciseById, planFor, addToPlan, removeExercise, historyOf, workoutOn, setDraft, draftOf } = useStore();
   const [turn, setTurn] = useState<Record<string, number>>({});
   // що прибрав хрестиком і що додав звідси: тримаємо до кінця дня, щоб не губилось, коли відкриваєш вправу
@@ -112,14 +113,9 @@ export function SmallMuscles({ date, onOpen, onMore }: { date: string; onOpen: (
   useEffect(() => { kv.set(DAY_KEY, JSON.stringify({ date, ...day })); }, [date, day]);
   const { hidden, added: addedRaw } = day;
   // м'язи, які просив не пропонувати ніколи
-  const [muted, setMuted] = useState<Region[]>(readMuted);
-  const mute = (rs: Region[], on: boolean) => setMuted((m) => { const n = on ? [...new Set([...m, ...rs])] : m.filter((x) => !rs.includes(x)); kv.set(MUTE_KEY, JSON.stringify(n)); return n; });
+  const [muted] = useState<Region[]>(readMuted);
   // перший показаний набір підказок тримаємо, щоб список не стрибав
   const frozen = useRef<Region[] | null>(null);
-  const [picking, setPicking] = useState(false);
-  const [tab, setTab] = useState<string | null>(null);
-  const [open, setOpen] = useState<Region | null>(null);
-  const wide = useWindowDimensions().width >= 900;
   const plan = planFor(date);
   const typeId = workoutOn(date)?.typeId ?? 'free';
   const past = date < toDateKey();
@@ -289,67 +285,20 @@ export function SmallMuscles({ date, onOpen, onMore }: { date: string; onOpen: (
     setDraft(date, e.id, Array.from({ length: sets }, () => ({ weight: top?.weight ?? 0, reps: top?.reps ?? (e.timed ? 30 : HIGH_REPS.has(r) ? 15 : 12), done: false })));
   };
   const inPlan = (id: string) => plan.includes(id);
-  // назад можна, поки в цій вправі нема жодного записаного підходу
-  const canUndo = (id: string) => !sessions.some((s) => s.date === date && s.exerciseId === id);
-  const undo = (id: string) => {
-    if (!added[id] || !canUndo(id)) return;
-    removeExercise(date, id);
-    setDay((d) => { const n = { ...d.added }; delete n[id]; return { ...d, added: n }; });
-  };
-  const ratio = (r: Region) => (data.logged[r] ?? 0) / data.norm[r];
 
-  const empty = past ? '' : data.young
-    ? tr("Ще мало записів. Підказки з’являться після 3 тренувань і тижня історії")
-    : data.comeback
-      ? tr("Схоже на повернення після перерви. Спершу основні вправи, добивати будемо пізніше")
-      : hidden.length ? '' : tr("За 7 днів жоден м’яз не відстає");
-  const allGood = !past && !data.young && !data.comeback && !hidden.length;
-
-  // порядок: спершу те, що показали першим (додане стоїть на місці своєї підказки), далі додане з плиток
-  const slots: ({ kind: 'tip'; l: Lag } | { kind: 'added'; id: string; r: Region })[] = [];
-  const addedIds = Object.keys(added);
-  const usedIds = new Set<string>();
-  for (const r of frozen.current ?? []) {
-    const ids = addedIds.filter((id) => added[id] === r);
-    if (ids.length) for (const id of ids) { slots.push({ kind: 'added', id, r }); usedIds.add(id); }
-    else { const l = tips.find((x) => x.r === r); if (l) slots.push({ kind: 'tip', l }); }
-  }
-  for (const l of tips) if (!slots.some((s) => s.kind === 'tip' && s.l.r === l.r)) slots.push({ kind: 'tip', l });
-  for (const id of addedIds) if (!usedIds.has(id)) slots.push({ kind: 'added', id, r: added[id] });
-
+  if (!tips.length) return null;
   return (
     <View style={st.card}>
-      {!slots.length && empty ? (
-        <View style={st.note}>
-          {allGood ? <Icon name="check" size={16} color={colors.accent} stroke={3} /> : null}
-          <Text style={st.noteText}>{empty}</Text>
-        </View>
-      ) : null}
-      {slots.map((s, i) => {
-        if (s.kind === 'added') {
-          const ex = exerciseById(s.id);
-          if (!ex) return null;
-          const can = canUndo(s.id);
-          return (
-            <View key={'a' + s.id} style={[st.done, i > 0 && st.sep]}>
-              <Icon name="check" size={15} color={colors.accent} stroke={3} />
-              <Tap onPress={() => onOpen(ex.id)} style={{ flex: 1, minWidth: 0 }} accessibilityRole="button">
-                <Text style={st.doneText} numberOfLines={1}><Text style={st.doneRegion}>{NAME[s.r]}</Text>{'  '}{ex.name}</Text>
-              </Tap>
-              {can ? (
-                <Tap onPress={() => undo(s.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Прибрати {0} з тренування", ex.name)}>
-                  <Text style={st.link}>{tr("Скасувати")}</Text>
-                </Tap>
-              ) : <Text style={st.doneNote}>{tr("у тренуванні")}</Text>}
-            </View>
-          );
-        }
-        const l = s.l;
+      <View style={st.head}>
+        <Text style={st.headTitle}>{tr("Радимо додати")}</Text>
+        <Text style={st.headHint}>{tr("мало підходів за 7 днів")}</Text>
+      </View>
+      {tips.map((l) => {
         const order = ranked(l.r).filter((e) => !inPlan(e.id));
         const ex = order[(turn[l.r] ?? 0) % Math.max(1, order.length)];
         if (!ex) return null;
         return (
-          <View key={l.r} style={[st.row, i > 0 && st.sep]}>
+          <View key={l.r} style={[st.row, st.sep]}>
             <View style={st.thumbBox}>
               <Tap onPress={() => onOpen(ex.id)} style={st.thumb} accessibilityRole="button" accessibilityLabel={ex.name}>
                 <ExerciseThumb ex={ex} width={52} />
@@ -374,120 +323,15 @@ export function SmallMuscles({ date, onOpen, onMore }: { date: string; onOpen: (
           </View>
         );
       })}
-      {hidden.length && !past ? (
-        <View style={[st.hiddenRow, slots.length > 0 && st.sep]}>
-          <Text style={st.hiddenText} numberOfLines={1}>{tr("Сховано: {0}", hidden.map((r) => NAME[r].toLowerCase()).join(', '))}</Text>
-          <Tap onPress={() => setDay((d) => ({ ...d, hidden: [] }))} hitSlop={8} accessibilityRole="button"><Text style={st.link}>{tr("Повернути")}</Text></Tap>
-          <Tap onPress={() => { mute(hidden, true); setDay((d) => ({ ...d, hidden: [] })); }} hitSlop={8} accessibilityRole="button"><Text style={st.linkDim}>{tr("Не пропонувати")}</Text></Tap>
-        </View>
-      ) : null}
-      <View style={[st.choose, !slots.length && !empty && !hidden.length && { borderTopWidth: 0 }]}>
-        <Tap onPress={() => setPicking((x) => !x)} style={st.chooseHead} accessibilityRole="button" accessibilityState={{ expanded: picking }}>
-          <Text style={st.chooseTitle}>{tr("Обрати м’яз самому")}</Text>
-          <Icon name={picking ? 'up' : 'down'} size={16} color={colors.muted} />
-        </Tap>
-        {picking ? (() => {
-          const score = (g: typeof GROUPS[number]) => Math.min(...g.regions.map(ratio));
-          const cur = GROUPS.find((g) => g.id === tab) ?? [...GROUPS].filter((g) => g.id !== 'neck').sort((a, b) => score(a) - score(b))[0];
-          const tiles = cur.regions;
-          const per = wide && tiles.length !== 4 ? 3 : 2;
-          const out: React.ReactNode[] = [];
-          for (let k = 0; k < tiles.length; k += per) {
-            const line = tiles.slice(k, k + per);
-            out.push(
-              <View key={'l' + k} style={st.tiles}>
-                {line.map((x) => {
-                  const on = open === x;
-                  const wk = Math.floor(data.logged[x] ?? 0);
-                  const low = ratio(x) < 0.5;
-                  return (
-                    <Tap
-                      key={x}
-                      onPress={() => setOpen(on ? null : x)}
-                      style={[st.tile, on && st.tileOn]}
-                      accessibilityRole="button"
-                      accessibilityState={{ expanded: on }}
-                      accessibilityLabel={tr("{0}: {1} підходів за тиждень, орієнтир {2}", NAME[x], wk, data.norm[x])}
-                    >
-                      <Text style={[st.tileName, on && { color: colors.accent }]} numberOfLines={1}>{NAME[x]}</Text>
-                      <View style={st.barRow}>
-                        <View style={st.bar}><View style={[st.barFill, { width: `${Math.max(4, Math.min(1, ratio(x)) * 100)}%` }, !low && st.barOk]} /></View>
-                        <Text style={[st.tileNum, low && { color: colors.accent }]}>{wk >= data.norm[x] ? `✓ ${wk}` : tr("{0} з {1}", wk, data.norm[x])}</Text>
-                      </View>
-                    </Tap>
-                  );
-                })}
-                {Array.from({ length: per - line.length }, (_, q) => <View key={q} style={[st.tile, { backgroundColor: 'transparent' }]} />)}
-              </View>,
-            );
-            const o = line.find((x) => x === open);
-            if (o) {
-              const list = ranked(o).slice(0, 4);
-              out.push(
-                <View key={'t' + k} style={st.tray}>
-                  {list.map((e, j) => {
-                    const mine = !!added[e.id];
-                    const inp = inPlan(e.id);
-                    return (
-                      <View key={e.id} style={[st.trayRow, j > 0 && st.sep]}>
-                        <Tap onPress={() => onOpen(e.id)} style={st.trayThumb} accessibilityRole="button" accessibilityLabel={e.name}>
-                          <ExerciseThumb ex={e} width={38} />
-                        </Tap>
-                        <Text style={st.trayName} numberOfLines={2}>{e.name}</Text>
-                        {inp && !mine ? (
-                          <Text style={st.doneNote}>{tr("уже є")}</Text>
-                        ) : (
-                          <Tap onPress={() => (inp ? undo(e.id) : add(o, e))} hitSlop={6} style={[st.trayPlus, inp && st.plusOn]} accessibilityRole="button" accessibilityLabel={inp ? tr("Прибрати {0} з тренування", e.name) : tr("Додати {0}", e.name)}>
-                            <Icon name={inp ? 'check' : 'plus'} size={15} color={colors.accent} stroke={3} />
-                          </Tap>
-                        )}
-                      </View>
-                    );
-                  })}
-                  {onMore && IN_CATALOGUE.has(o) ? (
-                    <Tap onPress={() => onMore(o)} style={[st.more, st.sep]} accessibilityRole="button">
-                      <Text style={st.link}>{tr("Усі вправи: {0}", NAME[o].toLowerCase())}</Text>
-                      <Icon name="right" size={14} color={colors.accent} />
-                    </Tap>
-                  ) : null}
-                </View>,
-              );
-            }
-          }
-          return (
-            <View style={st.pickBox}>
-              <View style={st.tabs}>
-                {GROUPS.map((g) => {
-                  const on = g.id === cur.id;
-                  return (
-                    <Tap key={g.id} onPress={() => { setTab(g.id); setOpen(null); }} style={[st.tab, on && st.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-                      <Text style={[st.tabText, on && st.tabTextOn]} numberOfLines={1}>{g.name}</Text>
-                    </Tap>
-                  );
-                })}
-              </View>
-              {out}
-              {muted.length ? (
-                <View style={st.mutedRow}>
-                  <Text style={st.mutedLabel}>{tr("Не пропоную:")}</Text>
-                  {muted.map((x) => (
-                    <Tap key={x} onPress={() => mute([x], false)} style={st.mutedChip} accessibilityRole="button" accessibilityLabel={tr("Знову пропонувати {0}", NAME[x].toLowerCase())}>
-                      <Text style={st.mutedText}>{NAME[x]}</Text>
-                      <Icon name="x" size={11} color={colors.muted} stroke={2.4} />
-                    </Tap>
-                  ))}
-                </View>
-              ) : null}
-            </View>
-          );
-        })() : null}
-      </View>
     </View>
   );
 }
 
 const st = StyleSheet.create({
-  card: { marginHorizontal: 16, borderRadius: radius.l, backgroundColor: colors.surface, borderWidth: 1, borderColor: alpha(colors.line, 0.6), overflow: 'hidden' },
+  head: { flexDirection: 'row', alignItems: 'baseline', gap: 10, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10 },
+  headTitle: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: '800' },
+  headHint: { color: colors.faint, fontSize: 12 },
+  card: { marginHorizontal: 16, marginTop: 12, borderRadius: radius.l, backgroundColor: colors.surface, borderWidth: 1, borderColor: alpha(colors.line, 0.6), overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 12, paddingRight: 6, minHeight: 76 },
   sep: { borderTopWidth: 1, borderTopColor: colors.hair },
   thumbBox: { width: 52, height: 52 },
@@ -498,44 +342,5 @@ const st = StyleSheet.create({
   name: { color: colors.ink, fontSize: 15, fontWeight: '700', lineHeight: 19, marginTop: 3 },
   dose: { color: colors.muted, fontSize: 12.5, marginTop: 3 },
   plus: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
-  plusOn: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.accent },
   mini: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  done: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, paddingHorizontal: 14 },
-  doneText: { color: colors.ink, fontSize: 13.5, fontWeight: '600' },
-  doneRegion: { color: colors.accent, fontWeight: '700' },
-  doneNote: { color: colors.faint, fontSize: 12, flexShrink: 0 },
-  link: { color: colors.accent, fontSize: 12.5, fontWeight: '700' },
-  linkDim: { color: colors.muted, fontSize: 12.5, fontWeight: '600' },
-  hiddenRow: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 42, paddingHorizontal: 14 },
-  hiddenText: { flex: 1, color: colors.faint, fontSize: 12.5 },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52 },
-  noteText: { color: colors.muted, fontSize: 13, flex: 1, lineHeight: 18 },
-  choose: { borderTopWidth: 1, borderTopColor: colors.hair, paddingHorizontal: 12, paddingBottom: 2 },
-  chooseHead: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48 },
-  chooseTitle: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: '700' },
-  pickBox: { gap: 8, paddingBottom: 12 },
-  tabs: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 14, backgroundColor: alpha('#000000', 0.25), marginBottom: 2 },
-  tab: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 0, paddingHorizontal: 3, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  tabOn: { backgroundColor: colors.surfaceHi },
-  tabText: { color: colors.muted, fontSize: 12.5, fontWeight: '700' },
-  tabTextOn: { color: colors.ink },
-  tiles: { flexDirection: 'row', gap: 8 },
-  tile: { flex: 1, minWidth: 0, gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: alpha('#FFFFFF', 0.04), borderWidth: 1, borderColor: 'transparent' },
-  tileOn: { borderColor: alpha(colors.accent, 0.45), backgroundColor: alpha(colors.accent, 0.07) },
-  tileName: { color: colors.ink, fontSize: 13.5, fontWeight: '700' },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  bar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: alpha('#FFFFFF', 0.08), overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 2, backgroundColor: colors.accent },
-  barOk: { backgroundColor: alpha('#FFFFFF', 0.35) },
-  tileNum: { color: colors.muted, fontSize: 11.5, fontWeight: '700' },
-  tray: { borderRadius: 14, backgroundColor: alpha(colors.accent, 0.06), paddingHorizontal: 10 },
-  trayRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, paddingVertical: 8 },
-  trayThumb: { width: 38, height: 38, borderRadius: 9, overflow: 'hidden' },
-  trayName: { flex: 1, color: colors.ink, fontSize: 13.5, fontWeight: '600', lineHeight: 17 },
-  trayPlus: { width: 32, height: 32, borderRadius: 16, backgroundColor: alpha(colors.accent, 0.16), alignItems: 'center', justifyContent: 'center' },
-  more: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 42 },
-  mutedRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 },
-  mutedLabel: { color: colors.faint, fontSize: 12 },
-  mutedChip: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: alpha('#FFFFFF', 0.06) },
-  mutedText: { color: colors.muted, fontSize: 12, fontWeight: '600' },
 });

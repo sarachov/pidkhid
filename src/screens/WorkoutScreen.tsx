@@ -203,14 +203,13 @@ export function WorkoutScreen({
           </View>
         )}
 
+        {ids.length > 0 && !finished ? <SmallMuscles key={date} date={date} onOpen={onOpenExercise} /> : null}
+
         {ids.length > 0 && (
           <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
             <Button kind="ghost" icon="plus" label={tr("Додати вправу")} onPress={onPick} style={{ height: 50 }} />
           </View>
         )}
-
-        <SectionTitle hint={tr("підходів за 7 днів")}>{tr("Що відстає")}</SectionTitle>
-        <SmallMuscles key={date} date={date} onOpen={onOpenExercise} onMore={onPickRegion} />
 
         <SectionTitle hint={tr("біг, вело, гра")}>{tr("Кардіо")}</SectionTitle>
         <CardioCard date={date} />

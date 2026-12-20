@@ -2450,4 +2450,6 @@ export const en: Record<string, string> = {
   "Усі вправи: {0}": "All exercises: {0}",
   "підходів за 7 днів": "sets in 7 days",
   "{0} повт.": "{0} reps",
+  "Радимо додати": "Worth adding",
+  "мало підходів за 7 днів": "few sets in 7 days",
 };
