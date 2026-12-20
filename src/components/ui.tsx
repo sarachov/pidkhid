@@ -158,10 +158,10 @@ export const s = StyleSheet.create({
   sectionTitleRow: {
     flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 20, marginTop: 40, marginBottom: 14,
   },
-  sectionLeft: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 1 },
+  sectionLeft: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 0, maxWidth: '70%', marginRight: 10 },
   sectionMark: { display: 'none' },
   sectionTitle: { color: colors.ink, fontFamily: fonts.display, fontSize: 20, lineHeight: 26, letterSpacing: 0.2, textTransform: 'uppercase' },
-  sectionHint: { color: colors.faint, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
+  sectionHint: { flexShrink: 1, textAlign: 'right', color: colors.faint, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   card: {
     backgroundColor: colors.surface, borderRadius: radius.l, borderWidth: 1, borderColor: colors.hair,
     // @ts-ignore: лише веб — розмиття під склом
