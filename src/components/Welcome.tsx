@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { programForDays, programs } from '../data/programs';
 import { deviceLang, langChosen, LANGS, prefs, setPrefs, tr } from '../i18n';
 import { useStore } from '../store';
+import { Flag } from './Flag';
 import { alpha, colors, fonts } from '../theme';
 import { Button, Tap } from './ui';
 
@@ -71,8 +72,9 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
                   return (
                     <Tap key={l.key} onPress={() => { if (!on) { AsyncStorage.setItem(SEEN, 'step:0').catch(() => {}); setPrefs({ lang: l.key }, false); } }}
                       style={[st.lang, on && st.langOn]} accessibilityRole="button" accessibilityLabel={`${l.label} (${l.hint})`} accessibilityState={{ selected: on }}>
-                      <View style={[st.coin, on && st.coinOn]}><Text style={[st.coinText, on && { color: colors.onAccent }]}>{l.code}</Text></View>
+                      <Flag lang={l.key} size={34} />
                       <Text style={[st.langName, on && { color: colors.ink }]} numberOfLines={1}>{l.label}</Text>
+                      {on ? <View style={st.tick}><Text style={st.tickText}>✓</Text></View> : null}
                     </Tap>
                   );
                 })}
@@ -166,10 +168,9 @@ const st = StyleSheet.create({
   langs: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
   lang: { flexBasis: '47%', flexGrow: 1, minWidth: 150, height: 58, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : null) },
   langOn: { borderColor: colors.accent, backgroundColor: alpha(colors.accent, 0.1) },
-  coin: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  coinOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  coinText: { color: colors.muted, fontSize: 12, fontWeight: '800', letterSpacing: 0.5 },
-  langName: { flex: 1, minWidth: 0, color: colors.muted, fontSize: 16, fontWeight: '700' },
+  tick: { position: 'absolute', left: 34, top: 8, width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: '#17140E', backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  tickText: { color: colors.onAccent, fontSize: 10, fontWeight: '900', lineHeight: 12 },
+  langName: { flex: 1, minWidth: 0, color: colors.muted, fontSize: 15, fontWeight: '700' },
   rowBtns: { flexDirection: 'row', gap: 10, marginTop: 6 },
   opt: { flex: 1, height: 54, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   optOn: { backgroundColor: colors.accent, borderColor: colors.accent },

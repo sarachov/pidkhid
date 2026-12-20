@@ -10,6 +10,7 @@ import { useStore } from '../../store';
 import { alpha, colors } from '../../theme';
 import { BRAND } from '../../components/Glow';
 import { Tap } from '../../components/ui';
+import { Flag } from '../../components/Flag';
 import { fmtW, fromL, fromW, getStepKg, isIn, isLb, LANGS, lUnit, num, prefs, setPrefs, toL, toWd, tr, wUnit } from '../../i18n';
 import type { LengthUnit, WeightUnit } from '../../i18n';
 import { ALL_PLATES, fmtClock, parseNum } from '../../utils';
@@ -207,27 +208,49 @@ export function GoalsGroup({ onLayout }: G) {
 }
 
 
+const LANG_UK: Record<string, string> = { uk: 'Українська', en: 'Англійська', es: 'Іспанська', de: 'Німецька', pl: 'Польська', fr: 'Французька', pt: 'Португальська' };
+/** Назва мови для того, хто читає: українською або англійською */
+const hintOf = (l: { key: string; hint: string }) => (prefs.lang === 'uk' ? LANG_UK[l.key] : l.hint);
+
 export function UnitsGroup({ onLayout }: G) {
+  const [langOpen, setLangOpen] = useState(false);
   return (
     <Group title={tr("Мова й одиниці")} hint={tr("Перемикати можна будь-коли, записи не зміняться")} onLayout={onLayout}>
       <Row
         icon="note"
         label={tr("Мова")}
-        control={<Text style={{ color: colors.muted, fontSize: 14, fontWeight: '700' }}>{LANGS.find((l) => l.key === prefs.lang)?.label}</Text>}
-        below={
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, }} accessibilityRole="radiogroup" accessibilityLabel={tr("Мова")}>
-            {LANGS.map((l) => {
+        onPress={() => setLangOpen(true)}
+        role="link"
+        control={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Flag lang={prefs.lang} size={24} />
+            <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '700' }}>{LANGS.find((l) => l.key === prefs.lang)?.label}</Text>
+            <Icon name="right" size={16} color={colors.faint} />
+          </View>
+        }
+      />
+      {langOpen ? (
+        <Sheet title={tr("Мова")} onClose={() => setLangOpen(false)}>
+          <View accessibilityRole="radiogroup" accessibilityLabel={tr("Мова")}>
+            {LANGS.map((l, i) => {
               const on = l.key === prefs.lang;
               return (
-                <Tap key={l.key} onPress={() => !on && setPrefs({ lang: l.key })} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }}
-                  style={{ paddingHorizontal: 14, height: 38, borderRadius: 19, borderWidth: 1, borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accent : 'transparent', justifyContent: 'center' }}>
-                  <Text style={{ color: on ? colors.onAccent : colors.ink, fontSize: 14, fontWeight: '700' }}>{l.label}</Text>
+                <Tap key={l.key} onPress={() => { setLangOpen(false); if (!on) setPrefs({ lang: l.key }); }} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={`${l.label} (${l.hint})`}
+                  style={[{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 6 }, i ? p.line : null]}>
+                  <Flag lang={l.key} size={38} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={{ color: colors.ink, fontSize: 17, fontWeight: '800' }}>{l.label}</Text>
+                    {hintOf(l) !== l.label ? <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>{hintOf(l)}</Text> : null}
+                  </View>
+                  <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                    {on ? <Icon name="check" size={14} color={colors.onAccent} stroke={3} /> : null}
+                  </View>
                 </Tap>
               );
             })}
           </View>
-        }
-      />
+        </Sheet>
+      ) : null}
       <Row
         icon="scale"
         label={tr("Вага")}
