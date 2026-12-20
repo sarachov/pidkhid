@@ -100,13 +100,14 @@ export function GoalsCard({ flat }: { flat?: boolean }) {
     const pct = Math.max(0, Math.min(1, first < g.kg ? (cur - Math.min(first, cur)) / (g.kg - Math.min(first, cur)) : 1));
     let eta: string;
     if (done) eta = tr("Ціль досягнута!");
-    else if (recent.length < 3) eta = tr("Потрібно ще кілька тренувань для прогнозу");
+    else if (recent.length < 4 || dms(recent[recent.length - 1].date) - dms(recent[0].date) < 21 * DAY) eta = tr("Прогноз буде після 4 тренувань за три тижні");
     else if (sl <= 0.005) eta = tr("Зараз результат не росте — прогнозу нема");
     else {
       const days = (g.kg - cur) / sl;
       const wks = Math.max(1, Math.round(days / 7));
       const when = new Date(Date.now() + days * DAY).toLocaleDateString(locale(), { day: 'numeric', month: 'long' });
-      eta = wks > 104 ? tr("Більше ніж 2 роки при такому темпі") : tr("≈ через {0} тиж. (до {1}), якщо темп збережеться", wks, when);
+      eta = wks > 104 ? tr("Більше ніж 2 роки при такому темпі") : wks < 4 ? tr("≈ через {0} тиж. (до {1}), якщо темп збережеться", wks, when) : tr("≈ через {0}–{1} тиж. при такому темпі", Math.max(1, Math.round(wks * 0.7)), Math.round(wks * 1.3));
+      void when;
     }
     return { g, ex, cur, pct, eta, done, perMonth: sl * 30 };
   });
@@ -329,7 +330,8 @@ export function YearCard({ flat }: { flat?: boolean }) {
   }, [sessions, settings.weeklyGoal, sv.streak]);
   const { byDay, days, total, max } = useMemo(() => {
     const m = new Map<string, number>();
-    for (const s of sessions) m.set(s.date, (m.get(s.date) ?? 0) + volume(s.sets));
+    // +1 за кожен робочий підхід, щоб день із самою власною вагою не виглядав пропущеним
+    for (const s of sessions) m.set(s.date, (m.get(s.date) ?? 0) + volume(s.sets) + workSets(s.sets).length);
     const vals = [...m.values()].filter((v) => v > 0).sort((a, b) => a - b);
     const mx = vals.length ? vals[Math.floor(vals.length * 0.9)] || vals[vals.length - 1] : 1;
     const yearAgo = toDateKey(addDays(new Date(), -364));

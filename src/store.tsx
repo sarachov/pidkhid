@@ -86,6 +86,8 @@ export type Settings = {
   plates?: number[];
   /** Стать: лише для нормативів сили */
   sex?: 'm' | 'f';
+  /** найвищий зароблений рахунок тижнів служби: ранг не падає, якщо підняти тижневу ціль */
+  rankPeak?: number;
   /** Аватар на цьому пристрої (data URL); з акаунтом головним є фото профілю */
   avatar?: string;
 };
@@ -217,6 +219,7 @@ export function migrate(raw: any): Data {
       barKg: Number.isFinite(st.barKg) && st.barKg > 0 ? st.barKg : 20,
       plates: Array.isArray(st.plates) ? st.plates.filter((x: any) => Number.isFinite(x) && x > 0) : undefined,
       sex: st.sex === 'f' ? 'f' : st.sex === 'm' ? 'm' : undefined,
+      rankPeak: Number.isFinite(st.rankPeak) && st.rankPeak > 0 ? st.rankPeak : undefined,
       avatar: typeof st.avatar === 'string' && st.avatar.startsWith('data:image/') ? st.avatar : undefined,
     },
     photos: Array.isArray(raw?.photos) ? raw.photos.filter((x: any) => x && typeof x.uri === 'string' && typeof x.date === 'string') : [],

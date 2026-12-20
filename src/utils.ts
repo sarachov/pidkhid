@@ -104,7 +104,8 @@ export function fmtSets(sets: WorkSet[], timed = false): string {
 
 /** Тоннаж; для вправ без ваги рахуємо повтори */
 export function volume(sets: WorkSet[]): number {
-  return workSets(sets).reduce((sum, s) => sum + (s.weight > 0 ? s.weight * s.reps : s.reps), 0);
+  // лише підходи з вагою: секунди планки й повтори з власною вагою — не кілограми
+  return workSets(sets).reduce((sum, s) => sum + (s.weight > 0 ? s.weight * s.reps : 0), 0);
 }
 
 export function topWeight(sets: WorkSet[]): number {

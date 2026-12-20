@@ -168,18 +168,31 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
 
   const n = compare.now;
   const p = compare.prev;
+  // новачок: менше блоків і жодних нулів, поки нема з чим порівнювати
+  const dayKeys = [...new Set(sessions.filter((s) => workSets(s.sets).length).map((s) => s.date))].sort();
+  const ageDays = dayKeys.length ? (new Date(`${today}T12:00:00`).getTime() - new Date(`${dayKeys[0]}T12:00:00`).getTime()) / 864e5 : 0;
+  const young = ageDays < 7;
+  const goalN = settings.weeklyGoal || 3;
+  const perWk = new Map<string, number>();
+  for (const d of dayKeys) { const k = toDateKey(weekStart(new Date(`${d}T12:00:00`))); perWk.set(k, (perWk.get(k) ?? 0) + 1); }
+  const steps = [
+    { text: tr("Перше тренування записано"), done: dayKeys.length >= 1 },
+    { text: tr("Тренувань за один тиждень: {0}", goalN), done: [...perWk.values()].some((v) => v >= goalN) },
+    { text: tr("Четвертий тиждень тренувань: з'явиться індекс сили"), done: ageDays >= 21 },
+  ];
+  const canGrow = items.some((x) => x.count >= 2);
 
   const overview = (
     <>
       <SectionTitle hint={period === 'week' ? tr("проти тижня перед ним") : compare.hasPrev ? tr("проти попередніх") : tr("перший такий період")} style={wide ? st.secWide : undefined}>{tr("Як тренуєшся")}</SectionTitle>
-      <View style={[{ marginBottom: 10 }, !wide && { marginHorizontal: 16 }]}>
+      <View style={[{ marginBottom: 10 }, !wide && { marginHorizontal: 16 }, young && { display: 'none' }]}>
         <Segmented
           options={[{ id: 'week', label: tr("Тиждень") }, { id: '30', label: tr("30 днів") }, { id: '90', label: tr("90 днів") }, { id: '365', label: tr("Рік") }]}
           value={period}
           onChange={setPeriod}
         />
       </View>
-      {period === 'week' ? (
+      {period === 'week' || young ? (
         <WeekReport style={wide ? { marginHorizontal: 0 } : undefined} />
       ) : (
         <View style={[st.cmpRow, st.panel, wide && st.flat]}>
@@ -359,9 +372,9 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
             <View style={{ paddingHorizontal: 28 }}>
               <View style={st.grid}>
                 <View style={{ flex: 7, minWidth: 0 }}>
-                  <IndexHero index={index} status={status} style={{ marginHorizontal: 0 }} />
+                  <IndexHero index={index} status={status} steps={steps} style={{ marginHorizontal: 0 }} />
                   {nextEl}
-                  {weeksEl}
+                  {young ? null : weeksEl}
                 </View>
                 <View style={{ flex: 5, minWidth: 0 }}>
                   {overview}
@@ -373,12 +386,12 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
             </View>
           ) : (
             <View>
-              <IndexHero index={index} status={status} />
+              <IndexHero index={index} status={status} steps={steps} />
               {overview}
               {freshEl}
               {nextEl}
               {recoveryEl}
-              {weeksEl}
+              {young ? null : weeksEl}
               <DeloadCard />
             </View>
           )
@@ -389,7 +402,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
             <View style={wide ? st.grid : undefined}>
               <View style={wide ? { flex: 1, minWidth: 0 } : undefined}>
                 <LevelsCard titled onOpenExercise={onOpenExercise} onNeedWeight={() => setTab('body')} style={wide ? { marginHorizontal: 0 } : undefined} />
-                {growth}
+                {canGrow ? growth : null}
               </View>
               <View style={wide ? { flex: 1, minWidth: 0 } : undefined}>
                 {drivers.length > 1 ? (

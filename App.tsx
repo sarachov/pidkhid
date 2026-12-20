@@ -36,7 +36,7 @@ import { AccountProvider, useAccount } from './src/cloud/account';
 import { AccountScreen, AuthOverlay } from './src/screens/AccountScreen';
 import { toDateKey } from './src/utils';
 import { BackGlow } from './src/components/Glow';
-import { RankUpGate } from './src/components/Achievements';
+import { MedalGate, RankUpGate } from './src/components/Achievements';
 import { Welcome } from './src/components/Welcome';
 import { alpha, colors, fonts } from './src/theme';
 import { onPrefsChange, tr } from './src/i18n';
@@ -169,6 +169,7 @@ function Navigator({ client }: { client?: ClientNav } = {}) {
         <View style={{ flex: 1 }}>{screen}</View>
         <SaveWarning />
         <RankUpGate />
+        <MedalGate />
         {client ? null : <Welcome onBuild={() => go({ name: 'program', create: true })} onCatalog={() => go({ name: 'program', catalog: true })} />}
         <RestBar bottomInset={stack.length > 1 ? insets.bottom : 0} />
         {stack.length === 1 && <TabBar items={secs} section={section} onGo={(id) => go({ name: id })} />}
@@ -214,6 +215,7 @@ function Navigator({ client }: { client?: ClientNav } = {}) {
           <View style={{ flex: 1 }}>{screen}</View>
           <SaveWarning />
         <RankUpGate />
+        <MedalGate />
         {client ? null : <Welcome onBuild={() => go({ name: 'program', create: true })} onCatalog={() => go({ name: 'program', catalog: true })} />}
           <RestBar />
         </View>

@@ -47,8 +47,8 @@ const OHP = ['ohp', 'smith-ohp', 'smith-standing-press'];
 
 /** Усе для екрана досягнень: медалі, виклики місяців і загальний рахунок для Качка */
 export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; awards: number } {
-  const { sessions, workouts, exerciseById, settings, bodyweight } = useStore();
-  return useMemo(() => {
+  const { sessions, workouts, exerciseById, settings, bodyweight, setSettings } = useStore();
+  const data = useMemo(() => {
     const work = sessions.filter((s) => workSets(s.sets).length).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     const days = [...new Set(work.map((s) => s.date))].sort();
     const dayKg = new Map<string, number>();
@@ -62,8 +62,9 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
     const bw = bodyweight[0]?.kg ?? 0;
     const today = toDateKey();
 
+    const RETIRED = new Set(['row4', 'm25']);
     const one = (cat: string, id: string, icon: IconName, title: string, desc: string, have: number, need: number, unit: string, date?: string, secret?: boolean) =>
-      out.push({ id, cat, icon, title, desc, have: Math.min(have, need), need, unit, done: have >= need, tier: have >= need ? 1 : 0, date: have >= need ? date : undefined, secret });
+      (RETIRED.has(id) && have < need) ? 0 : out.push({ id, cat, icon, title, desc, have: Math.min(have, need), need, unit, done: have >= need, tier: have >= need ? 1 : 0, date: have >= need ? date : undefined, secret });
     const ladder = (cat: string, id: string, icon: IconName, title: string, unit: string, have: number, steps: Tier[], descOf: (t: Tier) => string) => {
       const tier = steps.filter((s) => have >= s.need).length;
       const next = steps[tier];
@@ -104,7 +105,7 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
 
     // ── Регулярність
     ladder('reg', 'wk', 'calendar', tr("Тренування"), tr("трен."), days.length,
-      [[10, "Новачок"], [50, "Свій у залі"], [100, "Сотня"], [250, "Ветеран"], [500, "Легенда залу"]].map(([n, name]) => ({ need: n as number, name: tr(name as string), date: days[(n as number) - 1] })),
+      [[1, "Перше тренування"], [3, "Три тренування"], [10, "Новачок"], [50, "Свій у залі"], [100, "Сотня"], [250, "Ветеран"], [500, "Легенда залу"]].map(([n, name]) => ({ need: n as number, name: tr(name as string), date: days[(n as number) - 1] })),
       (t) => tr("{0} тренувань — рівень «{1}»", t.need, t.name));
     const perWeek = new Map<string, number>();
     for (const d of days) perWeek.set(wkey(d), (perWeek.get(wkey(d)) ?? 0) + 1);
@@ -147,14 +148,14 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
       const pts = lift(ids);
       const top = Math.max(0, ...pts.map((p) => p.v));
       ladder('str', id, 'dumbbell', title, wUnit(), top,
-        needs.map((n) => ({ need: n, name: (n - 20) % 40 === 0 ? plates((n - 20) / 40) : kgName(n), date: cross(pts, n) })),
+        needs.map((n) => ({ need: n, name: n >= 60 && (n - 20) % 40 === 0 ? plates((n - 20) / 40) : kgName(n), date: cross(pts, n) })),
         (t) => tr("{0}: робочий підхід з {1} на штанзі", what, kgName(t.need)));
       return pts;
     };
-    const pb = plateLadder('bench', tr("Жим лежачи"), BENCH, [60, 100, 140], tr("Жим штанги лежачи"));
-    const ps = plateLadder('squat', tr("Присід"), SQUAT, [60, 100, 140, 180], tr("Присід зі штангою"));
-    const pd = plateLadder('dead', tr("Станова"), DEAD, [100, 140, 180, 220], tr("Станова тяга"));
-    plateLadder('ohp', tr("Жим стоячи"), OHP, [40, 60, 80], tr("Жим штанги стоячи"));
+    const pb = plateLadder('bench', tr("Жим лежачи"), BENCH, [40, 60, 100, 140], tr("Жим штанги лежачи"));
+    const ps = plateLadder('squat', tr("Присід"), SQUAT, [40, 60, 100, 140, 180], tr("Присід зі штангою"));
+    const pd = plateLadder('dead', tr("Станова"), DEAD, [60, 100, 140, 180, 220], tr("Станова тяга"));
+    plateLadder('ohp', tr("Жим стоячи"), OHP, [30, 40, 60, 80], tr("Жим штанги стоячи"));
     // сума трьох (пауерліфтинг-тотал)
     const all3 = [...pb.map((p) => ({ ...p, l: 0 })), ...ps.map((p) => ({ ...p, l: 1 })), ...pd.map((p) => ({ ...p, l: 2 }))].sort((a, b) => (a.d < b.d ? -1 : 1));
     const m3 = [0, 0, 0];
@@ -186,7 +187,7 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
 
     // ── Прогрес
     ladder('pr', 'prs', 'trophy', tr("Рекорди"), tr("рек."), prs.length,
-      [[10, "Перша десятка"], [50, "Машина рекордів"], [100, "Сотня рекордів"], [250, "Рекордсмен"]].map(([n, name]) => ({ need: n as number, name: tr(name as string), date: prs[(n as number) - 1]?.date })),
+      [[1, "Перший рекорд"], [5, "П’ять рекордів"], [10, "Перша десятка"], [50, "Машина рекордів"], [100, "Сотня рекордів"], [250, "Рекордсмен"]].map(([n, name]) => ({ need: n as number, name: tr(name as string), date: prs[(n as number) - 1]?.date })),
       (t) => tr("Побити свій найкращий результат {0} разів", t.need));
     const prDays = new Set(prs.map((p) => p.date));
     let ser = 0;
@@ -227,9 +228,9 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
     const fast = wos.filter((x) => x.startedAt && end(x) && end(x)! - x.startedAt <= 50 * 60000 && (setsOn.get(x.date) ?? 0) >= 15);
     one('style', 'fast', 'timer', tr("Швидко й по ділу"), tr("15+ підходів менш ніж за 50 хвилин"), fast.length ? 1 : 0, 1, '', fast[0]?.date);
     const early = wos.filter((x) => { const t = start(x); return t && t.getHours() < 9; });
-    one('style', 'early', 'zap', tr("Ранній птах"), tr("5 тренувань, розпочатих до 9:00"), early.length, 5, tr("трен."), early[4]?.date);
+    one('secret', 'early', 'zap', tr("Ранній птах"), tr("5 тренувань, розпочатих до 9:00"), early.length, 5, tr("трен."), early[4]?.date, true);
     const late = wos.filter((x) => { const t = start(x); return t && t.getHours() >= 21; });
-    one('style', 'late', 'star', tr("Нічна зміна"), tr("5 тренувань, розпочатих після 21:00"), late.length, 5, tr("трен."), late[4]?.date);
+    one('secret', 'late', 'star', tr("Нічна зміна"), tr("5 тренувань, розпочатих після 21:00"), late.length, 5, tr("трен."), late[4]?.date, true);
     const hard = work.flatMap((s) => workSets(s.sets).filter((x) => x.feel === 3).map(() => s.date));
     one('style', 'fail', 'flame', tr("До відмови"), tr("20 підходів з позначкою «на межі»"), hard.length, 20, tr("підх."), hard[19]);
 
@@ -281,8 +282,8 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
       const first = new Date(`${days[0]}T12:00:00`);
       let y = first.getFullYear();
       let mo = first.getMonth();
-      if (first.getDate() > 10) { mo++; if (mo > 11) { mo = 0; y++; } }
       const curK = today.slice(0, 7);
+      if (first.getDate() > 10 && days[0].slice(0, 7) !== curK) { mo++; if (mo > 11) { mo = 0; y++; } }
       const all: string[] = [];
       for (let i = 0; i < 240; i++) {
         const k = `${y}-${String(mo + 1).padStart(2, '0')}`;
@@ -294,7 +295,8 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
       const startM = days[0].slice(0, 7);
       all.forEach((k, i) => {
         const [yy, mm] = k.split('-').map(Number);
-        const kind = KINDS[(yy * 12 + mm) % 4];
+        const fresh = k >= '2027-01' || (k === curK && k === startM);
+        const kind = fresh ? 'wk' : KINDS[(yy * 12 + mm) % 4];
         const prev: number[] = [];
         for (let j = 1; j <= 3; j++) {
           const d = new Date(yy, mm - 1 - j, 15);
@@ -302,7 +304,11 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
           if (pk >= startM) prev.push(val(pk, kind));
         }
         const base = prev.length ? prev.reduce((a, b) => a + b, 0) / prev.length : 0;
-        const target = Math.max(MIN[kind], Math.ceil(base * 1.1));
+        const dim = new Date(yy, mm, 0).getDate();
+        const weeksLeft = k === startM ? Math.max(1, Math.round((dim - first.getDate() + 1) / 7)) : Math.floor(dim / 7);
+        const target = fresh
+          ? (k === startM ? Math.max(1, goal * weeksLeft) : Math.max(goal * 2, Math.min(goal * weeksLeft, Math.ceil(base * 1.1))))
+          : Math.max(MIN[kind], Math.ceil(base * 1.1));
         const value = val(k, kind);
         months.push({ key: k, kind, target, value, ok: value >= target, current: k === curK, first: !prev.length });
         void i;
@@ -313,6 +319,12 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
     const k = [...perWeek.values()].filter((v) => v >= goal).length;
     return { list: out, months, k, awards };
   }, [sessions, workouts, exerciseById, settings.weeklyGoal, bodyweight]);
+  // ранг не падає, коли людина підняла тижневу ціль: пам'ятаємо найвищий зароблений рахунок
+  const peak = settings.rankPeak ?? 0;
+  React.useEffect(() => {
+    if (data.k > peak) setSettings({ rankPeak: data.k });
+  }, [data.k, peak]);
+  return data.k >= peak ? data : { ...data, k: peak };
 }
 
 /** Сумісність зі старими викликами */
@@ -618,6 +630,64 @@ export function RankStrip({ onPress }: { onPress: () => void }) {
   );
 }
 
+const MSEEN = 'virtus:medals-seen';
+/** Коротке привітання вгорі екрана, коли щойно зароблено медаль або її новий рівень */
+export function MedalGate() {
+  const { list } = useAchData();
+  const [toast, setToast] = useState<{ title: string; sub: string } | null>(null);
+  const seen = React.useRef<Record<string, number> | null>(null);
+  const sig = list.map((a) => `${a.id}:${a.tier}`).join(',');
+  const check = () => {
+    if (!seen.current) return;
+    const fresh = toDateKey(addDays(new Date(), -2));
+    let hit: { title: string; sub: string } | null = null;
+    let changed = false;
+    for (const a of list) {
+      const was = seen.current[a.id] ?? 0;
+      if (a.tier === was) continue;
+      changed = true;
+      // вітаємо лише за щойно зароблене; перенесені з іншого пристрою записи — мовчки
+      if (a.tier > was && a.date && a.date >= fresh && !hit) hit = { title: a.title, sub: a.tiers ? a.tiers[a.tier - 1]?.name ?? '' : a.desc };
+      seen.current[a.id] = a.tier;
+    }
+    if (changed) AsyncStorage.setItem(MSEEN, JSON.stringify(seen.current)).catch(() => {});
+    if (hit) setToast(hit);
+  };
+  React.useEffect(() => {
+    let live = true;
+    AsyncStorage.getItem(MSEEN).then((v) => {
+      if (!live) return;
+      try { seen.current = v ? JSON.parse(v) : null; } catch { seen.current = null; }
+      if (!seen.current) {
+        // перший запуск: мовчки запам'ятовуємо те, що вже є
+        seen.current = Object.fromEntries(list.map((a) => [a.id, a.tier]));
+        AsyncStorage.setItem(MSEEN, JSON.stringify(seen.current)).catch(() => {});
+      } else check();
+    }).catch(() => {});
+    return () => { live = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  React.useEffect(check, [sig]);
+  React.useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 6000);
+    return () => clearTimeout(t);
+  }, [toast]);
+  if (!toast) return null;
+  return (
+    <View pointerEvents="box-none" style={st.toastWrap}>
+      <Tap onPress={() => setToast(null)} style={st.toast} accessibilityRole="button" accessibilityLabel={tr("Нова медаль")}>
+        <Icon name="trophy" size={22} color={colors.gold} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={st.toastCap}>{tr("Нова медаль")}</Text>
+          <Text style={st.toastTitle} numberOfLines={1}>{toast.title}{toast.sub ? ` · ${toast.sub}` : ''}</Text>
+        </View>
+      </Tap>
+    </View>
+  );
+}
+
 const SEEN = 'virtus:rank-seen';
 /** Показує екран нового рангу один раз, коли ранг виріс; у перший запуск мовчки запам'ятовує поточний */
 export function RankUpGate() {
@@ -664,6 +734,10 @@ export function MascotBadge({ onPress, size = 58 }: { onPress: () => void; size?
 }
 
 const st = StyleSheet.create({
+  toastWrap: { position: 'absolute', top: 54, left: 0, right: 0, alignItems: 'center', zIndex: 50, paddingHorizontal: 16 },
+  toast: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.surfaceHi, borderWidth: 1, borderColor: colors.gold, maxWidth: 420, width: '100%' },
+  toastCap: { color: colors.gold, fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
+  toastTitle: { color: colors.ink, fontSize: 15, fontWeight: '700' },
   near: { marginTop: 18, padding: 16, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.hair, gap: 14 },
   nearHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   nearRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

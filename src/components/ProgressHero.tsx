@@ -34,14 +34,23 @@ function Spark({ points }: { points: number[] }) {
   );
 }
 
-export function IndexHero({ index, status, style }: { index: StrengthIndex | null; status?: Status | null; style?: any }) {
+export function IndexHero({ index, status, style, steps }: { index: StrengthIndex | null; status?: Status | null; style?: any; steps?: { text: string; done: boolean }[] }) {
   const [how, setHow] = useState(false);
   if (!index || index.points.length < 4) {
     return (
       <View style={[st.hero, style]}>
         <Text style={st.cap}>{tr("Індекс сили")}</Text>
         <Text style={st.wait}>{tr("З'явиться на четвертому тижні тренувань з вагою: тоді буде з чим порівнювати.")}</Text>
-        {status ? (
+        {steps?.length ? (
+          <View style={{ gap: 8, marginTop: 12 }}>
+            {steps.map((s) => (
+              <View key={s.text} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={[st.step, s.done && { backgroundColor: colors.accent, borderColor: colors.accent }]}>{s.done ? <Icon name="check" size={12} color={colors.onAccent} stroke={3} /> : null}</View>
+                <Text style={[st.stepText, s.done && { color: colors.ink }]}>{s.text}</Text>
+              </View>
+            ))}
+          </View>
+        ) : status ? (
           <View style={st.status}>
             <View style={[st.dot, { backgroundColor: TONE[status.tone] }]} />
             <Text style={st.statusText}><Text style={{ color: TONE[status.tone], fontWeight: '800' }}>{status.word}.</Text> {status.why}</Text>
@@ -124,6 +133,8 @@ export function Verdicts({ list, onOpenExercise, style }: { list: Verdict[]; onO
 }
 
 const st = StyleSheet.create({
+  step: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
+  stepText: { color: colors.muted, fontSize: 14, flex: 1 },
   pct: { fontSize: 22, color: colors.muted, fontFamily: fonts.displayMedium },
   hero: { marginHorizontal: 16, padding: 18, paddingBottom: 12, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 1, borderColor: alpha(colors.accent, 0.28), overflow: 'hidden' },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },

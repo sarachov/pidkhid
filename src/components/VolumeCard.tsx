@@ -65,7 +65,7 @@ export function VolumeCard({ flat }: { flat?: boolean }) {
             </Tap>
           ))}
         </View>
-        <Text style={st.lead}>{tr("Робочі підходи на тиждень. Для росту м’язів зазвичай радять {0}–{1}.", LOW, HIGH)}</Text>
+        <Text style={st.lead}>{tr("Робочі підходи на тиждень. Для росту м’язів зазвичай радять {0}–{1}.", LOW, HIGH)} {tr("М’яз, який у вправі лише допомагає, рахуємо як пів підходу.")}</Text>
 
         {!data.has ? (
           <Text style={st.empty}>{period === 'week' ? tr("Цього тижня ще не було тренувань.") : tr("Тут з’явиться обсяг, коли запишеш тренування.")}</Text>
@@ -86,6 +86,14 @@ export function VolumeCard({ flat }: { flat?: boolean }) {
                         <Text style={st.zoneName}>{tr(z.name)}</Text>
                         <Text style={[st.zoneVal, { color: v > 0 ? colors.ink : colors.faint }]}>{v > 0 ? f1(v) : '0'}<Text style={st.zoneUnit}> {tr("підх.")}</Text></Text>
                       </View>
+                      <Text style={[st.say, { color: v >= LOW && v <= HIGH ? colors.accent : v > HIGH ? '#FF8A3D' : colors.muted }]}>
+                        {period === 'week'
+                          ? (v >= LOW ? tr("норму тижня зроблено") : tr("до норми тижня ще ~{0} підх.", Math.ceil(LOW - v)))
+                          : v === 0 ? tr("4 тижні без роботи на цю зону")
+                          : v < LOW ? tr("мало: додай ~{0} підх. на тиждень", Math.ceil(LOW - v))
+                          : v <= HIGH ? tr("у нормі, так і тримай")
+                          : tr("досить: більше підходів росту не додасть")}
+                      </Text>
                       <View style={st.track}>
                         <View style={[st.band, { left: `${(LOW / scaleMax) * 100}%`, width: `${((HIGH - LOW) / scaleMax) * 100}%` }]} />
                         <View style={[st.fill, { width: `${Math.min(100, (v / scaleMax) * 100)}%`, backgroundColor: tone(v) }]} />
@@ -138,6 +146,7 @@ export function VolumeCard({ flat }: { flat?: boolean }) {
 }
 
 const st = StyleSheet.create({
+  say: { fontSize: 12, fontWeight: '600', marginTop: -4 },
   card: { marginHorizontal: 16, padding: 16 },
   flat: { marginHorizontal: 0 },
   seg: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, padding: 3 },
