@@ -2,11 +2,11 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Icon } from './Icon';
-import { Button, Chip, Segmented, Tap } from './ui';
+import { Button, Chip, SectionTitle, Segmented, Tap } from './ui';
 import { cardioMinutes } from './Cardio';
 import { useStore } from '../store';
 import { colors, fonts } from '../theme';
-import { addDays, best1RM, bestReps, computePRs, formatDay, parseNum, relativeDay, toDateKey, volume, weekStart, workSets } from '../utils';
+import { addDays, best1RM, bestReps, computePRs, solidPRs, formatDay, parseNum, relativeDay, toDateKey, volume, weekStart, workSets } from '../utils';
 import { fmtW, isIn, isLb, num, toT, tr, wUnit } from '../i18n';
 
 // титули арени: сила відносно ваги тіла, гладіаторська драбина
@@ -25,7 +25,7 @@ const STANDARDS: { id: string; reps?: boolean; m: number[]; f: number[] }[] = [
   { id: 'pullup', reps: true, m: [1, 5, 10, 17, 25], f: [1, 3, 6, 11, 17] },
 ];
 
-export function LevelsCard({ onOpenExercise, onNeedWeight, style }: { onOpenExercise: (id: string) => void; onNeedWeight?: () => void; style?: any }) {
+export function LevelsCard({ onOpenExercise, onNeedWeight, style, titled }: { onOpenExercise: (id: string) => void; onNeedWeight?: () => void; style?: any; titled?: boolean }) {
   const { sessions, bodyweight, settings, setSettings, exerciseById } = useStore();
   const sex = settings.sex ?? 'm';
   const bw = bodyweight[0]?.kg ?? null;
@@ -53,6 +53,8 @@ export function LevelsCard({ onOpenExercise, onNeedWeight, style }: { onOpenExer
   const weakest = shown.length > 1 ? [...shown].sort((a, b) => a.score - b.score)[0] : null;
 
   return (
+    <>
+    {titled ? <SectionTitle hint={tr("відносно ваги тіла")} style={style ? { paddingHorizontal: 0 } : undefined}>{tr("Рівень сили")}</SectionTitle> : null}
     <View style={[st.card, style]}>
       <View style={{ maxWidth: 220 }}>
         <Segmented options={[{ id: 'm', label: tr("Чоловік") }, { id: 'f', label: tr("Жінка") }]} value={sex} onChange={(v) => setSettings({ sex: v })} />
@@ -95,16 +97,19 @@ export function LevelsCard({ onOpenExercise, onNeedWeight, style }: { onOpenExer
       ) : null}
       <Text style={st.hint}>{tr("Рівні — загальні орієнтири за вагою тіла для людей, які тренуються. Беремо твій найкращий результат за 12 тижнів.")}</Text>
     </View>
+    </>
   );
 }
 
 /** Звіт тижня: усе порівняно з попереднім тижнем; стрілками можна гортати назад */
 export function WeekReport({ style }: { style?: any }) {
   const { sessions, workouts, activities, settings } = useStore();
-  const [back, setBack] = useState(1);
   const first = sessions.reduce((m, s) => (s.date < m ? s.date : m), '9999');
+  const thisFrom = toDateKey(weekStart(new Date()));
+  // відкриваємо цей тиждень, якщо в ньому вже є тренування або минулого тижня людина ще не тренувалась
+  const [back, setBack] = useState(() => (sessions.some((s) => s.date >= thisFrom) || first >= thisFrom ? 0 : 1));
   const data = useMemo(() => {
-    const prs = computePRs(sessions);
+    const prs = solidPRs(sessions);
     const of = (n: number) => {
       const start = addDays(weekStart(new Date()), -7 * n);
       const from = toDateKey(start);
@@ -125,9 +130,12 @@ export function WeekReport({ style }: { style?: any }) {
   if (first === '9999') return null;
   const canBack = prev.to >= first;
   const goal = settings.weeklyGoal;
+  const left = Math.max(0, goal - cur.workouts);
   const tonsPct = prev.tons > 0 ? Math.round((cur.tons / prev.tons - 1) * 100) : null;
   const verdict =
-    cur.workouts === 0 ? tr("Тиждень без тренувань. Буває: головне повернутися цього тижня.")
+    back === 0
+      ? (cur.workouts >= goal ? tr("Ціль тижня вже виконано.") : cur.workouts === 0 ? tr("Цього тижня тренувань ще не було.") : tr("До цілі тижня лишилось тренувань: {0}.", left))
+    : cur.workouts === 0 ? tr("Тиждень без тренувань. Буває: головне повернутися цього тижня.")
     : cur.workouts >= goal
       ? (tonsPct !== null && tonsPct > 3 ? tr("Ціль тижня виконано, а обсяг виріс на {0} %.", tonsPct) : cur.prs > 0 ? tr("Ціль тижня виконано і є нові рекорди: {0}.", cur.prs) : tr("Ціль тижня виконано. Рівний, добрий тиждень."))
       : tr("До цілі не вистачило тренувань: {0}. Обсяг роботи при цьому {1}.", goal - cur.workouts, tonsPct === null ? tr("порівняти нема з чим") : tonsPct >= 0 ? tr("не впав") : tr("менший на {0} %", -tonsPct));
@@ -137,7 +145,7 @@ export function WeekReport({ style }: { style?: any }) {
       <View style={st.tile}>
         <Text style={st.tileNum}>{fmt(now)}</Text>
         <Text style={st.tileLabel}>{label}</Text>
-        <Text style={[st.tileDelta, { color: d > 0 ? colors.accent : d < 0 ? colors.down : colors.faint }]}>{d > 0 ? `▲ ${fmt(d)}` : d < 0 ? `▼ ${fmt(-d)}` : '—'}</Text>
+        <Text style={[st.tileDelta, { color: d > 0 ? colors.accent : d < 0 ? colors.down : colors.faint }]}>{!canBack ? ' ' : d > 0 ? `▲ ${fmt(d)}` : d < 0 ? `▼ ${fmt(-d)}` : tr("як було")}</Text>
       </View>
     );
   };
@@ -147,8 +155,8 @@ export function WeekReport({ style }: { style?: any }) {
         <Tap onPress={() => canBack && setBack(back + 1)} style={[st.arrow, !canBack && { opacity: 0.25 }]} accessibilityRole="button" accessibilityLabel={tr("Попередній тиждень")}>
           <Icon name="left" size={18} color={colors.ink} />
         </Tap>
-        <Text style={st.range}>{back === 1 ? tr("Минулий тиждень") : `${formatDay(cur.from)} – ${formatDay(cur.to)}`}</Text>
-        <Tap onPress={() => back > 1 && setBack(back - 1)} style={[st.arrow, back <= 1 && { opacity: 0.25 }]} accessibilityRole="button" accessibilityLabel={tr("Наступний тиждень")}>
+        <Text style={st.range}>{back === 0 ? tr("Цей тиждень") : back === 1 ? tr("Минулий тиждень") : `${formatDay(cur.from)} – ${formatDay(cur.to)}`}</Text>
+        <Tap onPress={() => back > 0 && setBack(back - 1)} style={[st.arrow, back <= 0 && { opacity: 0.25 }]} accessibilityRole="button" accessibilityLabel={tr("Наступний тиждень")}>
           <Icon name="right" size={18} color={colors.ink} />
         </Tap>
       </View>

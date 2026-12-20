@@ -36,11 +36,11 @@ function Spark({ points }: { points: number[] }) {
 
 export function IndexHero({ index, status, style }: { index: StrengthIndex | null; status?: Status | null; style?: any }) {
   const [how, setHow] = useState(false);
-  if (!index) {
+  if (!index || index.points.length < 4) {
     return (
       <View style={[st.hero, style]}>
         <Text style={st.cap}>{tr("Індекс сили")}</Text>
-        <Text style={st.wait}>{tr("З'явиться після другого тижня тренувань з вагою: тоді буде з чим порівнювати.")}</Text>
+        <Text style={st.wait}>{tr("З'явиться на четвертому тижні тренувань з вагою: тоді буде з чим порівнювати.")}</Text>
         {status ? (
           <View style={st.status}>
             <View style={[st.dot, { backgroundColor: TONE[status.tone] }]} />
@@ -56,8 +56,8 @@ export function IndexHero({ index, status, style }: { index: StrengthIndex | nul
     <View style={[st.hero, style]}>
       <View style={st.top}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={st.cap}>{tr("Індекс сили")}</Text>
-          <Text style={st.big}>{index.now}</Text>
+          <Text style={st.cap}>{tr("Сила від старту")}</Text>
+          <Text style={[st.big, sinceStart < 0 && { color: colors.down }]}>{sinceStart >= 0 ? `+${sinceStart}` : `−${-sinceStart}`}<Text style={st.pct}> %</Text></Text>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 6 }}>
           {d !== null ? (
@@ -67,9 +67,7 @@ export function IndexHero({ index, status, style }: { index: StrengthIndex | nul
               </Text>
             </View>
           ) : null}
-          <Text style={st.since}>
-            {sinceStart >= 0 ? tr("+{0} % від старту", sinceStart) : tr("{0} % від старту", sinceStart)}
-          </Text>
+          <Text style={st.since}>{tr("індекс {0} · 100 = старт", index.now)}</Text>
         </View>
       </View>
       {status ? (
@@ -126,6 +124,7 @@ export function Verdicts({ list, onOpenExercise, style }: { list: Verdict[]; onO
 }
 
 const st = StyleSheet.create({
+  pct: { fontSize: 22, color: colors.muted, fontFamily: fonts.displayMedium },
   hero: { marginHorizontal: 16, padding: 18, paddingBottom: 12, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 1, borderColor: alpha(colors.accent, 0.28), overflow: 'hidden' },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   cap: { color: colors.accent, fontSize: 13, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },

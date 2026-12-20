@@ -361,7 +361,7 @@ function MonthChallenge({ months, wide }: { months: MonthCh[]; wide?: boolean })
               </View>
             ))}
           </View>
-          <Text style={st.hint}>{tr("Пропустив місяць — медаль згоріла.")}</Text>
+          <Text style={st.hint}>{tr("Здобуті медалі лишаються назавжди.")}</Text>
         </View>
       </View>
     </View>

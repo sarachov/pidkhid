@@ -1,5 +1,6 @@
 // Розумні блоки «Прогресу»: цілі з прогнозом, рівень сили, підходи на м'яз проти норми,
 // баланс м'язів, сигнал на розвантаження і рік тренувань квадратиками.
+import { isReturning } from '../progressIndex';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { musclesOf } from './ExerciseArt';
@@ -240,7 +241,7 @@ export function BalanceCard({ flat }: { flat?: boolean }) {
       fixB: tr("Тяг помітно більше, ніж жимів — груди й плечі можуть відставати.") },
   ].filter((p) => p.x + p.y >= 4);
   if (!pairs.length) return null;
-  const ratio = (x: number, y: number) => (y ? num(Math.round((x / y) * 10) / 10) : '∞');
+  const ratio = (x: number, y: number) => num(Math.round((x / y) * 10) / 10);
   return (
     <>
       <SectionTitle hint={tr("за 4 тижні")} style={flat ? { paddingHorizontal: 0 } : undefined}>{tr("Баланс м’язів")}</SectionTitle>
@@ -254,13 +255,14 @@ export function BalanceCard({ flat }: { flat?: boolean }) {
               <View key={p.a} style={{ gap: 6 }}>
                 <View style={st.goalTop}>
                   <Text style={st.balL}>{p.a} <Text style={st.balN}>{num(Math.round(p.x))}</Text></Text>
-                  <Text style={[st.balTag, { color: ok ? colors.accent : '#FF8A3D' }]}>{ratio(p.x, p.y)} : 1</Text>
+                  <Text style={[st.balTag, { color: ok ? colors.accent : '#FF8A3D' }]}>{!p.y ? tr("тяг ще не було") : !p.x ? tr("жимів ще не було") : `${ratio(p.x, p.y)} : 1`}</Text>
                   <Text style={[st.balL, { textAlign: 'right' }]}><Text style={st.balN}>{num(Math.round(p.y))}</Text> {p.b}</Text>
                 </View>
                 <View style={st.split}>
                   <View style={{ flex: share, backgroundColor: ok ? alpha(colors.accent, 0.8) : alpha('#FF8A3D', 0.85) }} />
                   <View style={{ flex: 1 - share, backgroundColor: colors.surfaceHi }} />
                 </View>
+                <Text style={st.balSay}>{ok ? tr("Рівно: жими й тяги в балансі.") : r > p.ideal[1] ? p.fixA : p.fixB}</Text>
               </View>
             );
           })}
@@ -285,13 +287,14 @@ export function DeloadCard({ flat, onOpenExercise }: { flat?: boolean; onOpenExe
       const rec = ser.filter((x) => x.date >= c14);
       const old = ser.filter((x) => x.date < c14 && x.date >= c56);
       if (rec.length < 2 || old.length < 2) continue;
+      // середнє проти середнього: проти найкращого дня будь-який звичайний день виглядав спадом
       const a = rec.reduce((n, x) => n + x.rm, 0) / rec.length;
-      const b = Math.max(...old.map((x) => x.rm));
+      const b = old.reduce((n, x) => n + x.rm, 0) / old.length;
       if (b > 0 && a < b * 0.95) out.push({ id, pct: Math.round((1 - a / b) * 100) });
     }
     return out.sort((x, y) => y.pct - x.pct);
   }, [sessions]);
-  if (drops.length < 2) return null;
+  if (drops.length < 2 || isReturning(sessions)) return null;
   return (
     <View style={[st.deload, flat && st.flat]}>
       <Text style={st.deloadTitle}>{tr("Схоже, пора на легкий тиждень")}</Text>
@@ -315,9 +318,14 @@ export function YearCard({ flat }: { flat?: boolean }) {
     const streak = sv.streak;
     const last8 = Array.from({ length: 8 }, (_, i) => perWeek.get(toDateKey(addDays(weekStart(new Date()), -(i + 1) * 7))) ?? 0);
     const goal = settings.weeklyGoal || 3;
-    const hit = last8.filter((n) => n >= goal).length;
-    const avg = last8.reduce((a, b) => a + b, 0) / 8;
-    return { streak, hit, avg, goal };
+    // новачкові ділимо на стільки повних тижнів, скільки він справді тренується
+    const firstDay = days.reduce((m, d) => (d < m ? d : m), '9999');
+    const had = firstDay === '9999' ? 0 : Math.floor((weekStart(new Date()).getTime() - weekStart(new Date(`${firstDay}T12:00:00`)).getTime()) / (7 * 864e5) + 0.5);
+    const n = Math.max(1, Math.min(8, had));
+    const part = last8.slice(0, n);
+    const hit = part.filter((x) => x >= goal).length;
+    const avg = part.reduce((a, b) => a + b, 0) / n;
+    return { streak, hit, avg, goal, n };
   }, [sessions, settings.weeklyGoal, sv.streak]);
   const { byDay, days, total, max } = useMemo(() => {
     const m = new Map<string, number>();
@@ -345,7 +353,7 @@ export function YearCard({ flat }: { flat?: boolean }) {
       <Card style={[st.card, flat && st.flat]}>
         <View style={st.regRow}>
           <View style={st.regItem}><Text style={st.regNum}>{reg.streak}</Text><Text style={st.regLbl}>{tr("тижнів поспіль")}</Text></View>
-          <View style={st.regItem}><Text style={st.regNum}>{reg.hit}<Text style={st.regOf}>/8</Text></Text><Text style={st.regLbl}>{tr("тижнів з ціллю {0}+", reg.goal)}</Text></View>
+          <View style={st.regItem}><Text style={st.regNum}>{reg.hit}<Text style={st.regOf}>/{reg.n}</Text></Text><Text style={st.regLbl}>{tr("тижнів з ціллю {0}+", reg.goal)}</Text></View>
           <View style={st.regItem}><Text style={st.regNum}>{num(Math.round(reg.avg * 10) / 10)}</Text><Text style={st.regLbl}>{tr("трен. на тиждень")}</Text></View>
         </View>
         <View onLayout={(e) => setBoxW(e.nativeEvent.layout.width)} />
@@ -384,6 +392,7 @@ export function YearCard({ flat }: { flat?: boolean }) {
 export { AchievementsCard, MascotBadge, RankStrip, useAchievements } from './Achievements';
 
 const st = StyleSheet.create({
+  balSay: { color: colors.muted, fontSize: 13, lineHeight: 18 },
   card: { marginHorizontal: 16, padding: 16 },
   flat: { marginHorizontal: 0 },
   muted: { color: colors.muted, fontSize: 14, lineHeight: 20 },

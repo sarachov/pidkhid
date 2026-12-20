@@ -11,7 +11,7 @@ import { ProgressChart } from '../components/ProgressChart';
 import { AchievementsCard, BalanceCard, DeloadCard, GoalsCard, YearCard } from '../components/ProgressPlus';
 import { VolumeCard } from '../components/VolumeCard';
 import { IndexHero, Verdicts } from '../components/ProgressHero';
-import { buildVerdicts, groupChanges, strengthIndex, trainingStatus } from '../progressIndex';
+import { buildVerdicts, fairRM, groupChanges, strengthIndex, trainingStatus } from '../progressIndex';
 import { GroupDrivers, RecoveryCard } from '../components/ProgressExtras';
 import { LevelsCard, MeasuresCard, WeekReport } from '../components/ProgressMore';
 import { cardioMinutes } from '../components/Cardio';
@@ -19,11 +19,12 @@ import { Button, Card, Delta, Header, SectionTitle, Segmented, Tap } from '../co
 import { ExerciseArt, ExerciseHowTo, ExerciseMuscles, ExerciseThumb } from '../components/ExerciseArt';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 import { Session, useStore } from '../store';
+import { equipOf } from '../data/exerciseInfo';
 import { templateById } from '../data/templates';
 import { alpha, colors, fonts, groupById, groups } from '../theme';
 import {
   addDays, best1RM, bestReps, computePRs, weekStart, fmtInt, fmtNum, fmtSets, formatDay, formatDayShort, parseNum, relativeDay, toDateKey, topWeight,
-  volume, workSets,
+  volume, workSets, solidPRs, suggestNext,
   topStats, countOf } from '../utils';
 import { fmtW, fromW, isLb, locale, num, toT, toV, toW, toWd, tr, tUnit } from '../i18n';
 
@@ -46,7 +47,9 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
   // з Качка на головному відкриваємо одразу нагороди
   const [tab, setTab] = useState<TabId>(() => (takeProgressFocus() === 'ach' ? 'awards' : 'overview'));
   const [gFilter, setGFilter] = useState<string>('all');
-  const [period, setPeriod] = useState<'7' | '30' | '90' | '365'>('30');
+  const [period, setPeriod] = useState<'week' | '30' | '90' | '365'>('week');
+  const [sort, setSort] = useState<'recent' | 'often' | 'up' | 'stall'>('recent');
+  const [moreV, setMoreV] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const today = toDateKey();
 
@@ -55,6 +58,8 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
     const by = new Map<string, Session[]>();
     for (const s of sessions) if (workSets(s.sets).length) by.set(s.exerciseId, [...(by.get(s.exerciseId) ?? []), s]);
     const cut = toDateKey(addDays(new Date(), -28));
+    const fresh = toDateKey(addDays(new Date(), -42));
+    const span = (a: string, b: string) => (new Date(`${b}T12:00:00`).getTime() - new Date(`${a}T12:00:00`).getTime()) / 864e5;
     return [...by.entries()]
       .map(([id, list]) => {
         const asc = [...list].sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -63,7 +68,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
         const metric = (s: Session) => (usesWeight ? topWeight(s.sets) : bestReps(s.sets));
         const base = [...asc].reverse().find((s) => s.date <= cut && s !== last) ?? (asc.length > 1 ? asc[0] : undefined);
         const tail = asc.slice(-3);
-        const stalled = tail.length === 3 && tail.every((s) => metric(s) === metric(last)) && tail.every((s) => topStats(s.sets).best <= topStats(last.sets).best);
+        const stalled = tail.length === 3 && last.date >= fresh && span(tail[0].date, last.date) >= 14 && tail.every((s) => metric(s) === metric(last)) && tail.every((s) => topStats(s.sets).best <= topStats(last.sets).best);
         return {
           id,
           asc,
@@ -83,21 +88,21 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
 
   /** Останні 30 днів проти попередніх 30 */
   const compare = useMemo(() => {
-    const days = Number(period);
+    const days = period === 'week' ? 7 : Number(period);
     const a = toDateKey(addDays(new Date(), -(days - 1)));
     const b = toDateKey(addDays(new Date(), -(days * 2 - 1)));
     const sum = (from: string, to: string) => {
       const ss = sessions.filter((s) => s.date >= from && s.date <= to);
       return {
-        workouts: workouts.filter((w) => w.date >= from && w.date <= to).length,
+        workouts: new Set(ss.filter((s) => workSets(s.sets).length).map((s) => s.date)).size,
         sets: ss.reduce((n, s) => n + workSets(s.sets).length, 0),
         tons: ss.reduce((n, s) => n + volume(s.sets), 0) / 1000,
-        prs: computePRs(sessions).filter((p) => p.date >= from && p.date <= to).length,
+        prs: solidPRs(sessions).filter((p) => p.date >= from && p.date <= to).length,
         cardio: cardioMinutes(activities, from, to),
       };
     };
     const prevTo = toDateKey(addDays(new Date(), -days));
-    return { now: sum(a, today), prev: sum(b, prevTo), hasPrev: sessions.some((s) => s.date < a) };
+    return { now: sum(a, today), prev: sum(b, prevTo), hasPrev: sessions.some((s) => s.date <= b) };
   }, [sessions, workouts, activities, today, period]);
 
   /** 8 тижнів: скільки тренувань і яких */
@@ -114,7 +119,8 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
 
   const growing = items.filter((x) => x.change > 0).sort((a, b) => b.change / Math.max(1, b.baseVal ?? 1) - a.change / Math.max(1, a.baseVal ?? 1)).slice(0, 5);
   const stuck = items.filter((x) => x.stalled).slice(0, 4);
-  const index = useMemo(() => strengthIndex(sessions), [sessions]);
+  const timed = (id: string) => !!exerciseById(id)?.timed;
+  const index = useMemo(() => strengthIndex(sessions, new Date(), timed), [sessions, exerciseById]);
   const verdicts = useMemo(
     () => buildVerdicts({
       items, sessions, workouts, weeklyGoal: settings.weeklyGoal, index,
@@ -124,7 +130,13 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
     [items, sessions, workouts, settings.weeklyGoal, index, exerciseById],
   );
   const status = useMemo(() => trainingStatus({ index, sessions, workouts, weeklyGoal: settings.weeklyGoal }), [index, sessions, workouts, settings.weeklyGoal]);
-  const drivers = useMemo(() => groupChanges(sessions, (id) => exerciseById(id)?.group), [sessions, exerciseById]);
+  const drivers = useMemo(() => groupChanges(sessions, (id) => exerciseById(id)?.group, new Date(), timed), [sessions, exerciseById]);
+  /** Свіжі рекорди за два тижні: по одному на вправу */
+  const freshPrs = useMemo(() => {
+    const from = toDateKey(addDays(new Date(), -13));
+    const seen = new Set<string>();
+    return computePRs(sessions).filter((x) => x.date >= from && (seen.has(x.exerciseId) ? false : (seen.add(x.exerciseId), true))).slice(0, 3);
+  }, [sessions]);
   const prs = useMemo(() => {
     const seen = new Set<string>();
     return computePRs(sessions).filter((r) => (seen.has(r.exerciseId) ? false : (seen.add(r.exerciseId), true))).slice(0, 8);
@@ -159,23 +171,63 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
 
   const overview = (
     <>
-      {/* 1. Як тренуєшся */}
-      <SectionTitle hint={tr("проти попередніх")} style={wide ? st.secWide : undefined}>{tr("Як тренуєшся")}</SectionTitle>
-      <View style={[{ marginBottom: 10 }, !wide && { marginHorizontal: 16 }, wide && { maxWidth: 460 }]}>
+      <SectionTitle hint={period === 'week' ? tr("проти тижня перед ним") : compare.hasPrev ? tr("проти попередніх") : tr("перший такий період")} style={wide ? st.secWide : undefined}>{tr("Як тренуєшся")}</SectionTitle>
+      <View style={[{ marginBottom: 10 }, !wide && { marginHorizontal: 16 }]}>
         <Segmented
-          options={[{ id: '7', label: tr("7 днів") }, { id: '30', label: tr("30 днів") }, { id: '90', label: tr("90 днів") }, { id: '365', label: tr("Рік") }]}
+          options={[{ id: 'week', label: tr("Тиждень") }, { id: '30', label: tr("30 днів") }, { id: '90', label: tr("90 днів") }, { id: '365', label: tr("Рік") }]}
           value={period}
           onChange={setPeriod}
         />
       </View>
-      <View style={[st.cmpRow, st.panel, wide && st.flat, wide && st.kpiWide]}>
-        <Cmp label={tr("тренувань")} now={n.workouts} prev={p.workouts} show={compare.hasPrev} />
-        <Cmp label={tr("робочих підходів")} now={n.sets} prev={p.sets} show={compare.hasPrev} />
-        <Cmp label={isLb() ? tr("тисяч фунтів піднято") : tr("тонн піднято")} now={toT(Math.round(n.tons * 10) / 10)} prev={toT(Math.round(p.tons * 10) / 10)} show={compare.hasPrev} />
-        <Cmp label={tr("нових рекордів")} now={n.prs} prev={p.prs} show={compare.hasPrev} gold />
-        {n.cardio + p.cardio > 0 ? <Cmp label={tr("хвилин кардіо")} now={n.cardio} prev={p.cardio} show={compare.hasPrev} /> : null}
-      </View>
+      {period === 'week' ? (
+        <WeekReport style={wide ? { marginHorizontal: 0 } : undefined} />
+      ) : (
+        <View style={[st.cmpRow, st.panel, wide && st.flat]}>
+          <Cmp label={tr("тренувань")} now={n.workouts} prev={p.workouts} show={compare.hasPrev} />
+          <Cmp label={tr("підходів")} now={n.sets} prev={p.sets} show={compare.hasPrev} />
+          {n.tons > 0 ? <Cmp label={isLb() ? tr("тисяч фунтів піднято") : tr("тонн піднято")} now={toT(Math.round(n.tons * 10) / 10)} prev={toT(Math.round(p.tons * 10) / 10)} show={compare.hasPrev} /> : null}
+          <Cmp label={tr("нових рекордів")} now={n.prs} prev={p.prs} show={compare.hasPrev} gold />
+          {n.cardio + p.cardio > 0 ? <Cmp label={tr("хвилин кардіо")} now={n.cardio} prev={p.cardio} show={compare.hasPrev} /> : null}
+        </View>
+      )}
+    </>
+  );
 
+  const freshEl = freshPrs.length ? (
+    <>
+      <SectionTitle hint={tr("за два тижні")} style={wide ? st.secWide : undefined}>{tr("Нові рекорди")}</SectionTitle>
+      <Card style={[st.listCard, wide && st.flat]}>
+        {freshPrs.map((x, i) => (
+          <Tap key={x.exerciseId} onPress={() => onOpenExercise(x.exerciseId)} style={[st.gRow, i < freshPrs.length - 1 && st.divider]} accessibilityRole="button">
+            <Icon name="trophy" size={18} color={colors.gold} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={st.gName} numberOfLines={1}>{exerciseById(x.exerciseId)?.name ?? x.exerciseId}</Text>
+              <Text style={st.gMeta}>{x.kind === '1rm' ? tr("розрахунковий максимум") : tr("найбільша вага")} · {relativeDay(x.date)}</Text>
+            </View>
+            <Text style={[st.gUp, { color: colors.gold }]}>{x.kind === '1rm' ? '≈ ' : ''}{fmtW(Math.round(x.value * 2) / 2)} {tr("кг")}</Text>
+          </Tap>
+        ))}
+      </Card>
+    </>
+  ) : null;
+
+  const shownV = moreV ? verdicts : verdicts.slice(0, 2);
+  const nextEl = verdicts.length ? (
+    <>
+      <SectionTitle hint={tr("за твоїми записами")} style={wide ? st.secWide : undefined}>{tr("Що робити далі")}</SectionTitle>
+      <Verdicts list={shownV} onOpenExercise={onOpenExercise} style={wide ? { marginHorizontal: 0 } : undefined} />
+      {verdicts.length > 2 ? (
+        <Tap onPress={() => setMoreV(!moreV)} style={st.moreBtn} accessibilityRole="button">
+          <Text style={st.moreText}>{moreV ? tr("Згорнути") : tr("Показати ще {0}", verdicts.length - 2)}</Text>
+        </Tap>
+      ) : null}
+    </>
+  ) : null;
+
+  const recoveryEl = (
+    <>
+      <SectionTitle hint={tr("зараз")} style={wide ? st.secWide : undefined}>{tr("Відновлення м’язів")}</SectionTitle>
+      <RecoveryCard style={wide ? { marginHorizontal: 0 } : undefined} />
     </>
   );
 
@@ -231,7 +283,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
   const growth = (
     <>
       {/* 3. Що росте */}
-      <SectionTitle hint={tr("за місяць")} style={wide ? st.secWide : undefined}>{tr("Що росте")}</SectionTitle>
+      <SectionTitle hint={tr("за місяць")} style={wide ? st.secWide : undefined}>{tr("Що росте найбільше")}</SectionTitle>
       <Card style={[st.listCard, wide && st.flat]}>
         {growing.length === 0 ? (
           <Text style={[st.note, { padding: 16 }]}>{tr("Поки ніщо не виросло за місяць. Пробуй додавати 2,5 кг або 1 повтор, коли всі підходи даються легко.")}</Text>
@@ -259,7 +311,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
       {/* 4. Що стоїть */}
       {stuck.length > 0 && (
         <>
-          <SectionTitle hint={tr("3 тренування без змін")} style={wide ? st.secWide : undefined}>{tr("Стоїть на місці")}</SectionTitle>
+          <SectionTitle hint={tr("3 тренування без змін за 2+ тижні")} style={wide ? st.secWide : undefined}>{tr("Стоїть на місці")}</SectionTitle>
           <Card style={[st.listCard, wide && st.flat]}>
             {stuck.map((x, i) => {
               const ex = exerciseById(x.id)!;
@@ -270,7 +322,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
                     <Text style={[st.gGroup, { color: groupById(ex.group).color }]}>{groupById(ex.group).name}</Text>
                     <Text style={st.gName} numberOfLines={1}>{ex.name}</Text>
                     <Text style={st.gMeta}>
-                      {fv(x, x.lastVal)} {u}{' '}{tr("три рази поспіль.")}{' '}{x.usesWeight ? tr("Спробуй +2,5 кг або +1 повтор.") : tr("Спробуй +1–2 повтори.")}
+                      {fv(x, x.lastVal)} {u}{' '}{tr("три рази поспіль.")}{' '}{tr("Зміни одне: повтори, паузу внизу або порядок вправ.")}
                     </Text>
                   </View>
                   <Icon name="right" size={16} color={colors.faint} />
@@ -303,37 +355,53 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
         </ScrollView>
 
         {tab === 'overview' ? (
-          <View style={wide ? { paddingHorizontal: 28 } : undefined}>
-            <IndexHero index={index} status={status} style={wide ? { marginHorizontal: 0 } : undefined} />
-            {drivers.length > 1 ? (
-              <>
-                <SectionTitle hint={tr("за 4 тижні")} style={wide ? st.secWide : undefined}>{tr("Що рухає індекс")}</SectionTitle>
-                <GroupDrivers list={drivers} style={wide ? { marginHorizontal: 0 } : undefined} />
-              </>
-            ) : null}
-            {verdicts.length ? (
-              <>
-                <SectionTitle hint={tr("за твоїми записами")} style={wide ? st.secWide : undefined}>{tr("Що робити далі")}</SectionTitle>
-                <Verdicts list={verdicts} onOpenExercise={onOpenExercise} style={wide ? { marginHorizontal: 0 } : undefined} />
-              </>
-            ) : null}
-            <SectionTitle hint={tr("зараз")} style={wide ? st.secWide : undefined}>{tr("Відновлення м’язів")}</SectionTitle>
-            <RecoveryCard style={wide ? { marginHorizontal: 0 } : undefined} />
-            <SectionTitle hint={tr("проти тижня перед ним")} style={wide ? st.secWide : undefined}>{tr("Звіт тижня")}</SectionTitle>
-            <WeekReport style={wide ? { marginHorizontal: 0 } : undefined} />
-            {overview}
-            {weeksEl}
-            <DeloadCard flat={wide} />
-          </View>
+          wide ? (
+            <View style={{ paddingHorizontal: 28 }}>
+              <View style={st.grid}>
+                <View style={{ flex: 7, minWidth: 0 }}>
+                  <IndexHero index={index} status={status} style={{ marginHorizontal: 0 }} />
+                  {nextEl}
+                  {weeksEl}
+                </View>
+                <View style={{ flex: 5, minWidth: 0 }}>
+                  {overview}
+                  {freshEl}
+                  {recoveryEl}
+                </View>
+              </View>
+              <DeloadCard flat />
+            </View>
+          ) : (
+            <View>
+              <IndexHero index={index} status={status} />
+              {overview}
+              {freshEl}
+              {nextEl}
+              {recoveryEl}
+              {weeksEl}
+              <DeloadCard />
+            </View>
+          )
         ) : null}
 
         {tab === 'strength' ? (
           <View style={wide ? { paddingHorizontal: 28 } : undefined}>
-            <SectionTitle hint={tr("відносно ваги тіла")} style={wide ? st.secWide : undefined}>{tr("Рівень сили")}</SectionTitle>
-            <LevelsCard onOpenExercise={onOpenExercise} onNeedWeight={() => setTab('body')} style={wide ? { marginHorizontal: 0 } : undefined} />
+            <View style={wide ? st.grid : undefined}>
+              <View style={wide ? { flex: 1, minWidth: 0 } : undefined}>
+                <LevelsCard titled onOpenExercise={onOpenExercise} onNeedWeight={() => setTab('body')} style={wide ? { marginHorizontal: 0 } : undefined} />
+                {growth}
+              </View>
+              <View style={wide ? { flex: 1, minWidth: 0 } : undefined}>
+                {drivers.length > 1 ? (
+                  <>
+                    <SectionTitle hint={tr("за 4 тижні")} style={wide ? st.secWide : undefined}>{tr("Сила за групами м’язів")}</SectionTitle>
+                    <GroupDrivers list={drivers} style={wide ? { marginHorizontal: 0 } : undefined} />
+                  </>
+                ) : null}
+                <GoalsCard flat={wide} />
+              </View>
+            </View>
             {recordsEl}
-            {growth}
-            <GoalsCard flat={wide} />
           </View>
         ) : null}
 
@@ -354,10 +422,14 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
         {tab === 'body' ? (
           <>
             {onPhotos ? <View style={{ paddingHorizontal: wide ? 28 : 20 }}><ShareTiles onPhotos={onPhotos} /></View> : null}
-            <View style={wide ? { paddingHorizontal: 28, maxWidth: 720 } : undefined}>
-              <BodyWeightCard wide={wide} />
-              <SectionTitle hint={tr("талія, груди, біцепс")} style={wide ? st.secWide : undefined}>{tr("Заміри тіла")}</SectionTitle>
-              <MeasuresCard style={wide ? { marginHorizontal: 0 } : undefined} />
+            <View style={wide ? [st.grid, { paddingHorizontal: 28 }] : undefined}>
+              <View style={wide ? { flex: 7, minWidth: 0 } : undefined}>
+                <BodyWeightCard wide={wide} />
+              </View>
+              <View style={wide ? { flex: 5, minWidth: 0 } : undefined}>
+                <SectionTitle hint={tr("талія, груди, біцепс")} style={wide ? st.secWide : undefined}>{tr("Заміри тіла")}</SectionTitle>
+                <MeasuresCard style={wide ? { marginHorizontal: 0 } : undefined} />
+              </View>
             </View>
           </>
         ) : null}
@@ -397,9 +469,24 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
               );
             })}
           </ScrollView>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[st.gChips, { paddingTop: 0 }]}>
+            {([['recent', tr("Нещодавні")], ['often', tr("Найчастіші")], ['up', tr("Ростуть")], ['stall', tr("Стоять")]] as const).map(([id, name]) => {
+              const on = sort === id;
+              return (
+                <Tap key={id} onPress={() => { setSort(id); setShowAll(false); }} style={[st.sChip, on && st.sChipOn]} accessibilityRole="button" accessibilityState={{ selected: on }}>
+                  <Text style={[st.sChipText, on && { color: colors.ink }]}>{name}</Text>
+                </Tap>
+              );
+            })}
+          </ScrollView>
           {(() => {
             const qq = query.trim().toLowerCase();
-            const pool = items.filter((x) => {
+            const rate = (x: (typeof items)[number]) => x.change / Math.max(1, x.baseVal ?? 1);
+            const sorted = sort === 'often' ? [...items].sort((a, b) => b.count - a.count)
+              : sort === 'up' ? items.filter((x) => x.change > 0).sort((a, b) => rate(b) - rate(a))
+              : sort === 'stall' ? items.filter((x) => x.stalled)
+              : items;
+            const pool = sorted.filter((x) => {
               const ex = exerciseById(x.id);
               if (!ex) return false;
               if (gFilter !== 'all' && ex.group !== gFilter) return false;
@@ -407,7 +494,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
             });
             const cap = wide ? 12 : 6;
             const list = showAll || qq ? pool : pool.slice(0, cap);
-            if (!pool.length) return <Text style={[st.note, { paddingHorizontal: 0 }]}>{tr("Нічого не знайдено.")}</Text>;
+            if (!pool.length) return <Text style={[st.note, { paddingHorizontal: 0 }]}>{sort === 'stall' && !qq ? tr("Жодна вправа не стоїть на місці.") : sort === 'up' && !qq ? tr("За місяць ще нічого не виросло.") : tr("Нічого не знайдено.")}</Text>;
             return (
               <>
                 <View style={st.exGrid}>
@@ -476,7 +563,7 @@ function Cmp({ label, now, prev, show, gold }: { label: string; now: number; pre
     <View style={st.cmp}>
       <Text style={[st.cmpNum, gold && { color: colors.gold }]}>{fmtNum(now)}</Text>
       <Text style={st.cmpLabel}>{label}</Text>
-      {show && (
+      {show && (now > 0 || prev > 0) && (
         <Text style={[st.cmpDelta, { color: d > 0 ? colors.up : d < 0 ? colors.down : colors.faint }]}>
           {d > 0 ? tr("▲ на {0} більше", fmtNum(d)) : d < 0 ? tr("▼ на {0} менше", fmtNum(-d)) : tr("без змін")}
         </Text>
@@ -501,7 +588,11 @@ function BodyWeightCard({ wide }: { wide?: boolean } = {}) {
   const todayEntry = bodyweight.find((b) => b.date === today);
   const [text, setText] = useState('');
   const latest = bodyweight[0];
-  const points = [...bodyweight].reverse().slice(-20).map((b) => ({ date: b.date, value: toW(b.kg) }));
+  const points = [...bodyweight].reverse().slice(-40).map((b) => ({ date: b.date, value: toW(b.kg) }));
+  // згладжений тренд: щоденні стрибки від води й солі не показують, куди йде вага
+  const trend = points.reduce<number[]>((acc, p2, i) => [...acc, i ? acc[i - 1] + 0.25 * (p2.value - acc[i - 1]) : p2.value], []);
+  const daysSpan = points.length > 1 ? (new Date(`${points[points.length - 1].date}T12:00:00`).getTime() - new Date(`${points[0].date}T12:00:00`).getTime()) / 864e5 : 0;
+  const rate = points.length >= 4 && daysSpan >= 10 ? ((trend[trend.length - 1] - trend[0]) / daysSpan) * 7 * (isLb() ? 0.4536 : 1) : null;
 
   const save = () => {
     const n = parseNum(text);
@@ -517,7 +608,10 @@ function BodyWeightCard({ wide }: { wide?: boolean } = {}) {
       <SectionTitle hint={latest ? tr("востаннє {0}", relativeDay(latest.date)) : undefined} style={wide ? st.secWide : undefined}>{tr("Вага тіла")}</SectionTitle>
       <Card style={[st.card, wide && st.flat]}>
         {points.length >= 2 ? (
-          <ProgressChart points={points} color={colors.gold} unit={tr("кг")} />
+          <>
+            <ProgressChart points={points} color={colors.gold} unit={tr("кг")} height={wide ? 220 : 150} trend={trend} />
+            {rate !== null ? <Text style={st.chartHint}>{Math.abs(rate) < 0.05 ? tr("Вага тримається. Жирна лінія — згладжений тренд без щоденних стрибків.") : tr("Тренд: {0} кг на тиждень. Жирна лінія — згладжена, без щоденних стрибків.", `${rate > 0 ? '+' : '−'}${num(Math.abs(Math.round(toWd(rate) * 10) / 10))}`)}</Text> : null}
+          </>
         ) : latest ? (
           <Text style={st.bwBig}>{fmtW(latest.kg)} <Text style={st.bwUnit}>{tr("кг")}</Text></Text>
         ) : (
@@ -552,9 +646,13 @@ type Metric = 'weight' | '1rm' | 'volume';
 export function ExerciseScreen({ exerciseId, onBack, onOpenDay }: { exerciseId: string; onBack: () => void; onOpenDay: (date: string) => void }) {
   const { exerciseById, historyOf, notes } = useStore();
   const insets = useSafeAreaInsets();
-  const [metricId, setMetricId] = useState<Metric>('weight');
+  const wide = useWindowDimensions().width >= 1000;
+  const [metricId, setMetricId] = useState<Metric>('1rm');
+  const [range, setRange] = useState<'3' | '6' | '12' | 'all'>('all');
+  const [allHist, setAllHist] = useState(false);
   const ex = exerciseById(exerciseId);
   const hist = historyOf(exerciseId);
+  const [about, setAbout] = useState(hist.length === 0);
   if (!ex) return null;
   const g = groupById(ex.group);
   const usesWeight = hist.some((s) => topWeight(s.sets) > 0);
@@ -574,127 +672,213 @@ export function ExerciseScreen({ exerciseId, onBack, onOpenDay }: { exerciseId: 
       return { n, w, date };
     })
     .filter((b, i, all) => b.w > 0 && (i === all.length - 1 || all[i + 1].w < b.w || all[i + 1].w === 0) );
+  const mode: Metric = showMetrics ? metricId : 'weight';
   const metric = (s: Session) =>
-    metricId === '1rm' && showMetrics ? toW(best1RM(s.sets)) : metricId === 'volume' && showMetrics ? Math.round(toV(volume(s.sets))) : usesWeight ? toW(base(s)) : base(s);
-  const chartUnit = metricId === 'weight' || !showMetrics ? unit : tr("кг");
-  const points = [...hist].reverse().slice(-16).map((s) => ({ date: s.date, value: metric(s) }));
+    mode === '1rm' ? Math.round(toW(fairRM(s.sets)) * 2) / 2 : mode === 'volume' ? Math.round(toV(volume(s.sets))) : usesWeight ? toW(base(s)) : base(s);
+  const chartUnit = mode === 'weight' ? unit : tr("кг");
+  const prDates = new Set(computePRs(hist).map((x) => x.date));
+  const asc = [...hist].reverse();
+  const spanDays = asc.length > 1 ? (new Date(`${asc[asc.length - 1].date}T12:00:00`).getTime() - new Date(`${asc[0].date}T12:00:00`).getTime()) / 864e5 : 0;
+  const from = range === 'all' ? '' : toDateKey(addDays(new Date(), -Number(range) * 30.5));
+  const inRange = asc.filter((s) => s.date >= from);
+  const points = (inRange.length >= 2 ? inRange : asc).slice(-60).map((s) => {
+    const top = topStats(s.sets);
+    return { date: s.date, value: metric(s), mark: prDates.has(s.date), note: usesWeight ? `${fmtW(topWeight(s.sets))} ${tr("кг")} × ${top.best}` : undefined };
+  });
+  const allBest = asc.length ? Math.max(...asc.map(metric)) : undefined;
+
+  // один рядок зверху: що відбувається з цією вправою
+  const last = hist[0];
+  const tail = hist.slice(0, 3);
+  const gap = (a: string, b: string) => (new Date(`${b}T12:00:00`).getTime() - new Date(`${a}T12:00:00`).getTime()) / 864e5;
+  const stalled = tail.length === 3 && gap(tail[2].date, last.date) >= 14 && tail.every((s) => base(s) === base(last)) && tail.every((s) => topStats(s.sets).best <= topStats(last.sets).best);
+  const next = last && !ex.timed ? suggestNext(last.sets, ex.timed, equipOf(ex.id) === 'dumbbell') : null;
+  const say =
+    !last ? null
+    : stalled ? { tone: '#FFB020', icon: 'timer' as const, text: tr("Три тренування на {0} {1} без змін. Зміни одне: повтори, паузу внизу або порядок вправ.", usesWeight ? fmtW(base(last)) : fmtNum(base(last)), unit) }
+    : prDates.has(last.date) ? { tone: colors.gold, icon: 'trophy' as const, text: tr("Останнього разу був рекорд. Тримай цю вагу, поки всі підходи не стануть рівними.") }
+    : hist.length === 1 ? { tone: colors.muted, icon: 'zap' as const, text: tr("Перший запис. Після другого тренування тут з'явиться графік.") }
+    : null;
+
+  const aboutEl = (
+    <View style={{ gap: 12 }}>
+      <ExerciseArt ex={ex} />
+      <ExerciseHowTo ex={ex} />
+      <Card style={{ padding: 16, gap: 14 }}>
+        <Text style={st.musclesTitle}>{tr("Задіяні м’язи")}</Text>
+        <ExerciseMuscles ex={ex} />
+      </Card>
+    </View>
+  );
+
+  const shownHist = allHist ? hist : hist.slice(0, 10);
+  const dataEl = (
+    <>
+      {say ? (
+        <View style={[st.say, { borderColor: alpha(say.tone, 0.45) }]}>
+          <Icon name={say.icon} size={16} color={say.tone} />
+          <Text style={st.sayText}>{say.text}</Text>
+        </View>
+      ) : null}
+      {next && usesWeight ? (
+        <View style={st.say}>
+          <Icon name="right" size={16} color={colors.accent} />
+          <Text style={st.sayText}><Text style={{ color: colors.ink, fontWeight: '700' }}>{tr("Наступного разу:")} {fmtW(next.weight)} {tr("кг")} × {next.reps}.</Text> {next.reason}</Text>
+        </View>
+      ) : null}
+
+      {points.length >= 2 && (
+        <>
+          {showMetrics && (
+            <View style={{ marginTop: 14 }}>
+              <Segmented
+                options={[
+                  { id: '1rm' as Metric, label: tr("Сила (≈1ПМ)") },
+                  { id: 'weight' as Metric, label: tr("Вага") },
+                  { id: 'volume' as Metric, label: tr("Об'єм") },
+                ]}
+                value={metricId}
+                onChange={setMetricId}
+              />
+            </View>
+          )}
+          <Card style={{ padding: 16, marginTop: 10 }}>
+            <ProgressChart points={points} color={g.color} unit={chartUnit} height={wide ? 300 : 170} best={allBest} />
+            {spanDays > 90 ? (
+              <View style={st.ranges}>
+                {([['3', tr("3 міс")], ['6', tr("6 міс")], ['12', tr("Рік")], ['all', tr("Усе")]] as const).map(([id, name]) => (
+                  <Tap key={id} onPress={() => setRange(id)} style={[st.sChip, range === id && st.sChipOn]} accessibilityRole="button" accessibilityState={{ selected: range === id }}>
+                    <Text style={[st.sChipText, range === id && { color: colors.ink }]}>{name}</Text>
+                  </Tap>
+                ))}
+              </View>
+            ) : null}
+            {mode === '1rm' ? <Text style={st.chartHint}>{tr("Розрахунковий максимум на 1 повтор за найкращим підходом дня. Золоті точки — рекорди.")}</Text> : null}
+          </Card>
+        </>
+      )}
+
+      {bestS && (
+        <View style={st.recs3}>
+          <View style={st.rec3}>
+            <Text style={st.recLabel}>{usesWeight ? tr("Найбільша вага") : tr("Найкращий підхід")}</Text>
+            <Text style={st.rec3Big}>{usesWeight ? fmtW(base(bestS)) : fmtNum(base(bestS))}<Text style={st.recUnit}> {unit}</Text></Text>
+            <Text style={st.recDate}>{formatDayShort(bestS.date)}</Text>
+          </View>
+          {showMetrics && rmS ? (
+            <View style={st.rec3}>
+              <Text style={st.recLabel}>{tr("Максимум ≈")}</Text>
+              <Text style={st.rec3Big}>{fmtW(Math.round(best1RM(rmS.sets) * 2) / 2)}<Text style={st.recUnit}> {tr("кг")}</Text></Text>
+              <Text style={st.recDate}>{formatDayShort(rmS.date)}</Text>
+            </View>
+          ) : null}
+          {usesWeight && volS ? (
+            <View style={st.rec3}>
+              <Text style={st.recLabel}>{tr("Найбільший об'єм")}</Text>
+              <Text style={st.rec3Big}>{fmtInt(toV(volume(volS.sets)))}<Text style={st.recUnit}> {tr("кг")}</Text></Text>
+              <Text style={st.recDate}>{formatDayShort(volS.date)}</Text>
+            </View>
+          ) : null}
+        </View>
+      )}
+
+      {showMetrics && repBests.length > 1 ? (
+        <View style={{ marginTop: 18 }}>
+          <Text style={st.musclesTitle}>{tr("Кращі підходи за повторами")}</Text>
+          <View style={st.repRow}>
+            {repBests.map((b) => (
+              <View key={b.n} style={st.repTile}>
+                <Text style={st.repN}>{b.n === 1 ? tr("1 повтор") : tr("{0}+ повт.", b.n)}</Text>
+                <Text style={st.repW}>{fmtW(b.w)}<Text style={st.recUnit}> {tr("кг")}</Text></Text>
+                <Text style={st.repD}>{formatDayShort(b.date)}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
+
+      {notes[exerciseId] ? (
+        <Card style={{ padding: 16, marginTop: 12, flexDirection: 'row', gap: 10 }}>
+          <Icon name="note" size={18} color={colors.muted} />
+          <Text style={st.noteText}>{notes[exerciseId]}</Text>
+        </Card>
+      ) : null}
+
+      {hist.length ? (
+        <>
+          <Text style={[st.musclesTitle, { marginTop: 22, marginBottom: 10 }]}>{tr("Історія")}</Text>
+          <Card style={{ paddingHorizontal: 16, paddingVertical: 6 }}>
+            {shownHist.map((s, i) => (
+              <View key={s.id} style={[st.histRow, i < shownHist.length - 1 && st.histDivider]}>
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Text style={st.histDate} onPress={() => onOpenDay(s.date)}>{formatDayShort(s.date)}</Text>
+                    {prDates.has(s.date) ? <View style={st.prBadge}><Icon name="trophy" size={11} color={colors.gold} /><Text style={st.prText}>{tr("рекорд")}</Text></View> : null}
+                  </View>
+                  <Text style={st.histSets}>{fmtSets(s.sets, ex.timed)}</Text>
+                </View>
+                {hist[i + 1] && <Delta value={usesWeight ? toWd(base(s) - base(hist[i + 1])) : base(s) - base(hist[i + 1])} unit={unit} />}
+              </View>
+            ))}
+          </Card>
+          {hist.length > 10 ? (
+            <Tap onPress={() => setAllHist(!allHist)} style={st.moreBtn} accessibilityRole="button">
+              <Text style={st.moreText}>{allHist ? tr("Згорнути") : tr("Показати всі {0}", hist.length)}</Text>
+            </Tap>
+          ) : null}
+        </>
+      ) : null}
+    </>
+  );
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top }}>
       <Header onBack={onBack} title={tr("Вправа")} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
-        <View style={{ paddingHorizontal: 20 }}>
+        <View style={{ paddingHorizontal: wide ? 28 : 20 }}>
           <View style={st.groupRow}>
             <Text style={[st.groupName, { color: g.color }]}>{g.name}</Text>
           </View>
           <Text style={st.exTitle}>{ex.name}</Text>
-          <Text style={st.lead}>{countOf(hist.length, 'запис', 'записи', 'записів')}</Text>
+          <Text style={st.lead}>{hist.length ? `${countOf(hist.length, 'запис', 'записи', 'записів')} · ${tr("востаннє {0}", relativeDay(hist[0].date))}` : tr("Ще не робив цю вправу.")}</Text>
         </View>
-
-        <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 12, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-          <ExerciseArt ex={ex} />
-          <ExerciseHowTo ex={ex} />
-          <Card style={[st.card, { gap: 14 }]}>
-            <Text style={st.musclesTitle}>{tr("Задіяні м’язи")}</Text>
-            <ExerciseMuscles ex={ex} />
-          </Card>
-        </View>
-
-        {bestS && (
-          <View style={st.records}>
-            <Card style={st.rec}>
-              <View style={st.recHead}>
-                <Icon name="trophy" size={15} color={colors.gold} />
-                <Text style={st.recLabel}>{usesWeight ? tr("Найбільша вага") : tr("Найкращий підхід")}</Text>
-              </View>
-              <Text style={st.recBig}>{usesWeight ? fmtW(base(bestS)) : fmtNum(base(bestS))} <Text style={st.recUnit}>{unit}</Text></Text>
-              <Text style={st.recDate}>{formatDay(bestS.date)}</Text>
-            </Card>
-            {showMetrics && rmS && (
-              <Card style={st.rec}>
-                <View style={st.recHead}>
-                  <Icon name="zap" size={15} color={g.color} />
-                  <Text style={st.recLabel}>{tr("Розрахунковий максимум")}</Text>
-                </View>
-                <Text style={st.recBig}>{fmtW(Math.round(best1RM(rmS.sets) * 2) / 2)} <Text style={st.recUnit}>{tr("кг")}</Text></Text>
-                <Text style={st.recDate}>{tr("на 1 повтор,")}{' '}{formatDay(rmS.date)}</Text>
-              </Card>
-            )}
-            {usesWeight && volS && (
-              <Card style={st.rec}>
-                <View style={st.recHead}>
-                  <Icon name="layers" size={15} color={colors.muted} />
-                  <Text style={st.recLabel}>{tr("Найбільший об'єм")}</Text>
-                </View>
-                <Text style={st.recBig}>{fmtInt(toV(volume(volS.sets)))} <Text style={st.recUnit}>{tr("кг")}</Text></Text>
-                <Text style={st.recDate}>{formatDay(volS.date)}</Text>
-              </Card>
-            )}
+        {wide ? (
+          <View style={[st.grid, { paddingHorizontal: 28, marginTop: 18 }]}>
+            <View style={{ flex: 5, minWidth: 0 }}>{aboutEl}</View>
+            <View style={{ flex: 7, minWidth: 0 }}>{dataEl}</View>
+          </View>
+        ) : (
+          <View style={{ paddingHorizontal: 16, marginTop: 14, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
+            {dataEl}
+            <Tap onPress={() => setAbout(!about)} style={st.aboutBtn} accessibilityRole="button" accessibilityState={{ expanded: about }}>
+              <Text style={st.musclesTitle}>{tr("Про вправу")}</Text>
+              <Text style={st.aboutHint}>{tr("як виконувати, які м’язи")}</Text>
+              <Icon name={about ? 'down' : 'right'} size={18} color={colors.muted} />
+            </Tap>
+            {about ? aboutEl : null}
           </View>
         )}
-
-        {showMetrics && repBests.length > 1 ? (
-          <View style={{ paddingHorizontal: 20, marginTop: 14, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-            <Text style={st.musclesTitle}>{tr("Кращі підходи за повторами")}</Text>
-            <View style={st.repRow}>
-              {repBests.map((b) => (
-                <View key={b.n} style={st.repTile}>
-                  <Text style={st.repN}>{b.n === 1 ? tr("1 повтор") : tr("{0}+ повт.", b.n)}</Text>
-                  <Text style={st.repW}>{fmtW(b.w)}<Text style={st.recUnit}> {tr("кг")}</Text></Text>
-                  <Text style={st.repD}>{formatDayShort(b.date)}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        ) : null}
-
-        {notes[exerciseId] ? (
-          <Card style={[st.card, { marginTop: 12, flexDirection: 'row', gap: 10 }]}>
-            <Icon name="note" size={18} color={colors.muted} />
-            <Text style={st.noteText}>{notes[exerciseId]}</Text>
-          </Card>
-        ) : null}
-
-        {points.length >= 2 && (
-          <>
-            <SectionTitle>{tr("Графік")}</SectionTitle>
-            {showMetrics && (
-              <View style={{ paddingHorizontal: 16, marginBottom: 10 }}>
-                <Segmented
-                  options={[
-                    { id: 'weight' as Metric, label: tr("Вага") },
-                    { id: '1rm' as Metric, label: tr("1ПМ") },
-                    { id: 'volume' as Metric, label: tr("Об'єм") },
-                  ]}
-                  value={metricId}
-                  onChange={setMetricId}
-                />
-              </View>
-            )}
-            <Card style={st.card}>
-              <ProgressChart points={points} color={g.color} unit={chartUnit} />
-            </Card>
-          </>
-        )}
-
-        <SectionTitle>{tr("Історія")}</SectionTitle>
-        <Card style={st.card}>
-          {hist.map((s, i) => (
-            <View key={s.id} style={[st.histRow, i < hist.length - 1 && st.histDivider]}>
-              <View style={{ flex: 1 }}>
-                <Text style={st.histDate} onPress={() => onOpenDay(s.date)}>{formatDayShort(s.date)}</Text>
-                <Text style={st.histSets}>{fmtSets(s.sets, ex.timed)}</Text>
-              </View>
-              {hist[i + 1] && <Delta value={usesWeight ? toWd(base(s) - base(hist[i + 1])) : base(s) - base(hist[i + 1])} unit={unit} />}
-            </View>
-          ))}
-        </Card>
       </ScrollView>
     </View>
   );
 }
 
 const st = StyleSheet.create({
+  say: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, marginTop: 8 },
+  sayText: { flex: 1, color: colors.muted, fontSize: 14, lineHeight: 20 },
+  ranges: { flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' },
+  chartHint: { color: colors.faint, fontSize: 12, lineHeight: 17, marginTop: 10 },
+  recs3: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  rec3: { flex: 1, minWidth: 0, padding: 12, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 2 },
+  rec3Big: { color: colors.ink, fontFamily: fonts.display, fontSize: 20, letterSpacing: -0.4 },
+  prBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, height: 18, borderRadius: 9, backgroundColor: alpha(colors.gold, 0.14) },
+  prText: { color: colors.gold, fontSize: 11, fontWeight: '700' },
+  aboutBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 24, marginBottom: 12, paddingVertical: 8 },
+  aboutHint: { flex: 1, color: colors.faint, fontSize: 13 },
+  grid: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
+  sChip: { paddingHorizontal: 12, height: 32, borderRadius: 16, justifyContent: 'center', borderWidth: 1, borderColor: colors.line },
+  sChipOn: { backgroundColor: colors.surfaceHi, borderColor: colors.faint },
+  sChipText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   musclesTitle: { color: colors.ink, fontFamily: fonts.display, fontSize: 18 },
   cols: { flexDirection: 'row', alignItems: 'flex-start', gap: 20, paddingHorizontal: 28 },
   secWide: { paddingHorizontal: 0 },

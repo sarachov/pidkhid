@@ -191,6 +191,17 @@ export function markPRs(sets: WorkSet[], past: { sets: WorkSet[] }[]): (PRKind |
 
 export type PREvent = { exerciseId: string; date: string; kind: PRKind; value: number };
 
+/** Рекорди для підрахунків у «Прогресі»: не більше одного на вправу за тиждень, інакше кожне +0,5 кг дає «54 рекорди» */
+export function solidPRs(sessions: { exerciseId: string; date: string; sets: WorkSet[] }[]): PREvent[] {
+  const seen = new Set<string>();
+  return computePRs(sessions).filter((p) => {
+    const k = `${p.exerciseId}|${toDateKey(weekStart(new Date(`${p.date}T12:00:00`)))}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 /** Усі рекорди за історію (від найновішого) */
 export function computePRs(sessions: { exerciseId: string; date: string; sets: WorkSet[] }[]): PREvent[] {
   const by = new Map<string, typeof sessions>();
