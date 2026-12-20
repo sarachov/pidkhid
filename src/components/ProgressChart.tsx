@@ -19,6 +19,7 @@ export function ProgressChart({
   height = 120,
   best,
   trend,
+  neutral,
 }: {
   points: ChartPoint[];
   color: string;
@@ -28,6 +29,8 @@ export function ProgressChart({
   best?: number;
   /** згладжена лінія поверх точок (вага тіла): тоді самі точки бліднуть */
   trend?: number[];
+  /** вага тіла: більше не означає краще, тож без «рекорду» й без червоного */
+  neutral?: boolean;
 }) {
   const [w, setW] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
@@ -63,7 +66,7 @@ export function ProgressChart({
         {sel ? (
           <Text style={st.picked} numberOfLines={1}>{formatDay(sel.date)}{sel.note ? ` · ${sel.note}` : ''}</Text>
         ) : (
-          <Text style={[st.change, { color: change > 0 ? colors.up : change < 0 ? colors.down : colors.muted }]}>
+          <Text style={[st.change, { color: neutral ? colors.muted : change > 0 ? colors.up : change < 0 ? colors.down : colors.muted }]}>
             {change > 0 ? '+' : change < 0 ? '−' : ''}
             {fmtNum(Math.abs(Math.round(change * 10) / 10))} {unit}{' '}{tr("з")}{' '}{formatDay(first.date)}
           </Text>
@@ -73,7 +76,7 @@ export function ProgressChart({
         {w > 0 && (
           <>
             <Svg width={w} height={h}>
-              <Line x1={0} x2={w} y1={y(top)} y2={y(top)} stroke={colors.gold} strokeOpacity={0.55} strokeWidth={1} strokeDasharray="4,5" />
+              <Line x1={0} x2={w} y1={y(top)} y2={y(top)} stroke={neutral ? colors.line : colors.gold} strokeOpacity={neutral ? 1 : 0.55} strokeWidth={1} strokeDasharray="4,5" />
               <Line x1={0} x2={w} y1={y(mid)} y2={y(mid)} stroke={colors.line} strokeWidth={1} strokeDasharray="2,6" />
               <Line x1={0} x2={w} y1={y(min)} y2={y(min)} stroke={colors.line} strokeWidth={1} strokeDasharray="2,6" />
               <Polyline
@@ -125,7 +128,7 @@ export function ProgressChart({
       </View>
       <View style={st.axis}>
         <Text style={st.axisText}>{formatDay(first.date)}</Text>
-        <Text style={[st.axisText, { color: colors.gold }]}>{tr("рекорд")}{' '}{fmtNum(Math.round(top * 10) / 10)} {unit}</Text>
+        <Text style={[st.axisText, !neutral && { color: colors.gold }]}>{neutral ? tr("макс.") : tr("рекорд")}{' '}{fmtNum(Math.round(top * 10) / 10)} {unit}</Text>
         <Text style={st.axisText}>{formatDay(last.date)}</Text>
       </View>
     </View>

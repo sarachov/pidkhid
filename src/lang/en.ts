@@ -2615,4 +2615,7 @@ export const en: Record<string, string> = {
   "мало: додай ~{0} підх. на тиждень": "low: add ~{0} sets per week",
   "у нормі, так і тримай": "in range, keep it up",
   "досить: більше підходів росту не додасть": "enough: more sets will not add growth",
+  "Показати вступ ще раз": "Show the intro again",
+  "Мова, вибір програми, перші кроки": "Language, program choice, first steps",
+  "20 тренувань із підходом «на межі»": "20 workouts with a set marked “at the limit”",
 };

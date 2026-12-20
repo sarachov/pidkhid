@@ -10,6 +10,9 @@ import { alpha, colors, fonts } from '../theme';
 import { Button, Tap } from './ui';
 
 const SEEN = 'virtus:welcome';
+let reopen: (() => void) | null = null;
+/** Показати вступ ще раз (з налаштувань) */
+export const replayWelcome = () => reopen?.();
 
 /** Знайомство для нової людини: мова, скільки днів, програма. Показується один раз, доки нема жодного запису */
 export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog?: () => void }) {
@@ -36,6 +39,11 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
       setShow(true);
     }).catch(() => {});
   }, [ready]);
+
+  useEffect(() => {
+    reopen = () => { setStep(0); setShow(true); };
+    return () => { reopen = null; };
+  }, []);
 
   if (!show) return null;
   const close = () => { setShow(false); AsyncStorage.setItem(SEEN, 'done').catch(() => {}); };

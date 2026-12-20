@@ -16,6 +16,8 @@ import { fmtW, locale, num, toT, tr, tUnit, wUnit } from '../i18n';
 import { BANK_EVERY, BANK_MAX, Service, serviceOf, useService } from '../service';
 
 const DAY = 864e5;
+/** Правила «Подвоїв», «+20 % сили» і «До відмови» стали суворішими; зароблене до цього дня лишається */
+const OLD_RULES_TILL = '2026-12-20';
 const dms = (k: string) => new Date(`${k}T12:00:00`).getTime();
 const wkey = (d: string) => toDateKey(weekStart(new Date(`${d}T12:00:00`)));
 
@@ -203,12 +205,22 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
     one('pr', 'pr12', 'trophy', tr("Дюжина за місяць"), tr("12 рекордів за один календарний місяць"), Math.max(0, ...prMonth.values()), 12, tr("рек."), m12 ? prs.filter((p) => p.date.startsWith(m12))[11]?.date : undefined);
     const byEx = new Map<string, Session[]>();
     for (const s of work) byEx.set(s.exerciseId, [...(byEx.get(s.exerciseId) ?? []), s]);
+    let dblKeep: string | undefined, upKeep: string | undefined;
     let dbl = 0, dblName = '', dblD: string | undefined, up = 0, upName = '', upD: string | undefined, loyal = 0, loyalName = '', loyalD: string | undefined;
     for (const [id, list] of byEx) {
       const ex = exerciseById(id);
-      const w0 = Math.max(0, ...workSets(list[0].sets).map((x) => x.weight));
-      const r0 = best1RM(list[0].sets);
+      // старт рахуємо за найкращим із трьох перших записів: розминковий перший день не робить «подвоєння» подарунком
+      const head = list.slice(0, 3);
+      const w0 = Math.max(0, ...head.flatMap((h) => workSets(h.sets).map((x) => x.weight)));
+      const r0 = Math.max(0, ...head.map((h) => best1RM(h.sets)));
+      const wOld = Math.max(0, ...workSets(list[0].sets).map((x) => x.weight));
+      const rOld = best1RM(list[0].sets);
       for (const s of list) {
+        if (s.date <= OLD_RULES_TILL) {
+          const wo = Math.max(0, ...workSets(s.sets).map((x) => x.weight));
+          if (wOld > 0 && wo / wOld >= 2 && (!dblKeep || s.date < dblKeep)) dblKeep = s.date;
+          if (rOld > 0 && best1RM(s.sets) / rOld >= 1.2 && (!upKeep || s.date < upKeep)) upKeep = s.date;
+        }
         const w = Math.max(0, ...workSets(s.sets).map((x) => x.weight));
         if (w0 > 0 && w / w0 > dbl) { dbl = w / w0; dblName = ex?.name ?? ''; }
         if (w0 > 0 && w / w0 >= 2 && (!dblD || s.date < dblD)) dblD = s.date;
@@ -218,8 +230,8 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
       }
       if (list.length > loyal) { loyal = list.length; loyalName = ex?.name ?? ''; loyalD = list[29]?.date; }
     }
-    one('pr', 'x2', 'zap', tr("Подвоїв"), dblName ? tr("Удвічі більша вага, ніж у перший раз (найближче: {0})", dblName) : tr("Удвічі більша вага, ніж у перший раз"), Math.round(dbl * 100) / 100, 2, '×', dblD);
-    one('pr', 'up20', 'chart', tr("Плюс 20% сили"), upName ? tr("Максимум у вправі на 20% більший, ніж на старті (найближче: {0})", upName) : tr("Максимум у вправі на 20% більший, ніж на старті"), Math.round(up * 100), 20, '%', upD);
+    one('pr', 'x2', 'zap', tr("Подвоїв"), dblName ? tr("Удвічі більша вага, ніж у перший раз (найближче: {0})", dblName) : tr("Удвічі більша вага, ніж у перший раз"), dblKeep ? 2 : Math.round(dbl * 100) / 100, 2, '×', dblKeep ?? dblD);
+    one('pr', 'up20', 'chart', tr("Плюс 20% сили"), upName ? tr("Максимум у вправі на 20% більший, ніж на старті (найближче: {0})", upName) : tr("Максимум у вправі на 20% більший, ніж на старті"), upKeep ? 20 : Math.round(up * 100), 20, '%', upKeep ?? upD);
     one('pr', 'loyal', 'repeat', tr("Вірність вправі"), loyalName ? tr("Одна вправа 30 разів (лідер: {0})", loyalName) : tr("Одна вправа 30 разів"), loyal, 30, tr("разів"), loyalD);
 
     // ── Стиль
@@ -232,7 +244,10 @@ export function useAchData(): { list: Ach[]; months: MonthCh[]; k: number; award
     const late = wos.filter((x) => { const t = start(x); return t && t.getHours() >= 21; });
     one('secret', 'late', 'star', tr("Нічна зміна"), tr("5 тренувань, розпочатих після 21:00"), late.length, 5, tr("трен."), late[4]?.date, true);
     const hard = work.flatMap((s) => workSets(s.sets).filter((x) => x.feel === 3).map(() => s.date));
-    one('style', 'fail', 'flame', tr("До відмови"), tr("20 підходів з позначкою «на межі»"), hard.length, 20, tr("підх."), hard[19]);
+    // нове правило: один підхід «на межі» за тренування, щоб медаль не штовхала робити все до відмови
+    const hardDays = [...new Set(hard)];
+    const failKeep = hard[19] && hard[19] <= OLD_RULES_TILL ? hard[19] : undefined;
+    one('style', 'fail', 'flame', tr("До відмови"), tr("20 тренувань із підходом «на межі»"), failKeep ? 20 : hardDays.length, 20, tr("трен."), failKeep ?? hardDays[19]);
 
     // ── Секретні: умову видно лише після отримання
     const ny = days.find((d) => d.endsWith('-12-31') || d.endsWith('-01-01'));
@@ -735,7 +750,7 @@ export function MascotBadge({ onPress, size = 58 }: { onPress: () => void; size?
 
 const st = StyleSheet.create({
   toastWrap: { position: 'absolute', top: 54, left: 0, right: 0, alignItems: 'center', zIndex: 50, paddingHorizontal: 16 },
-  toast: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.surfaceHi, borderWidth: 1, borderColor: colors.gold, maxWidth: 420, width: '100%' },
+  toast: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 18, backgroundColor: '#211B12', borderWidth: 1, borderColor: colors.gold, maxWidth: 420, width: '100%', shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } },
   toastCap: { color: colors.gold, fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
   toastTitle: { color: colors.ink, fontSize: 15, fontWeight: '700' },
   near: { marginTop: 18, padding: 16, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.hair, gap: 14 },

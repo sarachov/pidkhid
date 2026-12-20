@@ -2615,6 +2615,9 @@ export const de: Record<string, string> = {
   "мало: додай ~{0} підх. на тиждень": "wenig: ~{0} Sätze pro Woche mehr",
   "у нормі, так і тримай": "im Soll, weiter so",
   "досить: більше підходів росту не додасть": "genug: mehr Sätze bringen kein weiteres Wachstum",
+  "Показати вступ ще раз": "Einführung noch einmal zeigen",
+  "Мова, вибір програми, перші кроки": "Sprache, Programmwahl, erste Schritte",
+  "20 тренувань із підходом «на межі»": "20 Trainings mit einem Satz „am Limit“",
 };
 /** Як виконувати вправу, кроки */
 export const deHow: Record<string, string[]> = {

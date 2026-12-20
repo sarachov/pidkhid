@@ -63,7 +63,10 @@
   "4 тижні без роботи на цю зону": "4 semaines sans travail sur cette zone",
   "мало: додай ~{0} підх. на тиждень": "peu : ajoute ~{0} séries par semaine",
   "у нормі, так і тримай": "dans la norme, continue ainsi",
-  "досить: більше підходів росту не додасть": "suffisant : plus de séries n'ajoutera rien"
+  "досить: більше підходів росту не додасть": "suffisant : plus de séries n'ajoutera rien",
+  "Показати вступ ще раз": "Revoir l’introduction",
+  "Мова, вибір програми, перші кроки": "Langue, choix du programme, premiers pas",
+  "20 тренувань із підходом «на межі»": "20 séances avec une série « à la limite »"
  },
  "pt": {
   "Почати з цією": "Começar",
@@ -129,7 +132,10 @@
   "4 тижні без роботи на цю зону": "4 semanas sem trabalhar esta região",
   "мало: додай ~{0} підх. на тиждень": "pouco: adicione ~{0} séries por semana",
   "у нормі, так і тримай": "dentro da meta, continue assim",
-  "досить: більше підходів росту не додасть": "suficiente: mais séries não vão somar crescimento"
+  "досить: більше підходів росту не додасть": "suficiente: mais séries não vão somar crescimento",
+  "Показати вступ ще раз": "Mostrar a introdução de novo",
+  "Мова, вибір програми, перші кроки": "Idioma, escolha do programa, primeiros passos",
+  "20 тренувань із підходом «на межі»": "20 treinos com uma série «no limite»"
  },
  "de": {
   "Почати з цією": "Damit starten",
@@ -197,7 +203,10 @@
   "4 тижні без роботи на цю зону": "4 Wochen ohne Training für diesen Bereich",
   "мало: додай ~{0} підх. на тиждень": "wenig: ~{0} Sätze pro Woche mehr",
   "у нормі, так і тримай": "im Soll, weiter so",
-  "досить: більше підходів росту не додасть": "genug: mehr Sätze bringen kein weiteres Wachstum"
+  "досить: більше підходів росту не додасть": "genug: mehr Sätze bringen kein weiteres Wachstum",
+  "Показати вступ ще раз": "Einführung noch einmal zeigen",
+  "Мова, вибір програми, перші кроки": "Sprache, Programmwahl, erste Schritte",
+  "20 тренувань із підходом «на межі»": "20 Trainings mit einem Satz „am Limit“"
  },
  "es": {
   "Почати з цією": "Empezar",
@@ -263,7 +272,10 @@
   "4 тижні без роботи на цю зону": "4 semanas sin trabajar esta zona",
   "мало: додай ~{0} підх. на тиждень": "poco: añade ~{0} series por semana",
   "у нормі, так і тримай": "dentro de la norma, sigue así",
-  "досить: більше підходів росту не додасть": "suficiente: más series no añadirán crecimiento"
+  "досить: більше підходів росту не додасть": "suficiente: más series no añadirán crecimiento",
+  "Показати вступ ще раз": "Ver la introducción otra vez",
+  "Мова, вибір програми, перші кроки": "Idioma, elección de programa, primeros pasos",
+  "20 тренувань із підходом «на межі»": "20 entrenamientos con una serie «al límite»"
  },
  "pl": {
   "перший такий період": "pierwszy taki okres",
@@ -327,6 +339,9 @@
   "4 тижні без роботи на цю зону": "4 tygodnie bez pracy nad tą partią",
   "мало: додай ~{0} підх. на тиждень": "mało: dodaj ~{0} serii na tydzień",
   "у нормі, так і тримай": "w normie, tak trzymaj",
-  "досить: більше підходів росту не додасть": "wystarczy: więcej serii nie doda wzrostu"
+  "досить: більше підходів росту не додасть": "wystarczy: więcej serii nie doda wzrostu",
+  "Показати вступ ще раз": "Pokaż wprowadzenie ponownie",
+  "Мова, вибір програми, перші кроки": "Język, wybór programu, pierwsze kroki",
+  "20 тренувань із підходом «на межі»": "20 treningów z serią „na granicy”"
  }
 }

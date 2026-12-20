@@ -2615,6 +2615,9 @@ export const es: Record<string, string> = {
   "мало: додай ~{0} підх. на тиждень": "poco: añade ~{0} series por semana",
   "у нормі, так і тримай": "dentro de la norma, sigue así",
   "досить: більше підходів росту не додасть": "suficiente: más series no añadirán crecimiento",
+  "Показати вступ ще раз": "Ver la introducción otra vez",
+  "Мова, вибір програми, перші кроки": "Idioma, elección de programa, primeros pasos",
+  "20 тренувань із підходом «на межі»": "20 entrenamientos con una serie «al límite»",
 };
 /** Як виконувати вправу, кроки */
 export const esHow: Record<string, string[]> = {

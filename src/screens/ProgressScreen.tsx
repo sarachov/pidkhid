@@ -38,7 +38,7 @@ const TABS: { id: TabId; name: string }[] = [
 ];
 
 /** Прогрес простою мовою: як тренуєшся, що росте, що стоїть, рекорди, навантаження і всі вправи */
-export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { onBack?: () => void; onOpenExercise: (id: string) => void; onMonth?: () => void; onPhotos?: () => void }) {
+export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos, onStart }: { onBack?: () => void; onOpenExercise: (id: string) => void; onMonth?: () => void; onPhotos?: () => void; onStart?: () => void }) {
   const { sessions, workouts, exerciseById, settings, activities } = useStore();
   const insets = useSafeAreaInsets();
   const wide = useWindowDimensions().width >= 1000;
@@ -160,6 +160,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
         <View style={{ paddingHorizontal: 20, paddingTop: onBack ? 0 : 16 }}>
           <Text style={st.title}>{tr("Прогрес")}</Text>
           <Text style={st.lead}>{tr("Поки що порожньо. Запиши перше тренування, і тут з'явиться, що росте, твої рекорди й навантаження.")}</Text>
+          {onStart ? <Button label={tr("Почати перше тренування")} onPress={onStart} style={{ marginTop: 16, alignSelf: 'flex-start', paddingHorizontal: 22 }} /> : null}
         </View>
         <BodyWeightCard />
       </View>
@@ -622,7 +623,7 @@ function BodyWeightCard({ wide }: { wide?: boolean } = {}) {
       <Card style={[st.card, wide && st.flat]}>
         {points.length >= 2 ? (
           <>
-            <ProgressChart points={points} color={colors.gold} unit={tr("кг")} height={wide ? 220 : 150} trend={trend} />
+            <ProgressChart points={points} color={colors.gold} unit={tr("кг")} height={wide ? 220 : 150} trend={trend} neutral />
             {rate !== null ? <Text style={st.chartHint}>{Math.abs(rate) < 0.05 ? tr("Вага тримається. Жирна лінія — згладжений тренд без щоденних стрибків.") : tr("Тренд: {0} кг на тиждень. Жирна лінія — згладжена, без щоденних стрибків.", `${rate > 0 ? '+' : '−'}${num(Math.abs(Math.round(toWd(rate) * 10) / 10))}`)}</Text> : null}
           </>
         ) : latest ? (

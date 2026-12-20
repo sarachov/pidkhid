@@ -2615,6 +2615,9 @@ export const fr: Record<string, string> = {
   "мало: додай ~{0} підх. на тиждень": "peu : ajoute ~{0} séries par semaine",
   "у нормі, так і тримай": "dans la norme, continue ainsi",
   "досить: більше підходів росту не додасть": "suffisant : plus de séries n'ajoutera rien",
+  "Показати вступ ще раз": "Revoir l’introduction",
+  "Мова, вибір програми, перші кроки": "Langue, choix du programme, premiers pas",
+  "20 тренувань із підходом «на межі»": "20 séances avec une série « à la limite »",
 };
 /** Як виконувати вправу, кроки */
 export const frHow: Record<string, string[]> = {

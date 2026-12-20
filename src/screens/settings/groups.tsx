@@ -16,6 +16,7 @@ import type { LengthUnit, WeightUnit } from '../../i18n';
 import { ALL_PLATES, fmtClock, parseNum } from '../../utils';
 import { fmtCopyDate, Said, useBackup } from './backup';
 import { Group, p, Pill, Row, Seg, Sheet, Stepper, SURFACE_HI, SwitchRow } from './parts';
+import { replayWelcome } from '../../components/Welcome';
 
 export type GroupKey = 'train' | 'load' | 'goals' | 'units' | 'data' | 'about';
 export const GROUPS: { key: GroupKey; title: string; icon: React.ComponentProps<typeof Icon>['name'] }[] = [
@@ -299,6 +300,7 @@ export function AboutGroup({ onLayout }: G) {
   return (
     <>
       <Group title={tr("Про Virtus")} hint={tr("Версія {0}", APP_VERSION)} onLayout={onLayout}>
+        <Row icon="repeat" label={tr("Показати вступ ще раз")} hint={tr("Мова, вибір програми, перші кроки")} onPress={replayWelcome} go />
         <Row icon="send" label={tr("Написати розробнику")} hint={tr("Помилка, ідея чи питання")} onPress={() => void writeToDev(acc.user?.email ?? null)} go />
         <Row icon="check" label={tr("Політика конфіденційності")} onPress={() => void Linking.openURL(PRIVACY_URL)} go role="link" />
         <Row icon="star" label={tr("Подяки й ліцензії")} hint={tr("Анімації вправ, малюнки аватарів")} onPress={() => setCredits(true)} go />

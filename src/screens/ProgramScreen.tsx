@@ -71,7 +71,7 @@ const tons = (x: number) => fmtNum(toT(Math.round(x * 10) / 10));
 export function ProgramScreen({
   onOpenDay, onOpenExercise, startCreate = false, startCatalog = false,
 }: { startCatalog?: boolean; onBack?: () => void; onOpenDay: (date: string) => void; onOpenExercise: (id: string) => void; startCreate?: boolean }) {
-  const { workouts, startWorkout, program, programName, setProgram, exercises, addExercise, settings } = useStore();
+  const { workouts, startWorkout, program, programName, setProgram, exercises, addExercise, settings, setSettings } = useStore();
   const acc = useAccount();
   const insets = useSafeAreaInsets();
   const width = useWindowDimensions().width;
@@ -150,7 +150,7 @@ export function ProgramScreen({
           addExercise={addExercise}
           phone={phone}
           onCancel={() => { if (blank) { setBlank(false); setMode('catalog'); } else toMain(); }}
-          onSave={(ds, nm) => { setProgram(ds, nm); setSel(null); toMain(); }}
+          onSave={(ds, nm) => { setProgram(ds, nm); if (!workouts.length && ds.length >= 1 && ds.length <= 7 && ds.length !== settings.weeklyGoal) setSettings({ weeklyGoal: ds.length }); setSel(null); toMain(); }}
           onReset={!blank && program && !curProg ? () => { setProgram(null, null); setSel(null); toMain(); } : undefined}
         />
       </ScrollView>
