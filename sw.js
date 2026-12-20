@@ -1,6 +1,6 @@
 // Сторінка — спершу з мережі (щоб оновлення приходили одразу).
 // Картинки, анімації й код мають хеш у назві й ніколи не змінюються — їх беремо з кешу миттєво.
-const C = 'nextset-v9';
+const C = 'nextset-v10';
 const ASSETS = 'forma-assets-v1';
 self.addEventListener('install', (e) => {
   e.waitUntil(
