@@ -45,7 +45,7 @@ export function WorkoutScreen({
 }) {
   const acc = useAccount();
   const {
-    workoutOn, sessionsOn, startWorkout, setWorkoutNote, deleteWorkout, planFor, finishWorkout, workouts, repeatLast, settings, moveExercise, draftOf: draftAt, historyOf: histAt, toggleSuper,
+    program, workoutOn, sessionsOn, startWorkout, setWorkoutNote, deleteWorkout, planFor, finishWorkout, workouts, repeatLast, settings, moveExercise, draftOf: draftAt, historyOf: histAt, toggleSuper,
   } = useStore();
   const supers = workout0Supers(workoutOn(date)?.supers);
   const rest = useRest();
@@ -123,7 +123,7 @@ export function WorkoutScreen({
           </Tap>
           {choosingType && (
             <View style={st.typeList}>
-              {[...dayTemplates, freeDay].map((x, n) => (
+              {(!program && !workouts.some((w) => w.typeId !== 'free') ? [freeDay] : [...dayTemplates, freeDay]).map((x, n) => (
                 <Tap
                   key={x.id}
                   onPress={() => { startWorkout(date, x.id); setChoosingType(false); }}
@@ -137,11 +137,11 @@ export function WorkoutScreen({
             </View>
           )}
 
-          <View style={st.stats}>
+          {setsCount === 0 && !workout?.startedAt ? null : <View style={st.stats}>
             <Stat icon="timer" value={elapsed > 60000 ? fmtDuration(elapsed) : '—'} label={finished ? tr("тривалість") : tr("час")} />
             <Stat icon="check" value={`${setsCount}`} label={setsCount === 1 ? tr("підхід") : setsCount < 5 && setsCount > 0 ? tr("підходи") : tr("підходів")} />
-            <Stat icon="layers" value={fmtInt(toV(vol))} label={tr("кг об'єму")} />
-          </View>
+            <Stat icon="layers" value={fmtInt(toV(vol))} label={tr("кг піднято")} />
+          </View>}
           {prog.total > 0 && !finished ? (
             <View style={st.progWrap}>
               <View style={st.progTrack}><View style={[st.progFill, { width: `${Math.round((prog.done / prog.total) * 100)}%`, backgroundColor: t.color }]} /></View>
@@ -259,6 +259,9 @@ export function WorkoutScreen({
             </View>
           )}
         </View>
+        {!canFinish && !finished && date === today && ids.length > 0 && workouts.filter((w) => w.finishedAt).length < 3 ? (
+          <Text style={[st.vs, { marginHorizontal: 16, marginTop: 18, textAlign: 'center' }]}>{tr("Коли запишеш перший підхід, тут з'явиться кнопка «Завершити тренування».")}</Text>
+        ) : null}
         {(canFinish || (finished && done.length > 0)) && (
           <View style={st.finish}>
             {!canFinish ? (
@@ -322,7 +325,12 @@ function ExerciseCard({
   superOn?: boolean;
   onSuper?: () => void;
 }) {
-  const { exerciseById, historyOf, sessionsOn, saveSets, notes, removeExercise, draftOf, setDraft, settings, restBy, setRestFor, workoutOn } = useStore();
+  const { exerciseById, historyOf, sessionsOn, saveSets, notes, removeExercise, draftOf, setDraft, settings, restBy, setRestFor, workoutOn, workouts } = useStore();
+  // перші тренування: зайве ховаємо за «Ще», щоб лишились вага, повтори й галочка
+  const novice = workouts.filter((w) => w.finishedAt).length < 3;
+  const [more, setMore] = useState(false);
+  const [warn, setWarn] = useState(-1);
+  const plain = novice && !more;
   // ціль із програми: скільки підходів і в якому діапазоні повторів
   const target = templateById(workoutOn(date)?.typeId ?? 'free')?.targets?.[exerciseId];
   const range = target ? repRange(target.reps) : null;
@@ -371,7 +379,7 @@ function ExerciseCard({
     let planned: Row[] = prevWork.slice(savedWork).map((s) => ({ weight: s.weight, reps: s.reps, done: false }));
     if (!prevWork.length && saved.length === 0) {
       // першого разу цифр не вгадуємо: один порожній підхід, вагу вписуєш сам
-      planned = [{ weight: 0, reps: 0, done: false }];
+      planned = [0, 1, 2].map(() => ({ weight: 0, reps: 0, done: false }));
     }
     if (target) {
       // програма каже, скільки підходів: добираємо до цього числа, цифри беремо з останнього відомого
@@ -400,7 +408,8 @@ function ExerciseCard({
     );
 
   const toggle = (i: number) => {
-    if (!rows[i].done && rows[i].reps <= 0) return; // порожній підхід не записуємо
+    if (!rows[i].done && rows[i].reps <= 0) { setWarn(i); return; } // порожній підхід не записуємо
+    setWarn(-1);
     const next = rows.map((r, j) => (j === i ? { ...r, done: !r.done, feel: r.done ? undefined : r.feel } : r));
     setRows(next);
     persist(next);
@@ -498,7 +507,10 @@ function ExerciseCard({
           ) : null}
         </View>
       ) : (
-        <Text style={st.first}>{tr("Першого разу. Впиши вагу й повтори, далі я підкажу, що брати.")}</Text>
+        <>
+          <Text style={st.first}>{ex.timed ? tr("Першого разу. Впиши, скільки секунд протримав, і натисни галочку.") : tr("Першого разу. Візьми вагу, з якою зробиш усі повтори рівно й без ривків. Після підходу впиши вагу й повтори та натисни галочку. Наступного разу підкажемо, що брати.")}</Text>
+          <Tap onPress={onOpen} hitSlop={6} accessibilityRole="button"><Text style={[st.first, { color: colors.accent, fontWeight: '700', marginTop: 6 }]}>{tr("Як виконувати")} ›</Text></Tap>
+        </>
       )}
 
       {target ? (
@@ -520,7 +532,7 @@ function ExerciseCard({
         <Text style={[st.colText, { width: 80, textAlign: 'center' }]}>{ex.bodyweight ? tr("+кг") : tr("кг")}</Text>
         <View style={{ width: 16 }} />
         <Text style={[st.colText, { width: 64, textAlign: 'center' }]}>{ex.timed ? tr("сек") : tr("повт")}</Text>
-        <Text style={[st.colText, { flex: 1, textAlign: 'right', paddingRight: 8 }]}>{tr("було")}</Text>
+        <Text style={[st.colText, { flex: 1, textAlign: 'right', paddingRight: 8 }]}>{past.length ? tr("було") : ''}</Text>
         <View style={{ width: 52 }} />
       </View>
 
@@ -594,17 +606,18 @@ function ExerciseCard({
         </View>
       ) : (
         <>
-        {!finished && rows.some((r) => !r.warm) && !rows.some((r) => r.kind) && doneCount === 0 ? (
+        {warn >= 0 ? <Text style={[st.kindHint, { color: colors.accent }]}>{ex.timed ? tr("Спершу впиши секунди, тоді тисни галочку.") : tr("Спершу впиши повтори, тоді тисни галочку.")}</Text> : null}
+        {!plain && !finished && rows.some((r) => !r.warm) && !rows.some((r) => r.kind) && doneCount === 0 ? (
           <Text style={st.kindHint}>{tr("Тап по номеру підходу позначає дроп-сет (Д) або підхід до відмови (В).")}</Text>
         ) : null}
-        {!finished ? (
+        {!finished && !plain ? (
           <Tap onPress={nextRest} hitSlop={6} style={st.restRow} accessibilityRole="button" accessibilityLabel={tr("Відпочинок після підходу: {0}. Натисни, щоб змінити", fmtClock(restSec))}>
             <Icon name="timer" size={15} color={restBy[exerciseId] ? colors.accent : colors.faint} />
             <Text style={[st.restText, restBy[exerciseId] ? { color: colors.ink } : null]}>{tr("Відпочинок {0}", fmtClock(restSec))}</Text>
             <Text style={st.restHint}>{restBy[exerciseId] ? tr("свій для цієї вправи") : tr("як у всіх · змінити")}</Text>
           </Tap>
         ) : null}
-        {!finished && onSuper ? (
+        {!finished && onSuper && !plain ? (
           <Tap onPress={onSuper} hitSlop={6} style={st.restRow} accessibilityRole="button" accessibilityState={{ selected: !!superOn }}>
             <Icon name="layers" size={15} color={superOn ? colors.accent : colors.faint} />
             <Text style={[st.restText, superOn ? { color: colors.ink } : null]}>{superOn ? tr("У суперсеті з наступною") : tr("Зробити суперсет з наступною")}</Text>
@@ -613,8 +626,9 @@ function ExerciseCard({
         ) : null}
         <View style={st.foot}>
           <Tap onPress={addRow} hitSlop={6} style={st.footBtn} accessibilityRole="button"><Text style={[st.footText, { color: colors.ink }]}>{tr("+ підхід")}</Text></Tap>
-          {!ex.timed && <Tap onPress={addWarm} hitSlop={6} style={st.footBtn} accessibilityRole="button"><Text style={st.footText}>{tr("розминка")}</Text></Tap>}
+          {!ex.timed && !plain && <Tap onPress={addWarm} hitSlop={6} style={st.footBtn} accessibilityRole="button"><Text style={st.footText}>{tr("розминка")}</Text></Tap>}
           {rows.length > 0 && <Tap onPress={removeLast} hitSlop={6} style={st.footBtn} accessibilityRole="button"><Text style={st.footText}>{tr("− підхід")}</Text></Tap>}
+          {plain && !finished ? <Tap onPress={() => setMore(true)} hitSlop={6} style={st.footBtn} accessibilityRole="button"><Text style={st.footText}>{tr("ще…")}</Text></Tap> : null}
           <View style={st.footIcons}>
           {(onUp || onDown) && (
             <>

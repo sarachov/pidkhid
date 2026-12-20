@@ -247,7 +247,7 @@ const sections: readonly (readonly [SectionId, string, IconName])[] = [
   ['settings', tr("Налаштування"), 'sliders'],
 ];
 
-const tabLabels: Record<string, string> = { main: tr("Головна"), calendar: tr("Календар"), progress: tr("Прогрес"), program: tr("Дні"), athletes: tr("Тренер"), settings: tr("Ще") };
+const tabLabels: Record<string, string> = { main: tr("Головна"), calendar: tr("Календар"), progress: tr("Прогрес"), program: tr("Мої дні"), athletes: tr("Тренер"), settings: tr("Ще") };
 
 /** Нижнє меню на телефоні: видно лише на головних екранах */
 function TabBar({ items, section, onGo }: { items: typeof sections; section: string; onGo: (id: SectionId) => void }) {

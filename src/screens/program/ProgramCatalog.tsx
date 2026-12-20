@@ -74,7 +74,8 @@ export function ProgramCatalog({
 }) {
   const { exerciseById } = useStore();
   const counts = useMemo(() => [...new Set(programs.map((p) => p.days.length))].sort((a, b) => a - b), []);
-  const [filter, setFilter] = useState<number | null>(() => (recommendDays != null && counts.includes(recommendDays) ? recommendDays : null));
+  // без попереднього фільтра: інакше програма на 2–3 рази ховалась під «3»
+  const [filter, setFilter] = useState<number | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
@@ -105,7 +106,8 @@ export function ProgramCatalog({
             ) : null}
             <View style={s.chev}><Icon name={open ? 'up' : 'down'} size={16} color={colors.muted} /></View>
           </View>
-          <Text style={s.perWeek}>{tr("{0} на тиждень", countOf(pr.days.length, 'тренування', 'тренування', 'тренувань'))}</Text>
+          <Text style={s.perWeek}>{pr.level === 'new' ? tr("для початку") : tr("з досвідом")}{' · '}{pr.kit}</Text>
+          <Text style={s.about}>{pr.tagline}</Text>
           {open ? null : (
             <View style={s.coins}>
               {pr.days.map((d, n) => <Coin key={d.id} n={n} />)}

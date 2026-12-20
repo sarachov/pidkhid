@@ -18,7 +18,8 @@ const weekLetters = [tr("Пн"), tr("Вт"), tr("Ср"), tr("Чт"), tr("Пт"),
 
 /** Календар тренувань: місяць сіткою, вибраний день під нею */
 export function CalendarScreen({ onBack, onOpenDay }: { onBack?: () => void; onOpenDay: (date: string) => void }) {
-  const { workouts, sessions, exerciseById, activities } = useStore();
+  const { workouts, sessions, exerciseById, activities, program } = useStore();
+  const noProgram = !program && !workouts.some((w) => w.typeId !== 'free');
   const cardioDays = new Set(activities.map((a) => a.date));
   const wide = useWindowDimensions().width >= 1000;
   const phone = !wide;
@@ -260,7 +261,7 @@ export function CalendarScreen({ onBack, onOpenDay }: { onBack?: () => void; onO
         </View>
 
         <View style={st.legend}>
-          {dayTemplates.map((t) => (
+          {(noProgram ? [] : dayTemplates).map((t) => (
             <View key={t.id} style={st.legendItem}>
               <View style={[st.legendDot, { backgroundColor: t.color }]} />
               <Text style={st.legendText}>{dayFull(t)}</Text>

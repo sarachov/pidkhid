@@ -148,7 +148,6 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos }: { 
         <View style={{ paddingHorizontal: 20, paddingTop: onBack ? 0 : 16 }}>
           <Text style={st.title}>{tr("Прогрес")}</Text>
           <Text style={st.lead}>{tr("Поки що порожньо. Запиши перше тренування, і тут з'явиться, що росте, твої рекорди й навантаження.")}</Text>
-          {onMonth && onPhotos ? <ShareTiles onMonth={onMonth} onPhotos={onPhotos} /> : null}
         </View>
         <BodyWeightCard />
       </View>

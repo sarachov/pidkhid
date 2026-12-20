@@ -7,7 +7,7 @@ import { Ring } from '../components/Ring';
 import { Button, Card, SectionTitle, Tap } from '../components/ui';
 import { CardioCard } from '../components/Cardio';
 import { useDayStats, useSuggestedType, WorkoutCard, workoutSummary } from '../components/WorkoutParts';
-import { dayFull, dayMini, dayTag, dayTemplates, freeDay, templateById } from '../data/templates';
+import { dayFull, dayMini, dayTag, dayTemplates, freeDay, templateById, isCatalogDay } from '../data/templates';
 import { Session, useStore } from '../store';
 import { suggest } from './ProgramScreen';
 import { equipOf } from '../data/exerciseInfo';
@@ -217,7 +217,8 @@ export function MainScreen({
         })
       : (prev ? sessions.filter((x) => x.date === prev.date) : []).map((x) => ({ key: x.id, id: x.exerciseId, ex: exerciseById(x.exerciseId), sets: x.sets, sg: suggest(x, exerciseById(x.exerciseId)?.timed, equipOf(x.exerciseId) === 'dumbbell') }));
     const tabs = [...dayTemplates, freeDay];
-    const cta = showToday ? (todayW?.finishedAt ? tr("Підсумок тренування") : tr("Продовжити тренування")) : tr("Почати: {0}", pt.id === 'free' ? tr("вільне тренування") : dayTag(pt));
+    const first = sessions.length === 0;
+    const cta = showToday ? (todayW?.finishedAt ? tr("Підсумок тренування") : tr("Продовжити тренування")) : first && pt.id !== 'free' ? tr("Почати перше тренування") : tr("Почати: {0}", pt.id === 'free' ? tr("вільне тренування") : dayTag(pt));
     const ctaFg = textOn(gradOf(pt.color)[0]);
     const weekVols = Array.from({ length: 8 }, (_, i) => {
       const a = toDateKey(addDays(ws, -7 * (7 - i)));
@@ -299,7 +300,7 @@ export function MainScreen({
       </>
     );
     // новачок: ще нічого не записав і програму не вибирав — одразу пропонуємо скласти свою
-    const novice = sessions.length === 0 && !program && !!onCreateProgram;
+    const novice = !program && !workouts.some((w) => w.typeId !== 'free') && !!onCreateProgram;
     const startEl = novice ? (
       <Card style={m.start}>
         <SoftGlow color={colors.accent} cx="100%" cy="0%" r="90%" opacity={0.3} />
@@ -315,7 +316,7 @@ export function MainScreen({
           ))}
         </View>
         <View style={m.startBtns}>
-          <Button kind="primary" icon="plus" label={tr("Створити програму")} onPress={onCreateProgram!} style={{ flexGrow: 1 }} />
+          <Button kind="primary" icon="plus" label={tr("Скласти свою програму")} onPress={onCreateProgram!} style={{ flexGrow: 1 }} />
           <Button kind="ghost" label={tr("Взяти готову")} onPress={() => (onCatalog ? onCatalog() : onSection('program'))} style={{ flexGrow: 1 }} />
         </View>
       </Card>
@@ -375,7 +376,8 @@ export function MainScreen({
     );
     const todayEl = (
       <>
-        <Text style={m.h2}>{showToday ? tr("Сьогодні") : tr("Наступне тренування")}</Text>
+        <Text style={m.h2}>{showToday ? tr("Сьогодні") : first ? tr("Твоє перше тренування") : tr("Наступне тренування")}</Text>
+        {first && !showToday ? <Text style={[m.dayMeta, { marginBottom: 10 }]}>{tr("Дні йдуть по колу: прийшов у зал — роби наступний за чергою. Пропустив день — нічого не зсувається.")}</Text> : null}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={m.tabs}>
           {tabs.map((t) => {
             const on = t.id === pt.id;
@@ -391,7 +393,7 @@ export function MainScreen({
         <Text style={m.dayMeta}>
           {showToday
             ? todayW?.finishedAt ? tr("Сьогодні вже зроблено") : tr("Тренування триває")
-            : pt.id === suggestedId ? tr("Наступний за чергою. {0}", prev ? tr("Минулого разу {0}", relativeDay(prev.date)) : tr("Ще не робив")) : prev ? tr("Минулого разу {0}", relativeDay(prev.date)) : tr("Ще не робив")}
+            : first ? (pt.id === 'free' ? tr("Без плану: вправи додаєш під час тренування") : tr("Вправи вже в списку. Залишилось записувати вагу й повтори.")) : pt.id === suggestedId ? tr("Наступний за чергою. {0}", prev ? tr("Минулого разу {0}", relativeDay(prev.date)) : tr("Ще не робив")) : prev ? tr("Минулого разу {0}", relativeDay(prev.date)) : tr("Ще не робив")}
         </Text>
 
         <View style={m.list}>
@@ -411,7 +413,7 @@ export function MainScreen({
             </Tap>
           )) : (
             <Text style={m.empty}>
-              {pt.id === 'free' ? tr("Вправи вибираєш сам під час тренування.") : tr("Цей день ще не робив. У програмі: {0}.", pt.id.startsWith('u') ? pt.blocks.flatMap((b) => b.ids).slice(0, 6).map((id) => exerciseById(id)?.name ?? id).join(', ') : pt.blocks.map((b) => b.title.toLowerCase()).join(', '))}
+              {pt.id === 'free' ? tr("Вправи вибираєш сам під час тренування.") : tr(first ? "У програмі: {0}." : "Цей день ще не робив. У програмі: {0}.", pt.id.startsWith('u') && !isCatalogDay(pt.id) ? pt.blocks.flatMap((b) => b.ids).slice(0, 6).map((id) => exerciseById(id)?.name ?? id).join(', ') : pt.blocks.map((b) => exerciseById(b.ids[0])?.name ?? b.title).slice(0, 6).join(', '))}
             </Text>
           )}
         </View>
@@ -478,7 +480,7 @@ export function MainScreen({
           {weekEl}
           {startEl ? <View style={{ marginTop: 18 }}>{startEl}</View> : null}
           {novice ? null : todayEl}
-          {novice ? null : statsEl}
+          {novice || first ? null : statsEl}
           {sessions.length ? <NearAwards onPress={() => { setProgressFocus('ach'); onSection('progress'); }} /> : null}
           <CardioCard date={today} style={{ marginHorizontal: 0, marginTop: 18 }} />
           {musclesEl}
@@ -494,17 +496,18 @@ export function MainScreen({
           <View style={{ width: 420 }}>{weekEl}</View>
         </View>
         {startEl ? <View style={{ marginTop: 20, maxWidth: 640 }}>{startEl}</View> : null}
-        {novice ? null : statsEl}
-        <CardioCard date={today} style={{ marginHorizontal: 0, marginTop: 12, maxWidth: 640 }} />
+        {novice || first ? null : statsEl}
+        {first ? null : <CardioCard date={today} style={{ marginHorizontal: 0, marginTop: 12, maxWidth: 640 }} />}
         <View style={{ flexDirection: 'row', gap: 28, alignItems: 'flex-start' }}>
           <View style={{ flex: 1.3, minWidth: 0 }}>
             {novice ? null : todayEl}
+            {first ? <CardioCard date={today} style={{ marginHorizontal: 0, marginTop: 18 }} /> : null}
             {sessions.length ? <NearAwards onPress={() => { setProgressFocus('ach'); onSection('progress'); }} /> : null}
             {musclesEl}
             {coachEl}
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 16, marginTop: 28 }}>
-          <Tap onPress={() => onSection('progress')} style={w.tile} accessibilityRole="button" accessibilityLabel={tr("Тоннаж по тижнях, відкрити прогрес")}>
+          <Tap onPress={() => onSection('progress')} style={[w.tile, first && { display: 'none' }]} accessibilityRole="button" accessibilityLabel={tr("Тоннаж по тижнях, відкрити прогрес")}>
             <View style={w.tileHead}>
               <Text style={w.tileCap}>{tr("Тоннаж по тижнях")}</Text>
               <Icon name="right" size={18} color={colors.faint} />

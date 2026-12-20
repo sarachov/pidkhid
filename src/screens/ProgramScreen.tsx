@@ -71,7 +71,7 @@ const tons = (x: number) => fmtNum(toT(Math.round(x * 10) / 10));
 export function ProgramScreen({
   onOpenDay, onOpenExercise, startCreate = false, startCatalog = false,
 }: { startCatalog?: boolean; onBack?: () => void; onOpenDay: (date: string) => void; onOpenExercise: (id: string) => void; startCreate?: boolean }) {
-  const { startWorkout, program, programName, setProgram, exercises, addExercise, settings } = useStore();
+  const { workouts, startWorkout, program, programName, setProgram, exercises, addExercise, settings } = useStore();
   const acc = useAccount();
   const insets = useSafeAreaInsets();
   const width = useWindowDimensions().width;
@@ -153,6 +153,30 @@ export function ProgramScreen({
           onSave={(ds, nm) => { setProgram(ds, nm); setSel(null); toMain(); }}
           onReset={!blank && program && !curProg ? () => { setProgram(null, null); setSel(null); toMain(); } : undefined}
         />
+      </ScrollView>
+    );
+  }
+
+  // ще нема ні своєї програми, ні жодного тренування за програмою: не показуємо чужий спліт, а даємо вибір
+  if (!program && !workouts.some((w) => w.typeId !== 'free')) {
+    return (
+      <ScrollView ref={scroller} contentContainerStyle={pad}>
+        <Text style={[c.h1, phone && { fontSize: 28, lineHeight: 34 }]}>{tr("Мої дні")}</Text>
+        <Text style={[c.sub, { maxWidth: 520 }]}>{tr("Тут житимуть твої тренувальні дні: наприклад «Груди + спина», «Ноги», «Плечі + руки». Вони йдуть по колу, і програма сама підкаже, який наступний.")}</Text>
+        <View style={{ gap: 12, marginTop: 20, maxWidth: 520 }}>
+          <Tap onPress={() => { setBlank(true); setMode('edit'); }} style={[c.half, { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', padding: 18, borderColor: colors.accent }]} accessibilityRole="button">
+            <Text style={[c.halfTitle, { fontSize: 17 }]}>{tr("Скласти свою програму")}</Text>
+            <Text style={[c.halfSub, { fontSize: 13, lineHeight: 18 }]}>{tr("Три кроки: скільки днів, як вони звуться, які вправи. Займе пару хвилин.")}</Text>
+          </Tap>
+          <Tap onPress={openCatalog} style={[c.half, { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', padding: 18 }]} accessibilityRole="button">
+            <Text style={[c.halfTitle, { fontSize: 17 }]}>{tr("Взяти готову програму")}</Text>
+            <Text style={[c.halfSub, { fontSize: 13, lineHeight: 18 }]}>{tr("Якщо не знаєш, із чого почати: вправи вже підібрані, потім зміниш під себе.")}</Text>
+          </Tap>
+          <Tap onPress={() => start(freeDay)} style={[c.half, c.free, { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', padding: 18 }]} accessibilityRole="button">
+            <Text style={[c.halfTitle, { fontSize: 15 }]}>+ {tr("Вільне тренування")}</Text>
+            <Text style={c.halfSub}>{tr("Без програми: просто записуй вправи, які робиш сьогодні.")}</Text>
+          </Tap>
+        </View>
       </ScrollView>
     );
   }
@@ -334,14 +358,14 @@ export function ProgramScreen({
           </Tap>
         ) : (
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Tap onPress={openCatalog} style={c.ghost} accessibilityRole="button"><Text style={c.ghostText}>{tr("Бібліотека програм")}</Text></Tap>
+            <Tap onPress={openCatalog} style={c.ghost} accessibilityRole="button"><Text style={c.ghostText}>{tr("Готові програми")}</Text></Tap>
             <Tap onPress={openEdit} style={c.ghost} accessibilityRole="button"><Text style={c.ghostText}>{tr("Редагувати програму")}</Text></Tap>
           </View>
         )}
       </View>
       {phone && menu ? (
         <View style={c.menu}>
-          <Tap onPress={openCatalog} style={c.menuRow} accessibilityRole="button"><Icon name="layers" size={17} color={colors.ink} /><Text style={c.menuText}>{tr("Бібліотека програм")}</Text><Icon name="right" size={16} color={colors.faint} /></Tap>
+          <Tap onPress={openCatalog} style={c.menuRow} accessibilityRole="button"><Icon name="layers" size={17} color={colors.ink} /><Text style={c.menuText}>{tr("Готові програми")}</Text><Icon name="right" size={16} color={colors.faint} /></Tap>
           <Tap onPress={openEdit} style={[c.menuRow, c.menuLine]} accessibilityRole="button"><Icon name="sliders" size={17} color={colors.ink} /><Text style={c.menuText}>{tr("Редагувати програму")}</Text><Icon name="right" size={16} color={colors.faint} /></Tap>
         </View>
       ) : null}
@@ -358,7 +382,7 @@ export function ProgramScreen({
             <Text style={c.halfSub}>{tr("Без плану, черга не зсувається")}</Text>
           </Tap>
           <Tap onPress={openCatalog} style={c.half} accessibilityRole="button">
-            <Text style={c.halfTitle}>{tr("Бібліотека програм")}</Text>
+            <Text style={c.halfTitle}>{tr("Готові програми")}</Text>
             <Text style={c.halfSub}>{tr("Готові або склади свою")}</Text>
           </Tap>
         </View>

@@ -49,11 +49,19 @@ export function dayTag(t: { name: string; short: string }): string {
   if (t.short && !NUMBERED.test(t.short.trim())) return t.short;
   const full = dayFull(t);
   let s = full.split(/\s\+\s|[:,(/]/)[0].trim() || full;
-  if (s.length > 18) { const cut = s.slice(0, 18); s = cut.slice(0, Math.max(cut.lastIndexOf(' '), 8)).trim(); }
+  const ch = Array.from(s);
+  if (ch.length > 18) { const cut = ch.slice(0, 18).join(''); const sp = cut.lastIndexOf(' '); s = sp >= 8 ? cut.slice(0, sp).trim() : cut.trim() + '…'; }
   return s;
 }
 /** Зовсім коротко, для клітинки календаря на телефоні: перше слово, до 6 літер */
-export const dayMini = (t: { name: string; short: string }) => { const w = dayTag(t).split(/\s+/)[0]; return w.length > 6 ? w.slice(0, 5) + '.' : w; };
+export const dayMini = (t: { name: string; short: string }) => {
+  const parts = dayTag(t).split(/\s+/);
+  const ch = Array.from(parts[0]);
+  // «Усе тіло А» і «Усе тіло Б» мають різнитись: дописуємо останню літеру-мітку
+  const tail = parts.length > 1 && Array.from(parts[parts.length - 1]).length === 1 ? ' ' + parts[parts.length - 1] : '';
+  const max = tail ? 4 : 6;
+  return (ch.length > max ? ch.slice(0, max - 1).join('') + '.' : parts[0]) + tail;
+};
 
 /** Додаткове, що відмічається просто галочкою, без вправ і підходів */
 export const extras = [
@@ -133,6 +141,18 @@ export function applyProgram(p?: DayTemplate[] | null) {
   );
   if (next.length === dayTemplates.length && next.every((t, i) => JSON.stringify(t) === JSON.stringify(dayTemplates[i]))) return;
   dayTemplates.splice(0, dayTemplates.length, ...next);
+}
+
+/** Чи це день готової програми або стандартної: у них у план іде лише перша вправа блоку, решта — заміни */
+export const isCatalogDay = (id: string) => catalogDays.some((d) => d.id === id) || defaultTemplates.some((d) => d.id === id);
+
+/** Чи схоже це на список днів (без обмеження на кількість: колишніх днів може бути багато) */
+export function isDays(x: unknown): x is DayTemplate[] {
+  return Array.isArray(x) && x.every(
+    (t) =>
+      t && typeof t.id === 'string' && typeof t.name === 'string' && typeof t.short === 'string' && typeof t.color === 'string' &&
+      Array.isArray(t.blocks) && t.blocks.every((b: any) => b && typeof b.title === 'string' && Array.isArray(b.ids)),
+  );
 }
 
 /** Чи схоже це на програму (захист від битих даних із сервера) */

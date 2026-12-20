@@ -8,6 +8,7 @@ import { Tap } from '../components/ui';
 import { BRAND, Grad } from '../components/Glow';
 import { Exercise, presetExercises } from '../data/exercises';
 import { DayTemplate, programColors, Target } from '../data/templates';
+import { defaultTarget, starterBlocks } from '../data/programs';
 import { alpha, colors, GroupId, groupById, groups } from '../theme';
 import { tr } from '../i18n';
 import { useFavs } from '../favorites';
@@ -29,7 +30,7 @@ function TargetRow({ value, onChange }: { value?: Target; onChange: (t: Target |
       </Tap>
     ) : (
       <Tap onPress={() => { onChange(cur); setOpen(true); }} hitSlop={6} style={b.goalAsk} accessibilityRole="button">
-        <Text style={b.goalAskText} numberOfLines={1}>{tr("Задати ціль: підходи × повтори")}</Text>
+        <Text style={b.goalAskText} numberOfLines={1}>{tr("Скільки підходів і повторів (не обов’язково)")}</Text>
       </Tap>
     );
   }
@@ -63,17 +64,22 @@ const NAME_SETS: Record<number, string[]> = {
   3: [tr("Груди + спина"), tr("Ноги"), tr("Плечі + руки")],
   4: [tr("Груди + трицепс"), tr("Спина + біцепс"), tr("Ноги"), tr("Плечі + руки")],
   5: [tr("Груди"), tr("Спина"), tr("Ноги"), tr("Плечі"), tr("Руки")],
-  6: [tr("Груди + трицепс"), tr("Спина + біцепс"), tr("Ноги"), tr("Плечі"), tr("Руки"), tr("Усе тіло")],
-  7: [tr("Груди"), tr("Спина"), tr("Ноги"), tr("Плечі"), tr("Руки"), tr("Усе тіло"), tr("Прес + кардіо")],
+  6: [tr("Груди"), tr("Спина"), tr("Ноги"), tr("Плечі"), tr("Руки"), tr("Прес + литки")],
+  7: [tr("Груди"), tr("Спина"), tr("Ноги"), tr("Плечі"), tr("Біцепс"), tr("Трицепс"), tr("Прес + литки")],
 };
 const NAME_CHIPS = [tr("Груди + спина"), tr("Ноги"), tr("Плечі + руки"), tr("Груди + трицепс"), tr("Спина + біцепс"), tr("Груди"), tr("Спина"), tr("Плечі"), tr("Руки"), tr("Верх тіла"), tr("Низ тіла"), tr("Усе тіло")];
 /** З назви дня вгадуємо, яку групу м'язів відкрити у виборі вправ першою */
 const GROUP_WORDS: [RegExp, GroupId][] = [[/груд|chest/i, 'chest'], [/спин|back/i, 'back'], [/ног|низ|сідниц|leg|lower/i, 'legs'], [/плеч|дельт|shoulder/i, 'shoulders'], [/рук|біцепс|трицепс|arm/i, 'arms'], [/прес|abs|core/i, 'core']];
-const groupFromName = (name: string): GroupId | null => {
-  let best: GroupId | null = null; let at = 1e9;
-  for (const [re, g] of GROUP_WORDS) { const i = name.search(re); if (i >= 0 && i < at) { at = i; best = g; } }
-  return best;
+/** Усі групи з назви в тому порядку, як вони в ній стоять: «Груди + трицепс» → груди, руки */
+const groupsFromName = (name: string): GroupId[] => {
+  if (/верх/i.test(name)) return ['chest', 'back', 'shoulders', 'arms'];
+  if (/жим|push/i.test(name)) return ['chest', 'shoulders', 'arms'];
+  if (/тяг|pull/i.test(name)) return ['back', 'arms'];
+  const hits: [number, GroupId][] = [];
+  for (const [re, g] of GROUP_WORDS) { const i = name.search(re); if (i >= 0 && !hits.some((h) => h[1] === g)) hits.push([i, g]); }
+  return hits.sort((a, b) => a[0] - b[0]).map((h) => h[1]);
 };
+const ALL_NAMES = new Set(Object.values(NAME_SETS).flat());
 
 const clone = (d: DayTemplate[]): DayTemplate[] => JSON.parse(JSON.stringify(d));
 const uid = () => 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
@@ -104,7 +110,10 @@ export function ProgramBuilder({
   const [cur, setCur] = useState(0);
   const [picking, setPicking] = useState(false);
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState<GroupId | null>(null);
+  const [filter, setFilter] = useState<GroupId[]>([]);
+  // попередження перед збереженням: є дні без вправ
+  const [warn, setWarn] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [eq, setEq] = useState<Equip | null>(null);
   const favs = useFavs();
   const [newGroup, setNewGroup] = useState<GroupId | null>(null);
@@ -121,6 +130,8 @@ export function ProgramBuilder({
     f(next);
     setDays(next);
     setErr(null);
+    setWarn(false);
+    setLeaving(false);
   };
 
   // ── Крок 1: скільки днів ──
@@ -128,7 +139,7 @@ export function ProgramBuilder({
     return (
       <View style={[b.wrap, phone && b.wrapPhone]}>
         <Text style={b.kicker}>{tr("Своя програма · крок 1 з 3")}</Text>
-        <Text style={[b.h1, phone && b.h1Phone]}>{tr("Скільки разів на тиждень тренуєшся?")}</Text>
+        <Text style={[b.h1, phone && b.h1Phone]}>{tr("Скільки днів буде у програмі?")}</Text>
         <View style={[b.counts, { marginTop: 18 }]}>
           {[1, 2, 3, 4, 5, 6, 7].map((n) => {
             const on = n === count;
@@ -141,7 +152,7 @@ export function ProgramBuilder({
           })}
         </View>
         <Text style={b.hint}>
-          {tr("У програмі буде {0}. Вони йдуть по черзі: закінчив останній — знову перший. Кількість потім можна змінити.", days3(count))}
+          {tr("У програмі буде {0}. Дні йдуть по колу: після останнього знову перший. Наприклад: {1}. Кількість потім можна змінити.", days3(count), (NAME_SETS[count] ?? []).join(" · "))}
         </Text>
 
         <View style={[b.actions, { marginTop: 30 }]}>
@@ -151,7 +162,8 @@ export function ProgramBuilder({
           <Tap
             onPress={() => {
               const names = NAME_SETS[count] ?? [];
-              setDays((old) => Array.from({ length: count }, (_, i) => old[i] ?? { ...emptyDay(i), name: names[i] ?? '' }));
+              // день, якого людина ще не чіпала (без вправ і з нашою назвою), перейменовуємо під нову кількість
+              setDays((old) => Array.from({ length: count }, (_, i) => (old[i] && (old[i].blocks.length || !ALL_NAMES.has(old[i].name)) ? old[i] : { ...(old[i] ?? emptyDay(i)), name: names[i] ?? '' })));
               setStep('names');
             }}
             style={b.primary}
@@ -189,7 +201,7 @@ export function ProgramBuilder({
                 />
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 6, paddingLeft: 42 }}>
-                {NAME_CHIPS.filter((x) => x !== d.name).slice(0, 8).map((x) => (
+                {NAME_CHIPS.filter((x) => !days.some((o) => o.name === x)).map((x) => (
                   <Tap key={x} onPress={() => edit((ds) => { ds[i].name = x; })} style={b.filter} accessibilityRole="button" accessibilityLabel={tr("Назвати день {0}: {1}", i + 1, x)}>
                     <Text style={b.filterText}>{x}</Text>
                   </Tap>
@@ -199,14 +211,17 @@ export function ProgramBuilder({
           ))}
         </View>
 
-        <View style={[b.actions, { marginTop: 30 }]}>
+        {err ? <Text style={[b.err, { marginTop: 14 }]}>{err}</Text> : null}
+        <View style={[b.actions, { marginTop: err ? 10 : 30 }]}>
           <Tap onPress={() => setStep('setup')} style={b.ghost} accessibilityRole="button">
             <Text style={b.ghostText}>{tr("Назад")}</Text>
           </Tap>
           <Tap
             onPress={() => {
+              const noName = days.findIndex((d) => !d.name.trim());
+              if (noName >= 0) { setErr(tr("Назви кожен день: порожня назва в рядку {0}.", noName + 1)); return; }
               setCur(0);
-              setFilter(groupFromName(days[0]?.name ?? ''));
+              setFilter(groupsFromName(days[0]?.name ?? ''));
               setPicking(true);
               setStep('days');
             }}
@@ -232,25 +247,30 @@ export function ProgramBuilder({
   const query = q.trim().toLowerCase();
   const passEq = (e: Exercise) => !eq || equipOf(e.id) === eq;
   const results0 = query.length >= 2
-    ? all.filter((e) => e.name.toLowerCase().includes(query) && (!filter || e.group === filter) && passEq(e)).slice(0, 40)
-    : filter || eq ? all.filter((e) => (!filter || e.group === filter) && passEq(e)) : [];
-  const results = [...results0].sort((a, b) => Number(favs.includes(b.id)) - Number(favs.includes(a.id)));
+    ? all.filter((e) => e.name.toLowerCase().includes(query) && (!filter.length || filter.includes(e.group)) && passEq(e)).slice(0, 40)
+    : filter.length || eq ? all.filter((e) => (!filter.length || filter.includes(e.group)) && passEq(e)) : [];
+  // улюблені першими, далі групи в тому порядку, як вони стоять у назві дня
+  const results = [...results0].sort((a, b) => Number(favs.includes(b.id)) - Number(favs.includes(a.id)) || filter.indexOf(a.group) - filter.indexOf(b.group));
   const exact = all.some((e) => e.name.toLowerCase() === query);
 
   const toggle = (id: string) =>
     edit((x) => {
       const d = x[di];
-      const at = d.blocks.findIndex((bl) => bl.ids.includes(id));
+      // спершу блок, де ця вправа основна; інакше той, де вона заміна
+      const main = d.blocks.findIndex((bl) => bl.ids[0] === id);
+      const at = main >= 0 ? main : d.blocks.findIndex((bl) => bl.ids.includes(id));
       if (at < 0) {
         const ex = byId(id);
         d.blocks.push({ title: ex ? groupById(ex.group).name : tr("Вправи"), ids: [id] });
+        // одразу ставимо звичну ціль, щоб у тренуванні було видно, скільки робити
+        d.targets = { ...(d.targets ?? {}), [id]: d.targets?.[id] ?? defaultTarget(id) };
       } else if (d.blocks[at].ids[0] === id) d.blocks.splice(at, 1);
       // заміна з блоку: стає основною вправою, колишня основна лишається заміною
       else d.blocks[at].ids = [id, ...d.blocks[at].ids.filter((y) => y !== id)];
     });
 
   const create = () => {
-    const g = newGroup ?? filter;
+    const g = newGroup ?? filter[0];
     if (!g || query.length < 2) return;
     const ex = addExercise(q.trim(), g);
     setMade((m) => [...m, ex]);
@@ -262,32 +282,37 @@ export function ProgramBuilder({
 
   const save = () => {
     const clean = days
-      .map((d, i) => ({ ...d, name: d.name.trim() || tr("День {0}", i + 1), blocks: d.blocks.filter((bl) => bl.ids.length) }))
-      .filter((d) => d.blocks.length);
+      .map((d) => ({ ...d, blocks: d.blocks.filter((bl) => bl.ids.length) }))
+      .filter((d) => d.blocks.length)
+      .map((d, i) => ({ ...d, name: d.name.trim() || tr("Тренування {0}", i + 1) }));
     if (!clean.length) {
       setErr(tr("Додай хоча б одну вправу, щоб зберегти програму."));
       return;
     }
-    const empty = days.filter((d) => !d.blocks.length).length;
-    if (empty && !err) {
-      setErr(tr("{0} без вправ. Збережу без них — натисни ще раз або додай вправи.", days3(empty)));
-      return;
-    }
+    if (days.some((d) => !d.blocks.length) && !warn) { setWarn(true); return; }
     onSave(clean.map((d, i) => ({ ...d, short: tr("День {0}", i + 1) })), name.trim() || null);
   };
 
-  return (
-    <View style={[b.wrap, phone && b.wrapPhone]}>
-      {blank ? <Text style={b.kicker}>{tr("Своя програма · крок 3 з 3 · додай вправи в кожен день")}</Text> : <Text style={b.kicker}>{tr("Редагування програми")}</Text>}
+  const lastDay = di >= days.length - 1;
+  const goDay = (i: number) => { setCur(i); setQ(''); setFilter(groupsFromName(days[i].name)); setPicking(true); setWarn(false); };
+  const emptyDays = days.filter((d) => !d.blocks.length);
+  const starter = starterBlocks(day.name);
+  const nameField = (
       <TextInput
         value={name}
         onChangeText={(t) => { setName(t); setErr(null); }}
-        placeholder={tr("Назва програми, напр. Мій спліт")}
+        placeholder={blank ? tr("Назва програми (не обов’язково)") : tr("Назва програми, напр. Моя програма")}
         placeholderTextColor={colors.faint}
         maxLength={40}
         style={[b.titleInput, phone && { fontSize: 26 }, !name && { fontSize: phone ? 17 : 22, letterSpacing: -0.2 }]}
         accessibilityLabel={tr("Назва програми")}
       />
+  );
+
+  return (
+    <View style={[b.wrap, phone && b.wrapPhone]}>
+      {blank ? <Text style={b.kicker}>{tr("Своя програма · крок 3 з 3 · додай вправи в кожен день")}</Text> : <Text style={b.kicker}>{tr("Редагування програми")}</Text>}
+      {blank ? null : nameField}
 
       {/* Дні: стрічка, що гортається вбік */}
       <ScrollView
@@ -301,7 +326,7 @@ export function ProgramBuilder({
         {days.map((d, i) => {
           const on = i === di;
           return (
-            <Tap key={d.id} onPress={() => { setCur(i); setQ(''); setFilter(picking ? groupFromName(d.name) : null); }} style={[b.tab, on && b.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+            <Tap key={d.id} onPress={() => { setCur(i); setQ(''); setFilter(picking ? groupsFromName(d.name) : []); setWarn(false); }} style={[b.tab, on && b.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
               <View style={[b.coin, { borderColor: alpha(d.color, on ? 0.9 : 0.5) }]}>
                 <Text style={[b.coinText, { color: d.color }]}>{ROMAN[i] ?? i + 1}</Text>
               </View>
@@ -339,15 +364,20 @@ export function ProgramBuilder({
             style={b.dayInput}
             accessibilityLabel={tr("Назва дня")}
           />
-          <View style={b.swatches}>
+          {blank ? null : <View style={b.swatches}>
             <Text style={b.cap}>{tr("Колір дня")}</Text>
             {programColors.map((c) => (
               <Tap key={c} onPress={() => edit((x) => { x[di].color = c; })} style={[b.swatch, { backgroundColor: c }, day.color === c && b.swatchOn]} accessibilityLabel={tr("Колір дня")} accessibilityState={{ selected: day.color === c }} />
             ))}
-          </View>
+          </View>}
         </View>
 
-        {day.blocks.length ? (
+        {day.blocks.length && picking ? (
+          <Tap onPress={() => { setPicking(false); setQ(''); }} style={b.addedLine} accessibilityRole="button">
+            <Text style={b.addedText} numberOfLines={2}><Text style={{ color: colors.accent, fontWeight: '800' }}>{tr("Додано {0}", day.blocks.length)}</Text>{': '}{day.blocks.map((bl) => byId(bl.ids[0])?.name ?? '').join(', ')}</Text>
+            <Text style={b.goalLink}>{tr("Показати")}</Text>
+          </Tap>
+        ) : day.blocks.length ? (
           <View style={b.list}>
             {day.blocks.map((bl, i) => {
               const ex = byId(bl.ids[0]);
@@ -400,7 +430,18 @@ export function ProgramBuilder({
             })}
           </View>
         ) : (
-          <Text style={b.empty}>{tr("Тут поки порожньо. Додай вправи — вони підставляться, коли почнеш цей день.")}</Text>
+          <View style={{ gap: 10 }}>
+            <Text style={b.empty}>{tr("Додай 4–6 вправ на цей день. Натисни на вправу, щоб побачити, як її робити, «+» — щоб додати.")}</Text>
+            {starter.blocks.length ? (
+              <View style={{ gap: 6 }}>
+                <Tap onPress={() => { edit((x) => { x[di].blocks = starter.blocks; x[di].targets = { ...(x[di].targets ?? {}), ...starter.targets }; }); setPicking(false); }} style={b.fill} accessibilityRole="button">
+                  <Icon name="zap" size={16} color={colors.accent} />
+                  <Text style={b.fillText}>{tr("Заповнити типовими вправами")}</Text>
+                </Tap>
+                <Text style={b.rowMeta}>{tr("Підставимо вправи з наших готових програм. Кожну можна замінити або прибрати.")}</Text>
+              </View>
+            ) : null}
+          </View>
         )}
 
         {picking ? (
@@ -415,15 +456,15 @@ export function ProgramBuilder({
                 style={b.searchInput}
                 accessibilityLabel={tr("Пошук вправи")}
               />
-              <Tap onPress={() => { setPicking(false); setQ(''); setFilter(null); }} style={b.done} accessibilityRole="button">
-                <Text style={b.doneText}>{tr("Готово")}</Text>
+              <Tap onPress={() => { setPicking(false); setQ(''); setFilter([]); }} style={b.done} accessibilityRole="button">
+                <Text style={b.doneText}>{tr("Згорнути")}</Text>
               </Tap>
             </View>
             <View style={b.filters}>
               {groups.map((g) => {
-                const on = filter === g.id;
+                const on = filter.includes(g.id);
                 return (
-                  <Tap key={g.id} onPress={() => setFilter(on ? null : g.id)} style={[b.filter, on && { backgroundColor: alpha(g.color, 0.18), borderColor: alpha(g.color, 0.6) }]} accessibilityRole="button" accessibilityState={{ selected: on }}>
+                  <Tap key={g.id} onPress={() => setFilter(on ? filter.filter((x) => x !== g.id) : [...filter, g.id])} style={[b.filter, on && { backgroundColor: alpha(g.color, 0.18), borderColor: alpha(g.color, 0.6) }]} accessibilityRole="button" accessibilityState={{ selected: on }}>
                     <Text style={[b.filterText, on && { color: colors.ink }]}>{g.name}</Text>
                   </Tap>
                 );
@@ -488,7 +529,7 @@ export function ProgramBuilder({
                 <Text style={b.hint}>{tr("Яка група м’язів?")}</Text>
                 <View style={b.filters}>
                   {groups.map((g) => {
-                    const on = (newGroup ?? filter) === g.id;
+                    const on = (newGroup ?? filter[0]) === g.id;
                     return (
                       <Tap key={g.id} onPress={() => setNewGroup(g.id)} style={[b.filter, on && { backgroundColor: alpha(g.color, 0.18), borderColor: alpha(g.color, 0.6) }]} accessibilityRole="button" accessibilityState={{ selected: on }}>
                         <Text style={[b.filterText, on && { color: colors.ink }]}>{g.name}</Text>
@@ -496,7 +537,7 @@ export function ProgramBuilder({
                     );
                   })}
                 </View>
-                <Tap onPress={create} disabled={!(newGroup ?? filter)} style={[b.createBtn, !(newGroup ?? filter) && { opacity: 0.4 }]} accessibilityRole="button">
+                <Tap onPress={create} disabled={!(newGroup ?? filter[0])} style={[b.createBtn, !(newGroup ?? filter[0]) && { opacity: 0.4 }]} accessibilityRole="button">
                   <Icon name="plus" size={16} color={colors.ink} />
                   <Text style={b.createBtnText}>{tr("Створити й додати")}</Text>
                 </Tap>
@@ -504,18 +545,11 @@ export function ProgramBuilder({
             ) : null}
           </View>
         ) : (
-          <Tap onPress={() => { setFilter(groupFromName(day.name)); setPicking(true); }} style={b.addEx} accessibilityRole="button">
+          <Tap onPress={() => { setFilter(groupsFromName(day.name)); setPicking(true); }} style={b.addEx} accessibilityRole="button">
             <Icon name="plus" size={17} color={colors.ink} />
             <Text style={b.addExText}>{tr("Додати вправу")}</Text>
           </Tap>
         )}
-
-        {blank && di < days.length - 1 && day.blocks.length ? (
-          <Tap onPress={() => { const nx = days[di + 1]; setCur(di + 1); setQ(''); setFilter(groupFromName(nx.name)); setPicking(true); }} style={b.nextDay} accessibilityRole="button">
-            <Text style={b.nextDayText} numberOfLines={1}>{tr("Далі: {0}", days[di + 1].name.trim() || tr("День {0}", di + 2))}</Text>
-            <Icon name="right" size={16} color={colors.accent} />
-          </Tap>
-        ) : null}
 
         {days.length > 1 ? (
           <Tap onPress={() => { edit((x) => { x.splice(di, 1); }); setCur(Math.max(0, di - 1)); }} style={{ alignSelf: 'flex-start' }} hitSlop={8} accessibilityRole="button">
@@ -525,18 +559,43 @@ export function ProgramBuilder({
       </View>
 
       {/* У вебі панель дій липне до низу вікна: прокручує батьківський ScrollView, між ним і панеллю немає overflow */}
+      {blank && lastDay ? <View style={{ gap: 6 }}><Text style={b.cap}>{tr("Назва програми")}</Text>{nameField}</View> : null}
       <View style={[b.bar, { marginHorizontal: -pad, paddingHorizontal: pad }, Platform.OS === 'web' && STICKY]}>
         {err ? <Text style={b.err}>{err}</Text> : null}
+        {leaving ? <Text style={b.err}>{tr("Програму не збережено. Натисни «Скасувати» ще раз, щоб вийти без неї.")}</Text> : null}
+        {warn ? (
+          <View style={{ gap: 8 }}>
+            <Text style={b.err}>{tr("Без вправ: {0}. Такі дні не збережуться.", emptyDays.map((d) => d.name.trim() || '—').join(', '))}</Text>
+            <View style={b.barRow}>
+              <Tap onPress={() => goDay(days.indexOf(emptyDays[0]))} style={[b.ghost, b.barBtn, b.outline]} accessibilityRole="button">
+                <Text style={[b.ghostText, { color: colors.ink }]} numberOfLines={1}>{tr("Додати вправи")}</Text>
+              </Tap>
+              <Tap onPress={save} style={[b.ghost, b.barBtn]} accessibilityRole="button">
+                <Text style={b.ghostText} numberOfLines={1}>{tr("Зберегти без них")}</Text>
+              </Tap>
+            </View>
+          </View>
+        ) : (
         <View style={b.barRow}>
-          <Tap onPress={onCancel} style={[b.ghost, b.barBtn, phone && { paddingHorizontal: 10 }]} accessibilityRole="button">
+          {blank ? <Text style={b.barCap} numberOfLines={1}>{tr("{0} з {1} · {2}", di + 1, days.length, countOf(day.blocks.length, 'вправа', 'вправи', 'вправ'))}</Text> : null}
+          <Tap onPress={() => { if (blank && !leaving && days.some((d) => d.blocks.length)) { setLeaving(true); return; } onCancel(); }} style={[b.ghost, b.barBtn, phone && { paddingHorizontal: 10 }]} accessibilityRole="button">
             <Text style={b.ghostText} numberOfLines={1}>{tr("Скасувати")}</Text>
           </Tap>
-          <Tap onPress={save} style={[b.primary, b.barBtn, b.barSave]} accessibilityRole="button">
-            <Grad colors={BRAND} angle="right" style={StyleSheet.absoluteFill} />
-            <Icon name="check" size={16} color={colors.onAccent} />
-            <Text style={b.primaryText} numberOfLines={1}>{tr("Зберегти програму")}</Text>
-          </Tap>
+          {blank && !lastDay ? (
+            <Tap onPress={() => goDay(di + 1)} style={[b.primary, b.barBtn, b.barSave]} accessibilityRole="button">
+              <Grad colors={BRAND} angle="right" style={StyleSheet.absoluteFill} />
+              <Text style={b.primaryText} numberOfLines={1}>{tr("Далі: {0}", days[di + 1].name.trim())}</Text>
+              <Icon name="right" size={16} color={colors.onAccent} />
+            </Tap>
+          ) : (
+            <Tap onPress={save} style={[b.primary, b.barBtn, b.barSave]} accessibilityRole="button">
+              <Grad colors={BRAND} angle="right" style={StyleSheet.absoluteFill} />
+              <Icon name="check" size={16} color={colors.onAccent} />
+              <Text style={b.primaryText} numberOfLines={1}>{tr("Зберегти програму")}</Text>
+            </Tap>
+          )}
         </View>
+        )}
       </View>
       {onReset ? (
         <Tap onPress={onReset} style={{ alignSelf: 'center', marginTop: 4 }} hitSlop={8} accessibilityRole="button">
@@ -618,6 +677,12 @@ const b = StyleSheet.create({
   rowMeta: { color: colors.muted, fontSize: 13, marginTop: 2 },
   rowBtn: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
   arrow: { color: colors.faint, fontSize: 17, fontWeight: '700' },
+  addedLine: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.surface },
+  addedText: { flex: 1, color: colors.muted, fontSize: 13.5, lineHeight: 18 },
+  fill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: 16, borderWidth: 1, borderColor: alpha(colors.accent, 0.6), backgroundColor: alpha(colors.accent, 0.08) },
+  fillText: { color: colors.accent, fontSize: 15, fontWeight: '800' },
+  outline: { borderWidth: 1, borderColor: colors.line, borderRadius: 23 },
+  barCap: { flex: 1, minWidth: 0, color: colors.muted, fontSize: 12.5, fontWeight: '700' },
   empty: { color: colors.muted, fontSize: 14, lineHeight: 20, paddingVertical: 6 },
   nextDay: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: 16, borderWidth: 1, borderColor: alpha(colors.accent, 0.6) },
   nextDayText: { color: colors.accent, fontSize: 15, fontWeight: '800', flexShrink: 1 },

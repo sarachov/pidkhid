@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { demoSessions } from './data/demo';
 import { Exercise, presetExercises } from './data/exercises';
-import { applyProgram, DayTemplate, guessTemplate, isProgram, registerPastDays, templateById } from './data/templates';
+import { applyProgram, DayTemplate, guessTemplate, isProgram, registerPastDays, templateById, isCatalogDay, isDays } from './data/templates';
 import type { GroupId } from './theme';
 import { toDateKey, uid, WorkSet } from './utils';
 import { tr } from './i18n';
@@ -223,7 +223,7 @@ export function migrate(raw: any): Data {
     photosDeleted: Array.isArray(raw?.photosDeleted) ? raw.photosDeleted.filter((x: any) => typeof x === 'string').slice(-500) : [],
     program: isProgram(raw?.program) ? raw.program : null,
     programName: typeof raw?.programName === 'string' ? raw.programName.slice(0, 60) : undefined,
-    pastDays: isProgram(raw?.pastDays) ? raw.pastDays.slice(-40) : [],
+    pastDays: isDays(raw?.pastDays) ? raw.pastDays.slice(-40) : [],
     deleted: raw?.deleted && typeof raw.deleted === 'object' && !Array.isArray(raw.deleted)
       ? Object.fromEntries(Object.entries(raw.deleted).filter(([, v]) => Number.isFinite(v)).slice(-3000)) as Record<string, number>
       : undefined,
@@ -243,14 +243,18 @@ function lastPlanOf(d: Data, typeId: string, date: string): string[] {
 /** План нового тренування: вправи з минулого разу цього ж дня, а якщо такого ще не було — по одній найтиповішій з кожного блоку */
 function startPlan(d: Data, date: string, typeId: string): string[] {
   if (typeId === 'free') return [];
+  const t = templateById(typeId);
+  // свій день (людина сама склала): завжди всі її вправи з програми, щоб правки в програмі діяли одразу
+  if (typeId.startsWith('u') && !isCatalogDay(typeId)) {
+    const own = [...new Set((t?.blocks ?? []).flatMap((b) => b.ids))];
+    if (own.length) return own;
+  }
   const prev = d.workouts.filter((w) => w.typeId === typeId && w.date < date).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   if (prev) {
     const ids = planOf(d, prev);
     if (ids.length) return ids;
   }
-  const t = templateById(typeId);
-  // свій день (людина сама склала): усі її вправи; готовий день: по одній найтиповішій з блоку
-  if (typeId.startsWith('u')) return [...new Set((t?.blocks ?? []).flatMap((b) => b.ids))];
+  // готовий день: по одній найтиповішій з блоку
   return (t?.blocks ?? []).map((b) => b.ids[0]).filter(Boolean);
 }
 

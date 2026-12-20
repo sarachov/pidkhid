@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Text, View, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { programs } from '../data/programs';
+import { programForDays, programs } from '../data/programs';
 import { prefs, setPrefs, tr } from '../i18n';
 import { useStore } from '../store';
 import { alpha, colors, fonts } from '../theme';
@@ -10,12 +10,11 @@ import { Button, Tap } from './ui';
 
 const SEEN = 'virtus:welcome';
 const LANGS = [{ key: 'uk' as const, label: 'Українська' }, { key: 'en' as const, label: 'English' }];
-// яку готову програму радимо під кількість днів на тиждень
-const forDays = (n: number) => (n <= 2 ? 'start' : n === 3 ? 'fullbody' : n === 4 ? 'ul' : n === 5 ? 'bro' : 'ppl');
 
 /** Знайомство для нової людини: мова, скільки днів, програма. Показується один раз, доки нема жодного запису */
 export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog?: () => void }) {
-  const { ready, sessions, workouts, program, setProgram, setSettings } = useStore();
+  const { ready, sessions, workouts, program, setProgram, setSettings, exerciseById } = useStore();
+  const [moreExp, setMoreExp] = useState(false);
   const insets = useSafeAreaInsets();
   const [show, setShow] = useState(false);
   const [step, setStep] = useState(0);
@@ -37,9 +36,12 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
 
   if (!show) return null;
   const close = () => { setShow(false); AsyncStorage.setItem(SEEN, 'done').catch(() => {}); };
-  const rec = forDays(days);
+  const rec = programForDays(days);
   const chosen = pick ?? rec;
-  const list = [...programs].sort((a, b) => Number(b.id === rec) - Number(a.id === rec));
+  // спершу те, що радимо, далі решта для новачків; програми для досвідчених згорнуті
+  const sorted = [...programs].sort((a, b) => Number(b.id === rec) - Number(a.id === rec));
+  const list = sorted.filter((p) => p.level === 'new' || p.id === rec || moreExp || p.id === pick);
+  const hiddenExp = sorted.length - list.length;
   const finish = (build?: boolean) => {
     setSettings({ weeklyGoal: days });
     if (!build) {
@@ -72,8 +74,8 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
             </>
           ) : step === 1 ? (
             <>
-              <Text style={st.title}>{tr("Скільки разів на тиждень ходиш у зал?")}</Text>
-              <Text style={st.lead}>{tr("Це твоя тижнева ціль. Її можна змінити будь-коли.")}</Text>
+              <Text style={st.title}>{tr("Скільки разів на тиждень плануєш тренуватись?")}</Text>
+              <Text style={st.lead}>{tr("Це твоя ціль на тиждень. Не знаєш — лиши 3. Змінити можна будь-коли.")}</Text>
               <View style={st.rowBtns}>
                 {[2, 3, 4, 5, 6].map((n) => (
                   <Tap key={n} onPress={() => { setDays(n); setPick(null); }} style={[st.num, days === n && st.optOn]} accessibilityRole="button" accessibilityState={{ selected: days === n }}>
@@ -100,15 +102,38 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
                 </View>
                 <View style={[st.radio, way === 'ready' && st.radioOn]} />
               </Tap>
-              {way === 'ready' ? list.map((p) => (
-                <Tap key={p.id} onPress={() => setPick(p.id)} style={[st.prog, st.progSub, chosen === p.id && st.progOn]} accessibilityRole="button" accessibilityState={{ selected: chosen === p.id }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={st.progName}>{p.name}{p.id === rec ? <Text style={st.rec}>{'  '}{tr("під {0} на тиждень", days)}</Text> : null}</Text>
-                    <Text style={st.progTag}>{p.tagline}</Text>
-                  </View>
-                  <View style={[st.radio, chosen === p.id && st.radioOn]} />
+              {way === 'ready' ? list.map((p) => {
+                const on = chosen === p.id;
+                return (
+                  <Tap key={p.id} onPress={() => setPick(p.id)} style={[st.prog, st.progSub, on && st.progOn]} accessibilityRole="button" accessibilityState={{ selected: on }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={st.progName}>{p.name}{p.id === rec ? <Text style={st.rec}>{'  '}{tr("радимо під {0} на тиждень", days)}</Text> : null}</Text>
+                      <Text style={st.progLevel}>{p.level === 'new' ? tr("для початку") : tr("з досвідом")}{' · '}{p.kit}</Text>
+                      <Text style={st.progTag}>{p.tagline}</Text>
+                      {on ? (
+                        <View style={st.inside}>
+                          <Text style={st.progTag}>{p.about}</Text>
+                          {p.days.map((d) => (
+                            <Text key={d.id} style={st.dayLine} numberOfLines={2}>
+                              <Text style={st.dayName}>{d.name}</Text>{': '}{d.blocks.map((bl) => exerciseById(bl.ids[0])?.name ?? '').filter(Boolean).join(', ').toLowerCase()}
+                            </Text>
+                          ))}
+                          <Text style={st.progTag}>{tr("Кожну вправу потім можна замінити.")}</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                    <View style={[st.radio, on && st.radioOn, { alignSelf: 'flex-start', marginTop: 2 }]} />
+                  </Tap>
+                );
+              }) : null}
+              {way === 'ready' && hiddenExp > 0 ? (
+                <Tap onPress={() => setMoreExp(true)} style={st.moreExp} accessibilityRole="button">
+                  <Text style={st.moreExpText}>{tr("Ще {0} для тих, хто вже тренувався", hiddenExp)}</Text>
                 </Tap>
-              )) : null}
+              ) : null}
+              <Tap onPress={close} style={st.later} accessibilityRole="button">
+                <Text style={st.laterText}>{tr("Пізніше, спершу подивлюсь")}</Text>
+              </Tap>
             </>
           )}
         </ScrollView>
@@ -126,7 +151,7 @@ const st = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 6, alignSelf: 'center' },
   dot: { width: 28, height: 4, borderRadius: 2, backgroundColor: colors.surfaceHi },
   dotOn: { backgroundColor: colors.accent },
-  body: { paddingTop: 28, paddingBottom: 20, width: '100%', maxWidth: 480, alignSelf: 'center', gap: 12 },
+  body: { paddingTop: 28, paddingBottom: 60, width: '100%', maxWidth: 480, alignSelf: 'center', gap: 12 },
   caesar: { width: 132, height: 132, borderRadius: 66, alignSelf: 'center', borderWidth: 2, borderColor: colors.accent },
   brand: { color: colors.accent, fontFamily: Platform.OS === 'web' ? 'PRoman' : fonts.display, fontSize: 40, letterSpacing: 8, textAlign: 'center', marginTop: 8 },
   title: { color: colors.ink, fontFamily: fonts.display, fontSize: 28, lineHeight: 34, textTransform: 'uppercase' },
@@ -146,6 +171,14 @@ const st = StyleSheet.create({
   progName: { color: colors.ink, fontSize: 17, fontWeight: '800' },
   rec: { color: colors.accent, fontSize: 12, fontWeight: '800' },
   progTag: { color: colors.muted, fontSize: 14, marginTop: 3 },
+  progLevel: { color: colors.faint, fontSize: 12, fontWeight: '700', marginTop: 3 },
+  inside: { gap: 6, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.hair },
+  dayLine: { color: colors.muted, fontSize: 13, lineHeight: 18 },
+  dayName: { color: colors.ink, fontWeight: '700' },
+  moreExp: { marginLeft: 14, height: 44, justifyContent: 'center' },
+  moreExpText: { color: colors.muted, fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },
+  later: { alignSelf: 'center', height: 44, justifyContent: 'center', marginTop: 4 },
+  laterText: { color: colors.faint, fontSize: 14, fontWeight: '700' },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.line },
   radioOn: { borderColor: colors.accent, backgroundColor: colors.accent },
   own: { alignSelf: 'center', paddingVertical: 12 },
