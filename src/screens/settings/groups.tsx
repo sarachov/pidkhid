@@ -10,8 +10,8 @@ import { useStore } from '../../store';
 import { alpha, colors } from '../../theme';
 import { BRAND } from '../../components/Glow';
 import { Tap } from '../../components/ui';
-import { fmtW, fromL, fromW, getStepKg, isIn, isLb, lUnit, num, prefs, setPrefs, toL, toWd, tr, wUnit } from '../../i18n';
-import type { Lang, LengthUnit, WeightUnit } from '../../i18n';
+import { fmtW, fromL, fromW, getStepKg, isIn, isLb, LANGS, lUnit, num, prefs, setPrefs, toL, toWd, tr, wUnit } from '../../i18n';
+import type { LengthUnit, WeightUnit } from '../../i18n';
 import { ALL_PLATES, fmtClock, parseNum } from '../../utils';
 import { fmtCopyDate, Said, useBackup } from './backup';
 import { Group, p, Pill, Row, Seg, Sheet, Stepper, SURFACE_HI, SwitchRow } from './parts';
@@ -206,12 +206,28 @@ export function GoalsGroup({ onLayout }: G) {
   );
 }
 
-const LANGS: { key: Lang; label: string }[] = [{ key: 'uk', label: 'Українська' }, { key: 'en', label: 'English' }];
 
 export function UnitsGroup({ onLayout }: G) {
   return (
     <Group title={tr("Мова й одиниці")} hint={tr("Перемикати можна будь-коли, записи не зміняться")} onLayout={onLayout}>
-      <Row icon="note" label={tr("Мова")} control={<Seg label={tr("Мова")} items={LANGS} value={prefs.lang} onPick={(x) => setPrefs({ lang: x })} />} />
+      <Row
+        icon="note"
+        label={tr("Мова")}
+        control={<Text style={{ color: colors.muted, fontSize: 14, fontWeight: '700' }}>{LANGS.find((l) => l.key === prefs.lang)?.label}</Text>}
+        below={
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, }} accessibilityRole="radiogroup" accessibilityLabel={tr("Мова")}>
+            {LANGS.map((l) => {
+              const on = l.key === prefs.lang;
+              return (
+                <Tap key={l.key} onPress={() => !on && setPrefs({ lang: l.key })} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }}
+                  style={{ paddingHorizontal: 14, height: 38, borderRadius: 19, borderWidth: 1, borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accent : 'transparent', justifyContent: 'center' }}>
+                  <Text style={{ color: on ? colors.onAccent : colors.ink, fontSize: 14, fontWeight: '700' }}>{l.label}</Text>
+                </Tap>
+              );
+            })}
+          </View>
+        }
+      />
       <Row
         icon="scale"
         label={tr("Вага")}

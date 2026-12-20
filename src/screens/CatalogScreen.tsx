@@ -7,7 +7,7 @@ import { Header, Tap } from '../components/ui';
 import type { Exercise } from '../data/exercises';
 import { Equip, equipList, equipName, equipOf } from '../data/exerciseInfo';
 import { useFavs } from '../favorites';
-import { tr } from '../i18n';
+import { tr, locale } from '../i18n';
 import { useStore } from '../store';
 import { colors, GroupId, groupById, groups } from '../theme';
 
@@ -39,7 +39,7 @@ export function CatalogScreen({ onBack, onOpen }: { onBack?: () => void; onOpen:
     (skip === 'group' || !f.group || e.group === f.group) &&
     (skip === 'equip' || !f.equip || equipOf(e.id) === f.equip);
 
-  const shown = exercises.filter((e) => pass(e)).sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+  const shown = exercises.filter((e) => pass(e)).sort((a, b) => a.name.localeCompare(b.name, locale()));
   const byGroup = exercises.filter((e) => pass(e, 'group'));
   const byEquip = exercises.filter((e) => pass(e, 'equip'));
   const cols = Math.max(2, Math.floor(width / 180));

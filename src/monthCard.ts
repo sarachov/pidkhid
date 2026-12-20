@@ -244,7 +244,7 @@ export async function drawMonthCard(s: MonthStats, who?: string, honor?: string)
   const lead = (first.getDay() + 6) % 7;
   const nDays = new Date(s.year, s.month + 1, 0).getDate();
   const colorOf = new Map(s.days.map((d) => [d.date, d.color]));
-  const wk = prefs.lang === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['П', 'В', 'С', 'Ч', 'П', 'С', 'Н'];
+  const wk = ({ en: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], es: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], de: ['M', 'D', 'M', 'D', 'F', 'S', 'S'], pl: ['P', 'W', 'Ś', 'C', 'P', 'S', 'N'], fr: ['L', 'M', 'M', 'J', 'V', 'S', 'D'], pt: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] } as Record<string, string[]>)[prefs.lang] ?? ['П', 'В', 'С', 'Ч', 'П', 'С', 'Н'];
   ctx.font = B(700, 22);
   ctx.textAlign = 'center';
   wk.forEach((l, i) => { ctx.fillStyle = L_MUTED; ctx.fillText(l, gx + i * (cell + gap) + cell / 2, top + 22); });

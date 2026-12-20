@@ -3,13 +3,12 @@ import { Image, Modal, ScrollView, StyleSheet, Text, View, Platform } from 'reac
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { programForDays, programs } from '../data/programs';
-import { prefs, setPrefs, tr } from '../i18n';
+import { deviceLang, langChosen, LANGS, prefs, setPrefs, tr } from '../i18n';
 import { useStore } from '../store';
 import { alpha, colors, fonts } from '../theme';
 import { Button, Tap } from './ui';
 
 const SEEN = 'virtus:welcome';
-const LANGS = [{ key: 'uk' as const, label: 'Українська' }, { key: 'en' as const, label: 'English' }];
 
 /** Знайомство для нової людини: мова, скільки днів, програма. Показується один раз, доки нема жодного запису */
 export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog?: () => void }) {
@@ -30,6 +29,9 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
       if (v === 'done') return;
       // після зміни мови сторінка перезавантажується: вертаємось на той самий крок
       if (v && v.startsWith('step:')) setStep(Number(v.slice(5)) || 0);
+      // нова людина бачить застосунок мовою свого пристрою, якщо ми її маємо; далі вибирає сама
+      const dl = deviceLang();
+      if (!langChosen() && dl !== prefs.lang) { AsyncStorage.setItem(SEEN, 'step:0').catch(() => {}); setPrefs({ lang: dl }, false); }
       setShow(true);
     }).catch(() => {});
   }, [ready]);
@@ -62,14 +64,18 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
               <Image source={require('../../assets/caesar.jpg')} style={st.caesar} />
               <Text style={st.brand}>VIRTUS</Text>
               <Text style={st.lead}>{tr("Щоденник залу. Записуй підходи, бач прогрес і піднімайся від Рекрута до Цезаря.")}</Text>
-              <Text style={st.cap}>{tr("Мова")}</Text>
-              <View style={st.rowBtns}>
-                {LANGS.map((l) => (
-                  <Tap key={l.key} onPress={() => { if (l.key !== prefs.lang) { AsyncStorage.setItem(SEEN, 'step:0').catch(() => {}); setPrefs({ lang: l.key }, false); } }}
-                    style={[st.opt, prefs.lang === l.key && st.optOn]} accessibilityRole="button" accessibilityState={{ selected: prefs.lang === l.key }}>
-                    <Text style={[st.optText, prefs.lang === l.key && st.optTextOn]}>{l.label}</Text>
-                  </Tap>
-                ))}
+              <Text style={st.cap}>{tr("Мова") === 'Language' ? 'Language' : `${tr("Мова")} · Language`}</Text>
+              <View style={st.langs}>
+                {LANGS.map((l) => {
+                  const on = prefs.lang === l.key;
+                  return (
+                    <Tap key={l.key} onPress={() => { if (!on) { AsyncStorage.setItem(SEEN, 'step:0').catch(() => {}); setPrefs({ lang: l.key }, false); } }}
+                      style={[st.lang, on && st.langOn]} accessibilityRole="button" accessibilityLabel={`${l.label} (${l.hint})`} accessibilityState={{ selected: on }}>
+                      <View style={[st.coin, on && st.coinOn]}><Text style={[st.coinText, on && { color: colors.onAccent }]}>{l.code}</Text></View>
+                      <Text style={[st.langName, on && { color: colors.ink }]} numberOfLines={1}>{l.label}</Text>
+                    </Tap>
+                  );
+                })}
               </View>
             </>
           ) : step === 1 ? (
@@ -157,6 +163,13 @@ const st = StyleSheet.create({
   title: { color: colors.ink, fontFamily: fonts.display, fontSize: 28, lineHeight: 34, textTransform: 'uppercase' },
   lead: { color: colors.muted, fontSize: 16, lineHeight: 23, textAlign: 'left' },
   cap: { color: colors.faint, fontSize: 12, fontWeight: '800', letterSpacing: 1.5, textTransform: 'uppercase', marginTop: 14 },
+  langs: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
+  lang: { flexBasis: '47%', flexGrow: 1, minWidth: 150, height: 58, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : null) },
+  langOn: { borderColor: colors.accent, backgroundColor: alpha(colors.accent, 0.1) },
+  coin: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  coinOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  coinText: { color: colors.muted, fontSize: 12, fontWeight: '800', letterSpacing: 0.5 },
+  langName: { flex: 1, minWidth: 0, color: colors.muted, fontSize: 16, fontWeight: '700' },
   rowBtns: { flexDirection: 'row', gap: 10, marginTop: 6 },
   opt: { flex: 1, height: 54, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   optOn: { backgroundColor: colors.accent, borderColor: colors.accent },

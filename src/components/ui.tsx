@@ -172,7 +172,7 @@ export const s = StyleSheet.create({
   btnPrimary: { shadowColor: colors.accent, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
   btnGhost: { backgroundColor: colors.surfaceHi, borderWidth: 1, borderColor: colors.hair },
   btnDanger: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.down },
-  btnText: { fontFamily: fonts.display, fontSize: 15, letterSpacing: 0.6, textTransform: 'uppercase' },
+  btnText: { fontFamily: fonts.display, fontSize: 15, letterSpacing: 0.6, textTransform: 'uppercase', textAlign: 'center' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.hair },
   chipText: { color: colors.ink, fontSize: 14, fontWeight: '600' },
   seg: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 22, padding: 4, borderWidth: 1, borderColor: colors.hair },

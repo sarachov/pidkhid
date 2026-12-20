@@ -1,0 +1,686 @@
+{
+"decline-machine": [
+"Stell Sitzhöhe und Rückenlehne der Hebelmaschine bequem ein.",
+"Setz dich mit dem Rücken an die Lehne, die Füße flach auf dem Boden.",
+"Greif die Griffe im Obergriff, die Hände etwas weiter als schulterbreit.",
+"Drück die Griffe nach vorn und vom Körper weg, bis die Arme ganz gestreckt sind.",
+"Senke die Griffe langsam zurück zur Brust, die Ellbogen bleiben leicht gebeugt.",
+"Halte unten kurz inne, dann drück die Griffe zurück in die Ausgangsposition."
+],
+"smith-decline": [
+"Stell die Negativbank auf den gewünschten Winkel ein.",
+"Leg dich auf die Bank, die Füße unter den Fußpolstern fixiert.",
+"Greif die Langhantel im Obergriff, etwas weiter als schulterbreit.",
+"Heb die Langhantel aus der Halterung und senke sie langsam zur Brust, die Ellbogen bleiben eng am Körper.",
+"Halte unten kurz inne, dann drück die Langhantel zurück in die Ausgangsposition."
+],
+"wide-pushup": [
+"Beginn im hohen Plank, die Hände weiter als schulterbreit.",
+"Halte den Körper in einer geraden Linie vom Kopf bis zu den Zehen.",
+"Senke die Brust Richtung Boden, indem du die Ellbogen beugst, sie bleiben nah an den Seiten.",
+"Drück dich über die Handflächen nach oben, streck die Arme und geh zurück in die Ausgangsposition."
+],
+"assisted-dip": [
+"Stell die Maschine auf die gewünschte Höhe ein und fixiere die Knie auf dem Polster.",
+"Greif die Griffe, die Handflächen zeigen nach unten und die Arme sind ganz gestreckt.",
+"Senke den Körper, indem du die Ellbogen beugst, bis die Oberarme parallel zum Boden sind.",
+"Halte kurz inne, dann drück dich zurück in die Ausgangsposition."
+],
+"svend-press": [
+"Stell dich schulterbreit hin und halte eine Hantelscheibe mit beiden Händen vor der Brust.",
+"Halte die Ellbogen leicht gebeugt und die Handflächen zeigen zueinander.",
+"Drück die Hantelscheibe gerade nach vorn, bis die Arme ganz gestreckt sind.",
+"Halte am Ende der Bewegung kurz inne, dann führe die Hantelscheibe langsam zurück in die Ausgangsposition."
+],
+"bb-front-raise": [
+"Stell dich schulterbreit hin und halte eine Langhantel im Obergriff vor den Oberschenkeln.",
+"Halte die Arme gestreckt und heb die Langhantel nach vorn und oben, bis sie Schulterhöhe erreicht.",
+"Halte oben kurz inne, dann senke die Langhantel langsam zurück in die Ausgangsposition."
+],
+"bb-rear-row": [
+"Stell dich schulterbreit hin, die Knie leicht gebeugt.",
+"Halte eine Langhantel im Obergriff, die Hände etwas weiter als schulterbreit.",
+"Beuge dich in der Hüfte nach vorn, der Rücken bleibt gerade und die Brust oben.",
+"Zieh die Langhantel zur Brust und drück die Schulterblätter zusammen.",
+"Halte oben kurz inne, dann senke die Langhantel langsam zurück in die Ausgangsposition."
+],
+"cable-upright-row": [
+"Stell dich schulterbreit hin, die Knie leicht gebeugt, und halte den Kabelgriff im Obergriff.",
+"Halte den Rücken gerade und die Körpermitte während der ganzen Übung angespannt.",
+"Zieh den Kabelgriff senkrecht zum Kinn, die Ellbogen führen die Bewegung an.",
+"Halte oben kurz inne und drück die Schulterblätter zusammen.",
+"Senke den Kabelgriff langsam zurück in die Ausgangsposition."
+],
+"db-upright-row": [
+"Stell dich schulterbreit hin und halte in jeder Hand eine Kurzhantel im Obergriff.",
+"Lass die Kurzhanteln vor den Oberschenkeln hängen, die Arme ganz gestreckt.",
+"Halte den Rücken gerade und die Körpermitte angespannt, atme aus und zieh die Kurzhanteln senkrecht zum Kinn, die Ellbogen führen die Bewegung an.",
+"Halte oben kurz inne, dann atme ein und senke die Kurzhanteln langsam zurück in die Ausgangsposition."
+],
+"cable-one-lateral": [
+"Stell dich schulterbreit hin, das Gesicht zum Kabelzug.",
+"Halte den Kabelgriff mit einer Hand, die Handfläche zeigt nach unten, und stell dich so weit von der Maschine weg, dass das Kabel unter Spannung steht.",
+"Halte den Arm gestreckt und heb ihn langsam seitlich, bis er parallel zum Boden ist.",
+"Halte oben kurz inne, dann senke den Arm langsam zurück in die Ausgangsposition."
+],
+"external-rotation": [
+"Stell dich schulterbreit hin, die Knie leicht gebeugt.",
+"Halte den Kabelgriff mit dem Arm vor dir ausgestreckt, parallel zum Boden.",
+"Halte den Ellbogen leicht gebeugt und die Schulterblätter zurückgezogen.",
+"Dreh den Arm langsam nach außen, weg vom Körper, der Ellbogen bleibt in derselben Position.",
+"Halte am Ende der Bewegung kurz inne, dann geh langsam zurück in die Ausgangsposition."
+],
+"cuban-press": [
+"Stell dich schulterbreit hin und halte in jeder Hand eine Kurzhantel auf Schulterhöhe, die Handflächen zeigen nach unten.",
+"Halte die Körpermitte angespannt und die Ellbogen leicht gebeugt und drück die Kurzhanteln nach oben über den Kopf, bis die Arme ganz gestreckt sind.",
+"Dreh die Handgelenke so, dass die Handflächen nach vorn zeigen.",
+"Senke die Kurzhanteln langsam zurück in die Ausgangsposition und dreh dabei die Handgelenke wieder zurück."
+],
+"db-push-press": [
+"Stell dich schulterbreit hin und halte in jeder Hand eine Kurzhantel auf Schulterhöhe.",
+"Beuge die Knie leicht und senke den Körper kurz ab, dann streck die Beine explosiv und drück die Kurzhanteln über den Kopf.",
+"Streck oben in der Bewegung die Arme ganz durch, dann senke die Kurzhanteln zurück auf Schulterhöhe."
+],
+"db-one-press": [
+"Stell dich schulterbreit hin und halte eine Kurzhantel in einer Hand auf Schulterhöhe, die Handfläche zeigt nach vorn.",
+"Drück die Kurzhantel nach oben, bis der Arm über dem Kopf ganz gestreckt ist.",
+"Halte oben kurz inne, dann senke die Kurzhantel langsam zurück in die Ausgangsposition."
+],
+"lying-rear-raise": [
+"Leg dich bäuchlings auf eine flache Bank, in jeder Hand eine Kurzhantel, die Handflächen zeigen zueinander.",
+"Streck die Arme senkrecht Richtung Boden, die Ellbogen bleiben leicht gebeugt.",
+"Spann die Schultermuskeln an und heb die Arme seitlich, bis sie parallel zum Boden sind.",
+"Halte oben kurz inne, dann senke die Arme langsam zurück in die Ausgangsposition."
+],
+"lateral-front-raise": [
+"Stell dich schulterbreit hin und halte in jeder Hand eine Kurzhantel, die Handflächen zeigen zum Körper.",
+"Halte den Rücken gerade und die Körpermitte angespannt.",
+"Heb die Arme seitlich, bis sie parallel zum Boden sind, die Ellbogen bleiben leicht gebeugt.",
+"Halte oben kurz inne, dann senke die Arme langsam zurück in die Ausgangsposition.",
+"Heb die Arme als Nächstes nach vorn, bis sie parallel zum Boden sind, wieder mit leicht gebeugten Ellbogen.",
+"Halte oben kurz inne, dann senke die Arme langsam zurück in die Ausgangsposition."
+],
+"y-raise": [
+"Stell eine Schrägbank auf einen Winkel von 45 Grad ein und setz dich mit einer Kurzhantel in jeder Hand darauf, die Handflächen zeigen nach innen.",
+"Lehn dich leicht nach vorn und lass die Arme senkrecht hängen, die Ellbogen bleiben leicht gebeugt.",
+"Heb die Arme seitlich und nach oben in einer Y-Form, bis sie parallel zum Boden sind.",
+"Halte oben kurz inne, dann senke die Arme langsam zurück in die Ausgangsposition."
+],
+"smith-standing-press": [
+"Stell dich schulterbreit hin, die Knie leicht gebeugt.",
+"Greif die Langhantel im Obergriff, etwas weiter als schulterbreit.",
+"Heb die Langhantel aus der Halterung und bring sie auf Schulterhöhe, die Handflächen zeigen nach vorn.",
+"Drück die Langhantel nach oben, bis die Arme über dem Kopf ganz gestreckt sind.",
+"Halte oben kurz inne, dann senke die Langhantel langsam zurück auf Schulterhöhe."
+],
+"smith-behind-neck": [
+"Stell die Höhe der Multipresse so ein, dass die Stange auf Schulterhöhe ist.",
+"Stell dich schulterbreit hin, die Knie leicht gebeugt.",
+"Greif die Stange im Obergriff, etwas weiter als schulterbreit.",
+"Heb die Stange aus der Halterung und tritt zurück, behalte einen stabilen Stand.",
+"Senke die Stange in den Nacken, die Ellbogen zeigen nach vorn.",
+"Drück die Stange nach oben, bis die Arme über dem Kopf ganz gestreckt sind."
+],
+"bb-behind-neck": [
+"Setz dich auf eine Bank, der Rücken gerade und die Füße flach auf dem Boden.",
+"Greif die Langhantel im Obergriff, etwas weiter als schulterbreit.",
+"Heb die Langhantel aus dem Ständer und bring sie hinter dem Kopf auf Schulterhöhe.",
+"Drück die Langhantel nach oben, bis die Arme ganz gestreckt sind.",
+"Senke die Langhantel zurück in die Ausgangsposition."
+],
+"hspu": [
+"Such dir eine Wand und stell dich mit dem Rücken dazu, ein paar Fuß entfernt.",
+"Setz die Hände schulterbreit auf den Boden und kick die Füße an der Wand nach oben in den Handstand.",
+"Beuge die Ellbogen und senke den Kopf Richtung Boden, der Körper bleibt in einer geraden Linie.",
+"Drück dich über die Hände nach oben und streck die Arme, um zurück in die Ausgangsposition zu kommen."
+],
+"drag-curl": [
+"Stell dich schulterbreit hin und greif eine Langhantel im Untergriff, die Handflächen zeigen nach oben.",
+"Lass die Langhantel mit gestreckten Armen vor den Oberschenkeln hängen.",
+"Halte die Oberarme ruhig und curle die Langhantel zur Brust, indem du den Bizeps anspannst.",
+"Halte oben kurz inne, dann senke die Langhantel langsam zurück in die Ausgangsposition."
+],
+"close-curl": [
+"Stell dich aufrecht und schulterbreit hin und greif eine Langhantel im Untergriff, die Hände eng beieinander.",
+"Halte die Ellbogen nah am Oberkörper und die Oberarme während der ganzen Bewegung ruhig.",
+"Atme aus, während du die Gewichte hochcurlst und den Bizeps anspannst. Heb die Stange weiter, bis der Bizeps ganz angespannt und die Stange auf Schulterhöhe ist.",
+"Halte die angespannte Position kurz, während du den Bizeps zusammendrückst.",
+"Atme ein, während du die Langhantel langsam zurück in die Ausgangsposition bringst."
+],
+"wide-curl": [
+"Stell dich aufrecht und schulterbreit hin und greif eine Langhantel im Obergriff, die Hände weiter als schulterbreit.",
+"Lass die Langhantel mit gestreckten Armen vor den Oberschenkeln hängen, die Handflächen zeigen vom Körper weg.",
+"Halte die Oberarme ruhig, atme aus und curle die Langhantel nach oben, indem du den Bizeps anspannst.",
+"Halte die angespannte Position kurz, während du den Bizeps zusammendrückst.",
+"Atme ein und senke die Langhantel langsam zurück in die Ausgangsposition."
+],
+"alt-db-curl": [
+"Stell dich aufrecht hin, in jeder Hand eine Kurzhantel, die Handflächen zeigen nach vorn und die Arme sind ganz gestreckt.",
+"Halte die Oberarme ruhig, atme aus und curle die Gewichte hoch, während du den Bizeps anspannst.",
+"Halte die angespannte Position kurz, während du den Bizeps zusammendrückst.",
+"Atme ein und senke die Kurzhanteln langsam zurück in die Ausgangsposition."
+],
+"zottman": [
+"Stell dich aufrecht hin, in jeder Hand eine Kurzhantel, die Handflächen zeigen zum Körper.",
+"Halte die Ellbogen nah am Oberkörper und dreh die Handflächen nach vorn.",
+"Curle die Kurzhanteln zu den Schultern, die Oberarme bleiben ruhig.",
+"Dreh die Handgelenke oben in der Bewegung so, dass die Handflächen vom Körper weg zeigen.",
+"Senke die Kurzhanteln langsam zurück in die Ausgangsposition und dreh dabei die Handflächen wieder zum Körper."
+],
+"cross-hammer": [
+"Stell dich aufrecht hin, in jeder Hand eine Kurzhantel, die Handflächen zeigen zum Körper.",
+"Halte die Ellbogen nah am Oberkörper und die Oberarme ruhig.",
+"Atme aus und curle die Gewichte hoch, während du den Bizeps anspannst, und führe die Kurzhanteln quer über den Körper zur gegenüberliegenden Schulter.",
+"Halte die angespannte Position kurz, während du den Bizeps zusammendrückst.",
+"Atme ein und senke die Kurzhanteln langsam zurück in die Ausgangsposition."
+],
+"rope-hammer-curl": [
+"Stell dich aufrecht und schulterbreit hin, die Knie leicht gebeugt.",
+"Halte das Kabelseil im Untergriff, die Handflächen zeigen zueinander und die Arme sind ganz gestreckt.",
+"Halte die Oberarme ruhig, atme aus und curle die Gewichte hoch, während du den Bizeps anspannst.",
+"Halte die angespannte Position kurz, während du den Bizeps zusammendrückst.",
+"Atme ein und senke das Kabelseil langsam zurück in die Ausgangsposition."
+],
+"ez-preacher": [
+"Setz dich an eine Scott-Bank, leg die Oberarme auf das Polster und greif die SZ-Stange im Untergriff.",
+"Leg den Trizeps auf das Polster und streck die Arme ganz aus, der Rücken bleibt gerade.",
+"Curle die Stange langsam zu den Schultern, während du den Bizeps anspannst.",
+"Halte oben kurz inne und drück den Bizeps zusammen.",
+"Senke die Stange zurück in die Ausgangsposition, bis die Arme ganz gestreckt sind."
+],
+"db-reverse-curl": [
+"Stell dich aufrecht und schulterbreit hin und halte in jeder Hand eine Kurzhantel, die Handflächen zeigen zum Körper.",
+"Halte die Oberarme ruhig, atme aus und curle die Gewichte hoch, während du den Bizeps anspannst. Heb die Gewichte weiter, bis der Bizeps ganz angespannt und die Kurzhanteln auf Schulterhöhe sind.",
+"Halte die angespannte Position kurz, während du den Bizeps zusammendrückst.",
+"Atme ein und senke die Kurzhanteln langsam zurück in die Ausgangsposition."
+],
+"jm-press": [
+"Leg dich flach auf eine Bank, die Füße flach auf dem Boden und der Rücken fest an der Bank.",
+"Greif die Langhantel im Obergriff, etwas weiter als schulterbreit.",
+"Senke die Langhantel zur Brust, die Ellbogen bleiben eng am Körper.",
+"Drück die Langhantel zurück in die Ausgangsposition und streck die Arme ganz."
+],
+"bb-overhead-ext": [
+"Stell dich schulterbreit hin und greif eine Langhantel im Obergriff.",
+"Heb die Langhantel über den Kopf und streck die Arme ganz.",
+"Halte die Oberarme nah am Kopf und senke die Langhantel langsam hinter den Kopf, indem du die Ellbogen beugst.",
+"Halte kurz inne, dann heb die Langhantel zurück in die Ausgangsposition, indem du die Arme streckst."
+],
+"ez-overhead-ext": [
+"Setz dich auf eine Bank, der Rücken gerade und die Füße flach auf dem Boden.",
+"Greif die SZ-Stange im Obergriff, die Hände schulterbreit.",
+"Heb die Stange über den Kopf und streck die Arme ganz.",
+"Halte die Oberarme ruhig und senke die Stange hinter den Kopf, indem du die Ellbogen beugst.",
+"Halte kurz inne, dann heb die Stange zurück in die Ausgangsposition, indem du die Arme streckst."
+],
+"reverse-pushdown": [
+"Befestige eine gerade Stange am oberen Kabelzug.",
+"Stell dich schulterbreit mit dem Gesicht zur Maschine.",
+"Greif die Stange im Untergriff, die Handflächen zeigen nach oben und die Hände sind schulterbreit.",
+"Halte die Ellbogen nah an den Seiten und die Oberarme während der ganzen Übung ruhig.",
+"Drück die Stange mit dem Trizeps nach unten, bis die Arme ganz gestreckt sind und der Trizeps angespannt ist.",
+"Halte kurz inne, dann führe die Stange langsam zurück in die Ausgangsposition."
+],
+"one-arm-pushdown": [
+"Stell dich mit dem Gesicht zu einem Kabelzug, an dem ein gerader Stangengriff auf Brusthöhe hängt.",
+"Greif die Stange im Obergriff und tritt zurück, sodass das Kabel unter Spannung steht.",
+"Stell die Füße schulterbreit und beuge die Knie leicht.",
+"Halte den Rücken gerade und die Körpermitte während der ganzen Übung angespannt.",
+"Beginn mit ganz gestrecktem Arm, senkrecht zum Boden.",
+"Halte den Oberarm ruhig, atme aus und drück die Stange nach unten, bis der Arm ganz gestreckt ist."
+],
+"tate-press": [
+"Setz dich auf eine flache Bank, in jeder Hand eine Kurzhantel, die Handflächen zeigen zueinander.",
+"Heb die Kurzhanteln auf Schulterhöhe, dann dreh die Handgelenke so, dass die Handflächen von dir weg zeigen.",
+"Drück die Kurzhanteln nach oben, bis die Arme ganz gestreckt sind, dann senke sie zurück auf Schulterhöhe.",
+"Dreh die Handgelenke zurück in die Ausgangsposition und wiederhole für die gewünschte Anzahl an Wiederholungen."
+],
+"db-standing-ext": [
+"Stell dich schulterbreit hin und halte eine Kurzhantel in einer Hand.",
+"Heb die Kurzhantel über den Kopf, der Arm bleibt gestreckt.",
+"Beuge den Ellbogen und senke die Kurzhantel hinter den Kopf, der Oberarm bleibt ruhig.",
+"Streck den Arm zurück in die Ausgangsposition."
+],
+"db-one-ext": [
+"Stell dich schulterbreit hin und halte eine Kurzhantel in einer Hand.",
+"Heb die Kurzhantel über den Kopf und streck den Arm ganz.",
+"Halte den Oberarm nah am Kopf und senkrecht zum Boden.",
+"Senke die Kurzhantel langsam hinter den Kopf, indem du den Ellbogen beugst.",
+"Halte kurz inne, dann heb die Kurzhantel zurück in die Ausgangsposition."
+],
+"triceps-dip": [
+"Setz dich auf die Kante einer Bank oder eines Stuhls, die Hände greifen die Kante, die Finger zeigen nach vorn.",
+"Schieb das Gesäß von der Bank und stütz dein Gewicht auf die Hände.",
+"Beuge die Ellbogen und senke den Körper Richtung Boden, der Rücken bleibt nah an der Bank.",
+"Halte unten kurz inne, dann drück dich zurück in die Ausgangsposition."
+],
+"close-pushup": [
+"Beginn im hohen Plank, die Hände eng beieinander, direkt unter den Schultern.",
+"Spann die Körpermitte an und senke den Körper Richtung Boden, die Ellbogen bleiben nah an den Seiten.",
+"Drück dich über die Handflächen nach oben, streck die Arme und geh zurück in die Ausgangsposition."
+],
+"diamond-pushup": [
+"Beginn im hohen Plank, die Hände eng beieinander, Daumen und Zeigefinger bilden eine Raute.",
+"Halte den Körper in einer geraden Linie vom Kopf bis zu den Zehen und spann Körpermitte und Gesäß an.",
+"Senke die Brust zur Raute, die deine Hände bilden, die Ellbogen bleiben nah am Körper.",
+"Halte unten kurz inne, dann drück dich zurück in die Ausgangsposition."
+],
+"behind-wrist-curl": [
+"Stell dich aufrecht und schulterbreit hin und greif eine Langhantel im Obergriff.",
+"Leg die Langhantel auf die Handrücken, die Handflächen zeigen nach unten und die Finger zum Körper.",
+"Halte die Oberarme ruhig, atme aus und curle die Handgelenke so weit wie möglich nach oben.",
+"Halte die angespannte Position kurz, dann atme ein und senke die Langhantel langsam zurück in die Ausgangsposition."
+],
+"db-reverse-wrist": [
+"Setz dich auf eine Bank oder einen Stuhl, die Füße flach auf dem Boden.",
+"Halte in jeder Hand eine Kurzhantel im Obergriff, die Handflächen zeigen nach unten.",
+"Leg die Unterarme auf die Oberschenkel, sodass die Handgelenke über den Rand hängen.",
+"Curle die Handgelenke langsam nach oben und bring die Kurzhanteln zum Körper.",
+"Halte oben kurz inne, dann senke die Kurzhanteln langsam zurück in die Ausgangsposition."
+],
+"gripper": [
+"Stell die Sitzhöhe ein und greif die Griffe der Hebelmaschine.",
+"Halte den Rücken gerade und die Füße flach auf dem Boden.",
+"Atme aus und drück die Griffe zusammen, während du die Unterarme anspannst.",
+"Halte die Anspannung eine Sekunde, dann lass langsam los und geh zurück in die Ausgangsposition."
+],
+"situp": [
+"Leg dich flach auf den Rücken, die Knie gebeugt und die Füße flach auf dem Boden.",
+"Leg die Hände hinter den Kopf, die Ellbogen zeigen nach außen.",
+"Spann den Bauch an und heb den Oberkörper langsam vom Boden, roll dich nach vorn, bis der Rumpf einen Winkel von 45 Grad hat.",
+"Halte oben kurz inne, dann senke den Oberkörper langsam zurück in die Ausgangsposition."
+],
+"decline-situp": [
+"Leg dich auf eine Negativbank, die Füße fixiert und die Knie gebeugt.",
+"Leg die Hände hinter den Kopf oder über die Brust.",
+"Spann den Bauch an und heb den Oberkörper von der Bank, roll dich nach vorn zu den Knien.",
+"Halte oben kurz inne, dann senke den Oberkörper langsam zurück in die Ausgangsposition."
+],
+"dead-bug": [
+"Leg dich flach auf den Rücken, die Arme zur Decke gestreckt.",
+"Beuge die Knie und heb die Beine vom Boden, sodass Hüfte und Knie einen 90-Grad-Winkel bilden.",
+"Spann die Körpermitte an und drück den unteren Rücken in den Boden.",
+"Senke den rechten Arm und das linke Bein langsam Richtung Boden, beide bleiben gestreckt und schweben knapp über dem Boden.",
+"Halte kurz inne, dann geh zurück in die Ausgangsposition."
+],
+"heel-touch": [
+"Leg dich flach auf den Rücken, die Knie gebeugt und die Füße flach auf dem Boden.",
+"Streck die Arme seitlich gerade aus, parallel zum Boden.",
+"Spann den Bauch an, heb die Schultern vom Boden und streck die rechte Hand zur rechten Ferse.",
+"Geh zurück in die Ausgangsposition und wiederhole es auf der linken Seite: linke Hand zur linken Ferse."
+],
+"elbow-knee": [
+"Leg dich flach auf den Rücken, die Knie gebeugt und die Füße flach auf dem Boden.",
+"Leg die Hände hinter den Kopf, die Ellbogen zeigen nach außen.",
+"Spann den Bauch an und heb den Oberkörper vom Boden, der rechte Ellbogen kommt zum linken Knie.",
+"Bring gleichzeitig das linke Knie zum rechten Ellbogen, sodass eine Drehbewegung entsteht.",
+"Halte oben kurz inne, dann senke den Oberkörper langsam und streck die Beine zurück in die Ausgangsposition."
+],
+"hanging-straight-raise": [
+"Häng dich an eine Klimmzugstange, die Arme ganz gestreckt und die Handflächen von dir weg.",
+"Spann die Körpermitte an und heb die Beine gestreckt vor dir nach oben.",
+"Halte oben kurz inne, dann senke die Beine langsam zurück in die Ausgangsposition."
+],
+"hanging-oblique": [
+"Häng dich an eine Klimmzugstange, die Arme ganz gestreckt und die Handflächen von dir weg.",
+"Spann die Körpermitte an und heb die Knie zur Brust, dabei drehst du den Oberkörper zur Seite.",
+"Halte oben kurz inne, dann senke die Beine langsam zurück in die Ausgangsposition."
+],
+"plank-twist": [
+"Beginn im hohen Plank, die Hände direkt unter den Schultern und der Körper in einer geraden Linie vom Kopf bis zu den Zehen.",
+"Spann Körpermitte und Gesäß an, um eine stabile Position zu halten.",
+"Dreh den Oberkörper nach rechts, heb den rechten Arm und streck ihn zur Decke.",
+"Halte Hüfte und Beine beim Drehen stabil.",
+"Halte kurz, dann geh zurück in die Ausgangsposition."
+],
+"cable-side-bend": [
+"Stell dich schulterbreit hin und greif den Kabelgriff mit einer Hand.",
+"Halte den Rücken gerade und die Körpermitte angespannt.",
+"Beuge dich langsam in der Taille zur Seite und senke den Kabelgriff Richtung Knie.",
+"Halte kurz inne, dann geh zurück in die Ausgangsposition.",
+"Wechsle die Seiten für die gewünschte Anzahl an Wiederholungen."
+],
+"bench-leg-pull": [
+"Setz dich auf eine flache Bank, die Beine gerade vor dir ausgestreckt.",
+"Leg die Hände zur Unterstützung neben die Hüften auf die Bank.",
+"Spann den Bauch an und heb die Beine vom Boden, die Knie kommen zur Brust.",
+"Halte oben kurz inne, dann senke die Beine langsam zurück in die Ausgangsposition."
+],
+"l-sit": [
+"Setz dich auf den Boden, die Beine vor dir ausgestreckt.",
+"Leg die Hände neben die Hüften auf den Boden, die Finger zeigen nach vorn.",
+"Spann die Körpermitte an und heb die Beine gestreckt vom Boden.",
+"Versuch, die Beine parallel zum Boden zu bringen, sodass dein Körper ein „L“ bildet.",
+"Halte diese Position so lange wie möglich.",
+"Senke die Beine langsam zurück in die Ausgangsposition."
+],
+"landmine-180": [
+"Stell dich schulterbreit hin und halte die Langhantel mit beiden Händen vor der Brust.",
+"Beuge die Knie leicht und dreh den Oberkörper nach rechts, dabei schwingst du die Langhantel nach unten zur rechten Hüfte.",
+"Wenn du unten in der Bewegung ankommst, kehre sie schnell um und dreh den Oberkörper nach links, dabei schwingst du die Langhantel nach oben und quer über den Körper zur linken Schulter."
+],
+"bb-seated-twist": [
+"Setz dich auf eine flache Bank, die Füße flach auf dem Boden und die Knie gebeugt.",
+"Halte eine Langhantel mit beiden Händen vor der Brust, die Ellbogen leicht gebeugt.",
+"Spann die Körpermitte an und dreh den Oberkörper langsam zu einer Seite, der Rücken bleibt gerade.",
+"Halte am Ende der Drehung kurz inne, dann dreh langsam zurück in die Ausgangsposition."
+],
+"bb-standing-twist": [
+"Stell dich schulterbreit hin und halte eine Langhantel mit beiden Händen vor der Brust, die Handflächen zeigen nach unten.",
+"Spann die Körpermitte an und halte den Rücken während der ganzen Übung gerade.",
+"Dreh den Oberkörper langsam nach rechts, indem du dich auf Füßen und Hüfte drehst, der Unterkörper bleibt stabil.",
+"Halte am Ende der Drehung kurz inne, dann geh langsam zurück in die Ausgangsposition."
+],
+"bottoms-up": [
+"Leg dich flach auf den Rücken, die Beine gestreckt und die Arme seitlich am Körper.",
+"Beuge die Knie und bring sie zur Brust, die Füße bleiben vom Boden gelöst.",
+"Spann den Bauch an und heb die Hüfte vom Boden, die Knie kommen Richtung Kopf.",
+"Halte oben kurz inne, dann senke die Hüfte langsam zurück in die Ausgangsposition."
+],
+"cable-lift": [
+"Stell dich schulterbreit mit dem Gesicht zum Kabelzug.",
+"Halte den Kabelgriff mit beiden Händen auf Taillenhöhe.",
+"Spann die Körpermitte an und halte den Rücken während der ganzen Übung gerade.",
+"Halte die Arme gestreckt, atme aus und heb den Kabelgriff zur gegenüberliegenden Schulter, dabei drehst du den Oberkörper.",
+"Halte oben kurz inne, dann atme ein und senke den Kabelgriff langsam zurück in die Ausgangsposition."
+],
+"cable-seated-twist": [
+"Setz dich an einen Kabelzug, die Füße flach auf dem Boden und die Knie leicht gebeugt.",
+"Halte den Kabelgriff mit beiden Händen und streck die Arme gerade vor dir aus.",
+"Halte die Körpermitte angespannt und dreh den Oberkörper langsam zu einer Seite, dabei ziehst du das Kabel quer über den Körper.",
+"Halte am Ende des Bewegungsumfangs kurz inne, dann dreh langsam zurück in die Ausgangsposition."
+],
+"hanging-hip-raise": [
+"Häng dich an eine Klimmzugstange, die Arme ganz gestreckt und die Handflächen von dir weg.",
+"Spann die Körpermitte an und heb die Beine, indem du Hüfte und Knie beugst, bis die Oberschenkel parallel zum Boden sind.",
+"Halte oben kurz inne, dann senke die Beine langsam zurück in die Ausgangsposition."
+],
+"hanging-pike": [
+"Häng dich an eine Klimmzugstange, die Arme ganz gestreckt und die Handflächen von dir weg.",
+"Spann die Körpermitte an und heb die Beine gestreckt zur Stange.",
+"Halte die Position kurz, dann senke die Beine langsam zurück in die Ausgangsposition."
+],
+"hip-raise": [
+"Leg dich flach auf den Rücken, die Knie gebeugt und die Füße flach auf dem Boden.",
+"Leg die Hände seitlich neben den Körper, die Handflächen zeigen nach unten.",
+"Spann Körpermitte und Gesäß an und heb die Hüfte vom Boden, bis dein Körper von den Knien bis zu den Schultern eine gerade Linie bildet.",
+"Halte oben kurz inne, dann senke die Hüfte langsam zurück in die Ausgangsposition."
+],
+"incline-leg-raise": [
+"Leg dich auf eine Schrägbank, der Rücken flach an der Bank und die Beine gerade vor dir ausgestreckt.",
+"Leg die Hände zur Unterstützung seitlich an die Bank.",
+"Spann den Bauch an und heb die Beine von der Bank, so hoch du kannst, dabei bleiben sie gestreckt.",
+"Halte oben kurz inne, dann senke die Beine langsam zurück in die Ausgangsposition."
+],
+"incline-twist-situp": [
+"Stell eine Schrägbank auf einen Winkel von 45 Grad ein.",
+"Leg dich auf die Bank, die Füße unter den Fußpolstern fixiert.",
+"Leg die Hände hinter den Kopf oder über die Brust.",
+"Spann den Bauch an und heb den Oberkörper von der Bank, roll dich nach vorn.",
+"Dreh beim Aufrollen den Oberkörper zu einer Seite, der Ellbogen kommt zum gegenüberliegenden Knie.",
+"Halte oben kurz inne, dann senke den Oberkörper langsam zurück in die Ausgangsposition."
+],
+"kb-windmill": [
+"Stell dich schulterbreit hin und halte eine Kettlebell in der rechten Hand über dem Kopf.",
+"Dreh den linken Fuß um etwa 45 Grad nach außen, der rechte Fuß zeigt weiter nach vorn.",
+"Beuge den Oberkörper zur linken Seite, der rechte Arm bleibt über dem Kopf gestreckt und der Blick auf der Kettlebell.",
+"Senke den Oberkörper so weit wie möglich, der rechte Arm bleibt gerade und der linke Arm ist seitlich ausgestreckt.",
+"Halte kurz inne, dann komm zurück in die Ausgangsposition, indem du dich über den rechten Fuß drückst und die schrägen Bauchmuskeln anspannst."
+],
+"v-sit": [
+"Setz dich auf den Boden, die Beine vor dir ausgestreckt.",
+"Lehn dich leicht zurück und heb die Beine gestreckt vom Boden.",
+"Heb gleichzeitig den Oberkörper vom Boden und streck die Arme zu den Beinen.",
+"Halte diese Position ein paar Sekunden, dann senke Oberkörper und Beine langsam zurück in die Ausgangsposition."
+],
+"front-lever": [
+"Häng dich im Obergriff an eine Klimmzugstange, die Hände schulterbreit.",
+"Spann die Körpermitte an und zieh die Schulterblätter nach unten und hinten.",
+"Beuge die Knie und zieh sie zur Brust.",
+"Heb gleichzeitig die Beine und streck sie gerade vor dir aus, der Körper bleibt parallel zum Boden.",
+"Halte diese Position so lange wie möglich, mit dem Ziel eines vollen Front Levers.",
+"Zum Lösen senke die Beine langsam und geh zurück in die Ausgangsposition."
+],
+"shoulder-tap": [
+"Beginn im hohen Plank, die Hände direkt unter den Schultern und der Körper in einer geraden Linie.",
+"Spann die Körpermitte an, heb die rechte Hand vom Boden und tippe damit auf die linke Schulter.",
+"Setz die rechte Hand wieder auf den Boden und wiederhole es mit der linken Hand, die auf die rechte Schulter tippt."
+],
+"weighted-twist": [
+"Setz dich auf den Boden, die Knie gebeugt und die Füße flach auf dem Boden.",
+"Halte ein Gewicht oder einen Medizinball mit beiden Händen vor der Brust.",
+"Lehn dich leicht zurück, der Rücken bleibt gerade und die Körpermitte angespannt.",
+"Dreh den Oberkörper langsam nach rechts und bring das Gewicht oder den Medizinball Richtung Boden auf der rechten Seite.",
+"Halte kurz inne, dann dreh den Oberkörper nach links und bring das Gewicht oder den Medizinball Richtung Boden auf der linken Seite."
+],
+"weighted-plank": [
+"Leg dich bäuchlings auf den Boden.",
+"Stell die Unterarme auf den Boden, die Ellbogen direkt unter den Schultern.",
+"Streck die Beine gerade nach hinten aus, die Zehen auf dem Boden.",
+"Spann die Körpermitte an und heb den Körper vom Boden, du balancierst auf Unterarmen und Zehen.",
+"Halte den Körper in einer geraden Linie vom Kopf bis zu den Fersen.",
+"Halte diese Position für die gewünschte Zeit."
+],
+"weighted-decline-situp": [
+"Leg dich flach auf eine Negativbank, die Füße unter den Fußpolstern fixiert.",
+"Leg die Hände hinter den Kopf oder über die Brust.",
+"Spann den Bauch an und heb den Oberkörper langsam von der Bank, roll dich nach vorn, bis der Rumpf senkrecht zum Boden ist.",
+"Halte oben kurz inne, dann senke den Oberkörper langsam zurück in die Ausgangsposition."
+],
+"side-bend-45": [
+"Stell dich schulterbreit hin, die Arme seitlich gerade nach unten gestreckt.",
+"Halte den Rücken gerade und die Körpermitte angespannt und beuge den Oberkörper langsam zu einer Seite, die Hand wandert Richtung Knie.",
+"Halte unten kurz inne, dann geh langsam zurück in die Ausgangsposition."
+],
+"flutter-kicks": [
+"Leg dich flach auf den Rücken, die Beine gestreckt und die Hände seitlich am Körper.",
+"Spann die Körpermitte an und heb die Beine etwa 15 cm vom Boden.",
+"Halte die Beine gestreckt und heb abwechselnd ein Bein etwas höher als das andere."
+],
+"mountain-climber": [
+"Beginn im hohen Plank, die Hände direkt unter den Schultern und der Körper in einer geraden Linie.",
+"Spann die Körpermitte an und bring das rechte Knie zur Brust, dann wechsle schnell und bring das linke Knie zur Brust.",
+"Halte ein gleichmäßiges Tempo und atme während der ganzen Übung ruhig."
+],
+"burpee": [
+"Beginn im Stand, die Füße schulterbreit.",
+"Senke den Körper in die Hocke, indem du die Knie beugst und die Hände vor dir auf den Boden legst.",
+"Kick die Füße nach hinten in die Liegestützposition.",
+"Spring mit den Füßen zurück in die Hocke.",
+"Spring explosiv nach oben und streck die Arme über den Kopf.",
+"Lande weich und geh sofort wieder in die Hocke, um die nächste Wiederholung zu beginnen."
+],
+"turkish-getup": [
+"Leg dich auf den Rücken, die Beine ausgestreckt, und halte die Kettlebell in der rechten Hand, der Arm ganz gestreckt über der Schulter.",
+"Beuge das rechte Knie und stell den rechten Fuß flach auf den Boden, das linke Bein bleibt gestreckt.",
+"Drück dich über den rechten Fuß und heb die Hüfte vom Boden in die Brückenposition.",
+"Schieb das linke Bein unter den Körper, beuge das linke Knie und stell den linken Fuß flach auf den Boden.",
+"Dreh den Oberkörper nach links und stütz dich mit der linken Hand auf den Boden.",
+"Drück dich über den rechten Fuß und die linke Hand und heb den Oberkörper vom Boden in den Kniestand."
+],
+"crossover-pulldown": [
+"Befestige an jeder Seite eines Kabelzugs auf Schulterhöhe einen Kabelgriff.",
+"Stell dich schulterbreit in die Mitte der Maschine.",
+"Greif die Griffe im Obergriff und tritt zurück, sodass die Kabel unter Spannung stehen.",
+"Lehn dich aus der Hüfte leicht nach vorn, der Rücken bleibt gerade und die Brust oben.",
+"Zieh die Griffe nach unten und quer über den Körper und drück die Schulterblätter zusammen.",
+"Halte unten in der Bewegung kurz inne, dann geh langsam zurück in die Ausgangsposition."
+],
+"rope-pulldown": [
+"Befestige ein Seil in hoher Position am Kabelzug.",
+"Stell dich schulterbreit mit dem Gesicht zur Maschine.",
+"Greif das Seil im Obergriff, die Handflächen zeigen zueinander.",
+"Halte den Rücken gerade und lehn dich leicht zurück.",
+"Zieh das Seil zu den Seiten nach unten und drück die Schulterblätter zusammen.",
+"Halte unten in der Bewegung kurz inne."
+],
+"cable-high-row": [
+"Setz dich an den Kabelzug, die Füße flach auf dem Boden und die Knie leicht gebeugt.",
+"Greif den V-Griff im Obergriff, die Handflächen zeigen zueinander und die Hände sind schulterbreit.",
+"Halte den Rücken gerade und lehn dich aus der Hüfte leicht nach vorn.",
+"Zieh den V-Griff zum Oberkörper, indem du die Schulterblätter zurückziehst und die Rückenmuskeln anspannst.",
+"Halte auf dem Höhepunkt der Anspannung kurz inne, dann lass die Spannung langsam nach und geh zurück in die Ausgangsposition."
+],
+"close-chinup": [
+"Greif die Klimmzugstange im Untergriff, die Handflächen zeigen zu dir und die Hände sind schulterbreit.",
+"Häng mit ganz gestreckten Armen und Füßen ohne Bodenkontakt an der Stange.",
+"Spann die Rückenmuskeln an und zieh den Körper zur Stange, die Ellbogen bleiben nah am Körper.",
+"Halte oben kurz inne, dann senke den Körper langsam zurück in die Ausgangsposition."
+],
+"narrow-parallel-pullup": [
+"Häng dich mit engem parallelem Griff an eine Klimmzugstange, die Handflächen zeigen zu dir.",
+"Spann die Rückenmuskeln an und zieh den Körper zur Stange, die Ellbogen bleiben nah am Körper.",
+"Halte oben kurz inne, dann senke den Körper langsam zurück in die Ausgangsposition."
+],
+"mixed-pullup": [
+"Greif die Klimmzugstange im Untergriff (Handflächen zeigen zu dir), die Hände etwas weiter als schulterbreit.",
+"Häng mit ganz gestreckten Armen und Füßen ohne Bodenkontakt an der Stange.",
+"Spann die Rückenmuskeln an und zieh den Körper zur Stange, die Brust führt die Bewegung an.",
+"Halte oben kurz inne, dann senke den Körper kontrolliert zurück in die Ausgangsposition."
+],
+"behind-neck-pullup": [
+"Greif die Klimmzugstange im Obergriff, etwas weiter als schulterbreit.",
+"Häng mit ganz gestreckten Armen und geradem Körper an der Stange.",
+"Spann die Rückenmuskeln an und zieh den Körper zur Stange, die Ellbogen bleiben nah am Körper.",
+"Halte oben kurz inne, dann senke den Körper langsam zurück in die Ausgangsposition."
+],
+"l-pullup": [
+"Greif die Klimmzugstange im Obergriff, etwas weiter als schulterbreit.",
+"Häng mit ganz gestreckten Armen und geradem Körper.",
+"Spann den breiten Rückenmuskel und den Bizeps an und zieh den Körper zur Stange, die Ellbogen bleiben nah am Körper.",
+"Halte oben kurz inne, dann senke den Körper langsam zurück in die Ausgangsposition."
+],
+"scapular-pullup": [
+"Häng dich mit den Handflächen von dir weg an eine Klimmzugstange, die Arme ganz gestreckt.",
+"Zieh die Schulterblätter zurück, indem du sie nach unten und hinten ziehst.",
+"Spann die Rückenmuskeln an und zieh den Körper zur Stange, konzentrier dich darauf, die Schulterblätter zusammenzudrücken.",
+"Halte oben in der Bewegung kurz inne, dann senke den Körper langsam zurück in die Ausgangsposition."
+],
+"lever-one-pulldown": [
+"Stell die Sitzhöhe ein und setz dich so an die Maschine, dass die Brust am Polster ist und die Füße flach auf dem Boden stehen.",
+"Greif den Griff im Obergriff und streck den Arm ganz aus, der Ellbogen bleibt leicht gebeugt.",
+"Zieh den Griff nach unten und quer über den Körper zur gegenüberliegenden Hüfte und drück unten in der Bewegung den breiten Rückenmuskel zusammen.",
+"Führe den Griff langsam zurück in die Ausgangsposition, bis der Arm ganz gestreckt ist."
+],
+"lever-reverse-pulldown": [
+"Stell die Sitzhöhe ein und setz dich so an die Maschine, dass die Knie unter den Polstern sind und die Füße flach auf dem Boden stehen.",
+"Greif die Griffe im Obergriff, etwas weiter als schulterbreit.",
+"Sitz aufrecht mit herausgestreckter Brust und zurückgenommenen Schultern, der untere Rücken bleibt leicht hohl.",
+"Zieh die Griffe zur Brust, die Ellbogen führen die Bewegung an, und drück die Schulterblätter zusammen.",
+"Halte unten in der Bewegung kurz inne, dann lass die Griffe langsam zurück in die Ausgangsposition."
+],
+"ez-pullover": [
+"Leg dich flach auf eine Bank, der Kopf am einen Ende und die Füße auf dem Boden.",
+"Halte die SZ-Stange im Obergriff (Handflächen zeigen von dir weg), die Hände schulterbreit.",
+"Streck die Arme senkrecht über der Brust aus, die Ellbogen bleiben leicht gebeugt.",
+"Senke die Stange in einem Bogen hinter den Kopf, die Ellbogen bleiben leicht gebeugt.",
+"Halte kurz inne, dann bring die Stange zurück in die Ausgangsposition, indem du den Bogen umkehrst."
+],
+"landmine-row": [
+"Stell dich schulterbreit hin, die Knie leicht gebeugt, und halte eine Langhantel mit einer Hand im Obergriff.",
+"Beuge dich in der Hüfte nach vorn, der Rücken bleibt gerade und der Kopf in neutraler Position.",
+"Zieh die Langhantel zur Brust, der Ellbogen bleibt nah am Körper, und drück die Schulterblätter zusammen.",
+"Senke die Langhantel kontrolliert zurück in die Ausgangsposition."
+],
+"ez-reverse-row": [
+"Stell dich schulterbreit hin, die Knie leicht gebeugt.",
+"Halte die SZ-Stange im Untergriff, die Handflächen zeigen nach oben und die Hände sind schulterbreit.",
+"Beuge dich in der Hüfte nach vorn, der Rücken bleibt gerade und die Brust oben, bis der Oberkörper fast parallel zum Boden ist.",
+"Zieh die SZ-Stange zur unteren Brust und drück die Schulterblätter zusammen.",
+"Halte oben kurz inne, dann senke die SZ-Stange langsam zurück in die Ausgangsposition."
+],
+"trx-row": [
+"Befestige einen Schlingentrainer oder Gurte auf Brusthöhe.",
+"Stell dich mit dem Gesicht zum Ankerpunkt und greif die Griffe im Obergriff.",
+"Geh mit den Füßen nach vorn und lehn dich zurück, bis dein Körper schräg steht.",
+"Halte den Körper gerade und die Körpermitte angespannt.",
+"Zieh die Brust zu den Griffen und drück die Schulterblätter zusammen.",
+"Halte oben kurz inne, dann senke dich langsam zurück in die Ausgangsposition."
+],
+"renegade-row": [
+"Beginn im hohen Plank, die Hände an den Kettlebells und die Füße hüftbreit.",
+"Spann die Körpermitte an und halte den Körper in einer geraden Linie vom Kopf bis zu den Fersen.",
+"Zieh eine Kettlebell zur Brust, der Ellbogen bleibt nah am Körper.",
+"Senke die Kettlebell zurück in die Ausgangsposition und wiederhole es mit dem anderen Arm."
+],
+"kb-row": [
+"Stell dich schulterbreit hin und halte eine Kettlebell in einer Hand im Obergriff.",
+"Beuge die Knie leicht und kipp in der Hüfte nach vorn, der Rücken bleibt gerade und die Körpermitte angespannt.",
+"Zieh die Kettlebell zur Brust, der Ellbogen bleibt nah am Körper, und drück die Schulterblätter zusammen.",
+"Halte oben kurz inne, dann senke die Kettlebell langsam zurück in die Ausgangsposition."
+],
+"lever-vbar-row": [
+"Stell die Sitzhöhe ein und setz dich mit dem Gesicht zur Maschine.",
+"Greif den V-Griff im Obergriff, der Rücken bleibt gerade und die Knie leicht gebeugt.",
+"Zieh den V-Griff zum Bauch und drück die Schulterblätter zusammen.",
+"Halte oben in der Bewegung kurz inne, dann lass das Gewicht langsam zurück in die Ausgangsposition."
+],
+"tbar-reverse": [
+"Stell die Sitzhöhe ein und setz dich so an die Maschine, dass die Brust am Polster ist und die Füße flach auf dem Boden stehen.",
+"Greif die Griffe im Obergriff, etwas weiter als schulterbreit.",
+"Halte den Rücken gerade und die Körpermitte angespannt.",
+"Zieh die Griffe zur Brust und drück die Schulterblätter zusammen.",
+"Halte oben in der Bewegung kurz inne, dann lass langsam los und streck die Arme zurück in die Ausgangsposition."
+],
+"smith-reverse-row": [
+"Stell die Multipresse so ein, dass die Stange auf Hüfthöhe liegt.",
+"Stell dich schulterbreit mit dem Gesicht zur Stange.",
+"Beuge die Knie leicht und kipp in der Hüfte nach vorn, der Rücken bleibt gerade.",
+"Greif die Stange im Untergriff, die Hände schulterbreit.",
+"Zieh die Stange zur unteren Brust und drück die Schulterblätter zusammen.",
+"Halte oben kurz inne, dann senke die Stange langsam zurück in die Ausgangsposition."
+],
+"smith-good-morning": [
+"Stell dich schulterbreit hin, die Zehen zeigen nach vorn.",
+"Leg die Langhantel quer über den oberen Rücken, auf dem Trapezmuskel aufgelegt.",
+"Beuge die Knie leicht und kipp in der Hüfte nach vorn, der Rücken bleibt gerade.",
+"Senke den Oberkörper, bis er parallel zum Boden ist, und spür die Dehnung in der Beinrückseite.",
+"Spann Gesäß und Beinrückseite an und richte den Oberkörper zurück in die Ausgangsposition auf."
+],
+"kb-high-pull": [
+"Stell dich breiter als schulterbreit hin, die Zehen zeigen nach außen.",
+"Halte eine Kettlebell mit beiden Händen vor dem Körper, die Arme nach unten gestreckt.",
+"Beuge die Knie und senke die Hüfte in die Hocke, der Rücken bleibt gerade.",
+"Drück dich über die Fersen, streck Hüfte und Knie explosiv und zieh die Kettlebell zum Kinn.",
+"Halte die Ellbogen beim Hochziehen der Kettlebell hoch und weit und drück die Schulterblätter zusammen.",
+"Senke die Kettlebell zurück in die Ausgangsposition und wiederhole für die gewünschte Anzahl an Wiederholungen."
+],
+"reverse-incline-bench": [
+"Stell eine Schrägbank auf einen Winkel von 45 Grad ein.",
+"Leg dich auf die Bank, die Füße flach auf dem Boden.",
+"Greif die Langhantel im Untergriff, die Hände etwas weiter als schulterbreit.",
+"Heb die Langhantel aus dem Ständer und senke sie langsam zur Brust, die Ellbogen bleiben eng am Körper.",
+"Halte kurz inne, wenn die Langhantel die Brust berührt.",
+"Drück die Langhantel zurück in die Ausgangsposition und streck die Arme ganz."
+],
+"cable-bench": [
+"Stell den Kabelzug auf Brusthöhe ein und befestige die Griffe.",
+"Stell dich schulterbreit mit dem Rücken zur Maschine.",
+"Greif die Griffe im Obergriff und tritt nach vorn, sodass die Kabel unter Spannung stehen.",
+"Setz die Füße fest auf den Boden und spann die Körpermitte an.",
+"Beuge die Ellbogen und bring die Hände auf Schulterhöhe, die Ellbogen bilden einen 90-Grad-Winkel.",
+"Drück die Griffe nach vorn und streck die Arme ganz vor dir aus."
+],
+"cable-incline-press": [
+"Stell die Bank auf eine Neigung von 45 Grad ein.",
+"Befestige die Kabelgriffe an den oberen Rollen.",
+"Setz dich mit dem Gesicht zum Kabelzug auf die Bank, die Füße flach auf dem Boden.",
+"Greif die Griffe im Obergriff und bring sie auf Schulterhöhe.",
+"Drück die Griffe nach vorn und oben, bis die Arme ganz gestreckt sind.",
+"Halte kurz inne, dann führe die Griffe langsam zurück in die Ausgangsposition."
+],
+"cable-standing-fly": [
+"Befestige die Griffe an den Kabeln auf Brusthöhe.",
+"Stell dich schulterbreit hin, mit dem Rücken zum Kabelzug.",
+"Greif die Griffe im Obergriff, die Handflächen zeigen nach vorn.",
+"Tritt leicht nach vorn, sodass die Kabel unter Spannung stehen.",
+"Halte die Körpermitte angespannt und den Rücken während der ganzen Übung gerade.",
+"Halte die Ellbogen leicht gebeugt und führe die Arme langsam nach vorn und vor der Brust zusammen."
+],
+"bar-dip": [
+"Greif die parallelen Barren, die Handflächen zeigen nach unten und die Arme sind ganz gestreckt.",
+"Beuge die Knie und kreuze die Knöchel.",
+"Senke den Körper, indem du die Arme beugst, bis die Schultern unter den Ellbogen sind.",
+"Drück dich zurück in die Ausgangsposition, indem du die Arme streckst."
+]
+}

@@ -41,7 +41,7 @@ export const MID_DELT: Block = {
   ids: ['lateral', 'cable-lateral', 'machine-lateral', 'upright-row'],
 };
 
-const NUMBERED = /^(День|Day)\s*\d+$/i;
+const NUMBERED = /^(День|Day|Tag|Jour|Día|Dia|Dzień)\s*\d+$/i;
 /** Повна назва дня: те, як його назвала людина («Груди + спина»), а не «День 1» */
 export const dayFull = (t: { name: string; short: string }) => (t.name && !NUMBERED.test(t.name.trim()) ? t.name : t.short || t.name);
 /** Коротка назва дня для тісних місць: перша частина назви («Верх грудей + ширина спини» → «Верх грудей») */

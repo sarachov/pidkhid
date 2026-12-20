@@ -7,7 +7,7 @@ import { useStore } from '../store';
 import { colors, fonts, GroupId, groupById, groups } from '../theme';
 import { dayFull, dayMini, dayTag, templateById } from '../data/templates';
 import { fmtSets, relativeDay } from '../utils';
-import { tr } from '../i18n';
+import { tr, locale } from '../i18n';
 import { similarTo } from '../components/ExerciseArt';
 import { Equip, equipList, equipName, equipOf } from '../data/exerciseInfo';
 import { useFavs } from '../favorites';
@@ -54,7 +54,7 @@ export function PickerScreen({ date, onBack, onOpen, swapFor, region }: { date: 
     .sort((a, b) => (lastDone.get(b.id)! > lastDone.get(a.id)! ? 1 : -1));
   const rest = exercises
     .filter((e) => !lastDone.has(e.id) && matches(e.name) && passEq(e.id))
-    .sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+    .sort((a, b) => a.name.localeCompare(b.name, locale()));
   const nothing = recent.length === 0 && rest.length === 0;
 
   // вправи з блоків цього дня, яких ще нема в плані
