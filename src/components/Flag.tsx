@@ -29,10 +29,11 @@ export function Flag({ lang, size = 36 }: { lang: Lang; size?: number }) {
           <><Rect width={20} height={60} fill="#0055A4" /><Rect x={20} width={20} height={60} fill="#FFFFFF" /><Rect x={40} width={20} height={60} fill="#EF4135" /></>
         ) : (
           <>
-            <Rect width={60} height={60} fill="#009C3B" />
-            <Path d="M30 9L54 30L30 51L6 30Z" fill="#FFDF00" />
-            <Circle cx={30} cy={30} r={11} fill="#002776" />
-            <Path d="M19.5 27.5C26 25.5 35 27 40.5 32.5" stroke="#FFFFFF" strokeWidth={2} fill="none" />
+            <Rect width={60} height={60} fill="#DA291C" />
+            <Rect width={24} height={60} fill="#046A38" />
+            <Circle cx={24} cy={30} r={10} fill="#FFE900" />
+            <Path d="M19 24.5H29V31.5C29 35 26.5 36.8 24 37.6C21.5 36.8 19 35 19 31.5Z" fill="#DA291C" stroke="#FFFFFF" strokeWidth={1.6} />
+            <Path d="M22 27.5H26V31.5C26 32.8 25 33.6 24 34C23 33.6 22 32.8 22 31.5Z" fill="#FFFFFF" />
           </>
         )}
       </G>
