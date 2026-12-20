@@ -133,7 +133,7 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
                 {done ? <View style={st.badge}><Icon name="check" size={11} color={colors.onAccent} stroke={3.4} /></View> : null}
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[st.name, done && { color: colors.accent }]} numberOfLines={1}>{x.label}</Text>
+                <Text style={[st.name, done && { color: colors.accent }]} numberOfLines={2}>{x.label}</Text>
                 <Text style={[st.sub, !done && ago >= 7 && { color: alpha(colors.accent, 0.8) }]} numberOfLines={1}>{sub}</Text>
               </View>
             </Tap>

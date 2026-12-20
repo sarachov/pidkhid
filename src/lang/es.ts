@@ -1120,7 +1120,7 @@ export const es: Record<string, string> = {
   "Що сталося або що хочеш запропонувати:": "Qué pasó o qué quieres sugerir:",
   "Як повторити (якщо це помилка):": "Cómo repetirlo (si es un error):",
   "ще попереду": "próximo",
-  "ще не робив": "aún no lo has hecho",
+  "ще не робив": "aún no",
   "Додай хоча б одну вправу в будь-який день.": "Añade al menos un ejercicio en algún día.",
   "Назва програми, напр. Моя сушка": "Nombre del programa, p. ej. Mi definición",
   "Назва програми": "Nombre del programa",
