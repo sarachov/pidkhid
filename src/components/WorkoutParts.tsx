@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { dayFull, dayMini, dayTag, dayTemplates, DayTemplate, extraLabel, freeDay, templateById } from '../data/templates';
+import { dayFull, dayMini, dayTag, dayTemplates, DayTemplate, extraNames, freeDay, templateById } from '../data/templates';
 import { useStore, Workout } from '../store';
 import { colors, fonts, radius } from '../theme';
 import { countOf, topStats, formatDayShort, relativeDay, toDateKey, topWeight, WorkSet } from '../utils';
@@ -46,7 +46,7 @@ export function workoutSummary(w: Workout, stats?: { exercises: number; sets: nu
   return (
     [
       stats ? `${countOf(stats.exercises, 'вправа', 'вправи', 'вправ')}, ${countOf(stats.sets, 'підхід', 'підходи', 'підходів')}` : '',
-      w.extras?.length ? w.extras.map(extraLabel).join(', ').toLowerCase() : '',
+      w.extras?.length ? extraNames(w.extras) : '',
     ]
       .filter(Boolean)
       .join(' + ') || tr("Ще порожньо")

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../components/Icon';
 import { Button, Card, Chip, Header, SectionTitle, Tap } from '../components/ui';
 import { SetsDelta } from '../components/WorkoutParts';
-import { dayFull, dayMini, dayTag, dayTemplates, extraLabel, templateById } from '../data/templates';
+import { dayFull, dayMini, dayTag, dayTemplates, extraNames, templateById } from '../data/templates';
 import { useStore, workoutMs } from '../store';
 import { cardioLine } from '../components/Cardio';
 import { MascotBadge } from '../components/Achievements';
@@ -63,7 +63,7 @@ export function SummaryScreen({
     [
       `${dayFull(t)}, ${formatDayLong(date)}`,
       ...items.map((x) => (x.ex ? `${x.ex.name}: ${fmtSets(x.s.sets, x.ex.timed)}` : '')),
-      workout?.extras?.length ? tr("Додатково: {0}", workout.extras.map(extraLabel).join(', ').toLowerCase()) : '',
+      workout?.extras?.length ? tr("Додатково: {0}", extraNames(workout.extras)) : '',
       tr("Разом: {0} підходів, {1} кг{2}", setsCount, fmtInt(toV(vol)), duration ? `, ${fmtDuration(duration)}` : ''),
     ]
       .filter(Boolean)
@@ -188,7 +188,7 @@ export function SummaryScreen({
         )}
 
         {workout?.extras?.length ? (
-          <Text style={st.extras}>{tr("Додатково:")}{' '}{workout.extras.map(extraLabel).join(', ').toLowerCase()}</Text>
+          <Text style={st.extras}>{tr("Додатково:")}{' '}{extraNames(workout.extras)}</Text>
         ) : null}
         {workout?.note ? (
           <Card style={[st.group, { padding: 14, marginTop: 12 }]}>

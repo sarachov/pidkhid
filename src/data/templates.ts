@@ -59,14 +59,21 @@ export const dayMini = (t: { name: string; short: string }) => { const w = dayTa
 export const extras = [
   { id: 'abs', label: tr("Прес") },
   { id: 'obliques', label: tr("Косі м’язи") },
+  { id: 'lowback', label: tr("Поперек") },
   { id: 'neck', label: tr("Шия") },
   { id: 'traps', label: tr("Трапеції") },
+  { id: 'reardelt', label: tr("Задня дельта") },
+  { id: 'rotators', label: tr("Ротатори") },
   { id: 'forearms', label: tr("Передпліччя") },
-  { id: 'lowerback', label: tr("Поперек") },
+  { id: 'grip', label: tr("Хват") },
   { id: 'calves', label: tr("Литки") },
   { id: 'hips', label: tr("Привідні") },
+  { id: 'abductors', label: tr("Відвідні") },
 ];
-export const extraLabel = (id: string) => extras.find((e) => e.id === id)?.label ?? id;
+/** Позначка буває «м'яз» або «м'яз:вправа»; назва — за м'язом */
+export const extraLabel = (id: string) => { const m = id.split(':')[0]; return extras.find((e) => e.id === m)?.label ?? m; };
+/** Назви м'язів без повторів, для рядка «Додатково: …» */
+export const extraNames = (list: string[]) => [...new Set(list.map(extraLabel))].join(', ').toLowerCase();
 
 /** Стандартна програма Романа */
 export const defaultTemplates: DayTemplate[] = [

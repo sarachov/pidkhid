@@ -2454,4 +2454,11 @@ export const en: Record<string, string> = {
   "мало підходів за 7 днів": "few sets in 7 days",
   "без ваги, просто відміть": "no weights, just tick",
   "Привідні": "Adductors",
+  "без ваги: обери м’яз і відміть вправу": "no weights: pick a muscle, tick the exercise",
+  "Ротатори": "Rotator cuff",
+  "Хват": "Grip",
+  "Відвідні": "Abductors",
+  "{0}: зроблено": "{0}: done",
+  "Як робити: {0}": "How to: {0}",
+  "Інша вправа, просто відмітити": "Another exercise, just tick",
 };
