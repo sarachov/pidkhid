@@ -13,14 +13,14 @@ import { Equip, equipList, equipName, equipOf } from '../data/exerciseInfo';
 import { useFavs } from '../favorites';
 import { regionsOf, type Region } from '../data/muscleRegions';
 
-export function PickerScreen({ date, onBack, onOpen, swapFor }: { date: string; onBack: () => void; onOpen: (exerciseId: string) => void; swapFor?: string }) {
+export function PickerScreen({ date, onBack, onOpen, swapFor, region }: { date: string; onBack: () => void; onOpen: (exerciseId: string) => void; swapFor?: string; region?: Region }) {
   const { exercises, sessions, addExercise, workoutOn, planFor, workouts } = useStore();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
   const [eq, setEq] = useState<Equip | null>(null);
-  const [grp, setGrp] = useState<GroupId | null>(null);
-  const [reg, setReg] = useState<Region | null>(null);
+  const [grp, setGrp] = useState<GroupId | null>(() => (region ? (Object.keys(SUB) as GroupId[]).find((g) => SUB[g]!.includes(region)) ?? null : null));
+  const [reg, setReg] = useState<Region | null>(region ?? null);
   const favs = useFavs();
 
   const lastSession = useMemo(() => {
@@ -207,7 +207,7 @@ const SUB_NAME: Partial<Record<Region, string>> = {
   lats: tr("Широчайші"), midBack: tr("Середина спини"), traps: tr("Трапеції"), lowerBack: tr("Поперек"),
   deltFront: tr("Передня дельта"), deltSide: tr("Середня дельта"), deltRear: tr("Задня дельта"),
   biceps: tr("Біцепс"), triceps: tr("Трицепс"), forearms: tr("Передпліччя"),
-  quads: tr("Квадрицепс"), hamstrings: tr("Задня поверхня стегна"), glutes: tr("Сідниці"), hips: tr("Привідні й відвідні"), calves: tr("Литки"),
+  quads: tr("Квадрицепс"), hamstrings: tr("Біцепс стегна"), glutes: tr("Сідниці"), hips: tr("Привідні й відвідні"), calves: tr("Литки"),
   abs: tr("Прес"), obliques: tr("Косі м’язи"),
 };
 

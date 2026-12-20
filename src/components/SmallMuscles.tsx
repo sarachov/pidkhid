@@ -1,9 +1,9 @@
 // «Що відстає» в тренуванні.
-// Підказки (до 3): м'яз недобирає тижневої норми, просів проти свого звичного обсягу або відстає від пари
-// (задня дельта проти жимів, задня поверхня стегна проти квадрицепса). Пасують сьогоднішньому дню, свіжі м'язи,
-// не більше одного «будь-коли» м'яза. Під ними — «Інші м'язи»: вкладки, плитки з тижневими підходами, а натиск
-// на плитку одразу показує вправи, які «+» додає в тренування.
-import React, { useMemo, useRef, useState } from 'react';
+// Підказки (до 3): м'яз за 7 днів набрав менше половини норми (своєї звичної, якщо вона є) або відстає від пари
+// (задня дельта проти жимів, біцепс стегна проти квадрицепса). Один м'яз на частину тіла, не більше одного
+// «будь-коли» м'яза, без великих м'язів, які закриває інший день програми. Додане згортається в тонкий рядок.
+// Під ними — «Обрати м'яз самому»: вкладки, плитки з тижневими підходами, під плиткою вправи з «+».
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { kv } from '../kv';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import type { Exercise } from '../data/exercises';
@@ -53,7 +53,7 @@ const PICKS: Partial<Record<Region, string[]>> = {
 };
 
 const NAME: Record<Region, string> = {
-  quads: tr("Квадрицепс"), hamstrings: tr("Задня поверхня стегна"), glutes: tr("Сідниці"), hips: tr("Привідні й відвідні"), calves: tr("Литки"),
+  quads: tr("Квадрицепс"), hamstrings: tr("Біцепс стегна"), glutes: tr("Сідниці"), hips: tr("Привідні й відвідні"), calves: tr("Литки"),
   lats: tr("Широчайші"), midBack: tr("Середина спини"), traps: tr("Трапеції"), neck: tr("Шия"), lowerBack: tr("Поперек"),
   deltFront: tr("Передня дельта"), deltSide: tr("Середня дельта"), deltRear: tr("Задня дельта"),
   biceps: tr("Біцепс"), triceps: tr("Трицепс"), forearms: tr("Передпліччя"),
@@ -86,22 +86,35 @@ const HIGH_REPS = new Set<Region>(['forearms', 'calves', 'abs', 'obliques', 'nec
 
 const kitOf = (id: string) => (/^cable-|-pushdown|pushdown$|face-pull|crossover|straight-pulldown|cable-row/.test(id) ? 'cable' : /machine|pec-deck|leg-ext|leg-curl|chest-row|ductor|calf-seated/.test(id) ? 'machine' : /^bb-|hip-thrust/.test(id) ? 'bb' : /^db-|lateral$|hammer|front-raise|rear-delt|incline-flyes/.test(id) ? 'db' : 'free');
 
+/** Великі м'язи: якщо їх закриває інший день програми, наприкінці чужого тренування не пропонуємо */
+const BIG = new Set<Region>(['quads', 'hamstrings', 'glutes', 'lats', 'midBack', 'chestUpper', 'chestMid']);
+const GROUP_OF = (r: Region) => GROUPS.find((g) => g.regions.includes(r))?.id ?? r;
+/** Чи є на цей м'яз фільтр у каталозі */
+const IN_CATALOGUE = new Set<Region>(['chestUpper', 'chestMid', 'chestLower', 'lats', 'midBack', 'traps', 'lowerBack', 'deltFront', 'deltSide', 'deltRear', 'biceps', 'triceps', 'forearms', 'quads', 'hamstrings', 'glutes', 'hips', 'calves', 'abs', 'obliques']);
+
+const DAY_KEY = 'virtus-sm-day';
+type DayState = { hidden: Region[]; added: Record<string, Region> };
+const readDay = (date: string): DayState => {
+  try { const v = JSON.parse(kv.get(DAY_KEY) ?? 'null'); if (v && v.date === date) return { hidden: v.hidden ?? [], added: v.added ?? {} }; } catch { /* порожньо */ }
+  return { hidden: [], added: {} };
+};
+
 const MUTE_KEY = 'virtus-muted-muscles';
 const readMuted = (): Region[] => { try { const v = JSON.parse(kv.get(MUTE_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 
-type Lag = { r: Region; week: number; base: number; why: string; score: number };
+type Lag = { r: Region; why: string; score: number };
 
-export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: string) => void }) {
+export function SmallMuscles({ date, onOpen, onMore }: { date: string; onOpen: (id: string) => void; onMore?: (r: Region) => void }) {
   const { sessions, workouts, exerciseById, planFor, addToPlan, removeExercise, historyOf, workoutOn, setDraft, draftOf } = useStore();
   const [turn, setTurn] = useState<Record<string, number>>({});
-  // що вже натиснув: лишається на місці з галочкою
-  const [kept, setKept] = useState<Record<string, string>>({});
-  // підказки, які прибрав хрестиком
-  const [hidden, setHidden] = useState<Region[]>([]);
-  // м'язи, які просив не пропонувати ніколи (довгий натиск на хрестик)
+  // що прибрав хрестиком і що додав звідси: тримаємо до кінця дня, щоб не губилось, коли відкриваєш вправу
+  const [day, setDay] = useState<DayState>(() => readDay(date));
+  useEffect(() => { kv.set(DAY_KEY, JSON.stringify({ date, ...day })); }, [date, day]);
+  const { hidden, added: addedRaw } = day;
+  // м'язи, які просив не пропонувати ніколи
   const [muted, setMuted] = useState<Region[]>(readMuted);
-  const mute = (r: Region, on: boolean) => setMuted((m) => { const n = on ? [...new Set([...m, r])] : m.filter((x) => x !== r); kv.set(MUTE_KEY, JSON.stringify(n)); return n; });
-  // перший показаний набір підказок тримаємо, щоб список не стрибав після кожного підходу
+  const mute = (rs: Region[], on: boolean) => setMuted((m) => { const n = on ? [...new Set([...m, ...rs])] : m.filter((x) => !rs.includes(x)); kv.set(MUTE_KEY, JSON.stringify(n)); return n; });
+  // перший показаний набір підказок тримаємо, щоб список не стрибав
   const frozen = useRef<Region[] | null>(null);
   const [picking, setPicking] = useState(false);
   const [tab, setTab] = useState<string | null>(null);
@@ -110,6 +123,10 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
   const plan = planFor(date);
   const typeId = workoutOn(date)?.typeId ?? 'free';
   const past = date < toDateKey();
+  // додане звідси, яке досі в тренуванні
+  const added: Record<string, Region> = {};
+  for (const [id, r] of Object.entries(addedRaw)) if (plan.includes(id)) added[id] = r;
+  const addedRegions = [...new Set(Object.values(added))];
 
   const data = useMemo(() => {
     const from = shiftDate(date, -6);
@@ -118,7 +135,6 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
     const logged: Partial<Record<Region, number>> = {};
     const base: Partial<Record<Region, number>> = {};
     const byDay: Record<string, Partial<Record<Region, number>>> = {};
-    const lastMain: Partial<Record<Region, string>> = {};
     const trained60 = new Set<Region>();
     const today: Record<string, number> = {};
     const kits: Record<string, number> = {};
@@ -138,14 +154,13 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
       if (s.date >= d30) { recentSessions++; kits[kitOf(ex.id)] = (kits[kitOf(ex.id)] ?? 0) + 1; }
       if (s.date === date) today[s.exerciseId] = (today[s.exerciseId] ?? 0) + n;
       for (const [r, w] of Object.entries(regionsOf(ex)) as [Region, number][]) {
-        if (w >= 1 && (!lastMain[r] || lastMain[r]! < s.date)) lastMain[r] = s.date;
         if (w >= 1 && s.date >= d60) trained60.add(r);
         if (s.date >= from) { week[r] = (week[r] ?? 0) + n * w; logged[r] = (logged[r] ?? 0) + n * w; }
         else if (s.date >= baseFrom) base[r] = (base[r] ?? 0) + (n * w) / 4;
         (byDay[s.date] ??= {})[r] = (byDay[s.date][r] ?? 0) + n * w;
       }
     }
-    // сьогоднішній план: скільки задумано, але не менше, ніж уже записано (щоб підказки не стрибали після першого підходу)
+    // сьогоднішній план: рахуємо й те, що задумано, але ще не зроблено
     const tpl = templateById(typeId);
     const targets = tpl.targets ?? {};
     const mainToday = new Set<Region>();
@@ -174,64 +189,70 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
     const young = first === '9999' || daysBetween(first, date) < 7 || workoutsSoFar < 3;
     const hasBase = first <= shiftDate(date, -27);
     const sum = (o: Partial<Record<Region, number>>) => Object.values(o).reduce((a, b) => a + (b ?? 0), 0);
-    // повернення після перерви або легкий тиждень: усе «відстає», підказки тут лише заважають
+    // повернення після перерви: усе «відстає», підказки тут лише заважають
     const comeback = hasBase && sum(base) >= 20 && sum(logged) < 0.3 * sum(base) && !!lastBefore && daysBetween(lastBefore, date) >= 10;
+
+    // одна норма на м'яз і в підказці, і на плитці: своя звична, якщо вона є, інакше загальний орієнтир
+    const norm = {} as Record<Region, number>;
+    const own = new Set<Region>();
+    for (const r of Object.keys(TARGET) as Region[]) {
+      const b = hasBase ? Math.round(base[r] ?? 0) : 0;
+      if (b >= 4) { norm[r] = b; own.add(r); } else norm[r] = TARGET[r];
+    }
 
     const y1 = byDay[shiftDate(date, -1)] ?? {};
     const y2 = byDay[shiftDate(date, -2)] ?? {};
     const W = (r: Region) => week[r] ?? 0;
+    const done = (r: Region) => Math.floor(logged[r] ?? 0);
     const pressing = W('chestUpper') + W('chestMid') + W('chestLower') + W('deltFront');
     const lags: Lag[] = [];
     for (const r of Object.keys(TARGET) as Region[]) {
       if (NO_AUTO.has(r) || !PICKS[r]?.length) continue;
       if (OPT_IN.has(r) && !trained60.has(r)) continue;
       if (mainToday.has(r)) continue;
+      if (BIG.has(r) && otherDays.has(r)) continue;
       if ((y1[r] ?? 0) >= 3 || (y2[r] ?? 0) >= 6) continue;
       const wk = W(r);
-      const b = hasBase ? base[r] ?? 0 : 0;
       let why = '';
       let sev = 0;
-      // перекоси: задня дельта проти жимів, задня поверхня стегна проти квадрицепса
-      if (r === 'deltRear' && pressing >= 9 && wk < pressing / 3) { why = tr("{0} проти {1} на жимах", Math.floor(wk), Math.round(pressing)); sev = 1 - wk / (pressing / 3); }
-      else if (r === 'hamstrings' && W('quads') >= 6 && wk < W('quads') / 2) { why = tr("{0} проти {1} на квадрицепс", Math.floor(wk), Math.round(W('quads'))); sev = 1 - wk / (W('quads') / 2); }
-      if (!why && b >= 4 && wk < 0.6 * b) { why = tr("зазвичай {0}, цього тижня {1}", Math.round(b), Math.floor(wk)); sev = 1 - wk / b; }
-      if (!why && wk < 0.5 * TARGET[r]) {
-        const x = Math.floor(wk);
-        why = x > 0 ? tr("{0} з {1} підходів за тиждень", x, TARGET[r]) : lastMain[r] ? tr("0 за тиждень · востаннє {0} дн. тому", daysBetween(lastMain[r]!, date)) : tr("0 підходів за тиждень");
-        sev = 1 - wk / TARGET[r];
-      }
+      // перекоси: задня дельта проти жимів, біцепс стегна проти квадрицепса
+      if (r === 'deltRear' && pressing >= 9 && wk < pressing / 3) { why = tr("{0} проти {1} на жимах", done(r), Math.round(pressing)); sev = 1 - wk / (pressing / 3); }
+      else if (r === 'hamstrings' && W('quads') >= 6 && wk < W('quads') / 2) { why = tr("{0} проти {1} на квадрицепс", done(r), Math.round(W('quads'))); sev = 1 - wk / (W('quads') / 2); }
+      if (!why && wk < (own.has(r) ? 0.6 : 0.5) * norm[r]) { why = tr("{0} з {1}", done(r), norm[r]); sev = 1 - wk / norm[r]; }
       if (!why) continue;
-      // що пасує сьогоднішньому дню
-      let fit = 1;
-      if (warm.has(r)) fit = 1.5;
-      else if (otherDays.has(r)) fit = 0.5;
-      lags.push({ r, week: wk, base: b, why, score: sev * fit });
+      // що пасує сьогоднішньому дню; за рівних умов першими йдуть дрібні м'язи, їх і добивають наприкінці
+      const fit = warm.has(r) ? 1.5 : otherDays.has(r) ? 0.5 : 1;
+      lags.push({ r, why, score: sev * fit + (ANYTIME.has(r) ? 0.05 : 0) });
     }
     lags.sort((a, b) => b.score - a.score);
-    return { young, comeback, lags, week, base, lastMain, mainToday, kits, recentSessions };
+    return { young, comeback, lags, logged, norm, kits, recentSessions, mainToday };
   }, [sessions, workouts, exerciseById, plan, typeId, date, past]);
 
-  // підказки без прибраних, максимум 3, з них не більше одного «будь-коли» м'яза
+  // підказки: разом із уже доданим не більше 3, один м'яз на частину тіла, не більше одного «будь-коли» м'яза
   const tips: Lag[] = [];
-  if (!data.young && !data.comeback) {
-    const ok = (r: Region) => !hidden.includes(r) && !muted.includes(r) && !kept[r];
-    // спершу ті, що вже показували, поки вони ще відстають
+  if (!data.young && !data.comeback && !past) {
     const lagBy = new Map(data.lags.map((l) => [l.r, l]));
-    let anytime = 0;
+    const room = Math.max(0, 3 - addedRegions.length);
+    const groups = new Set(addedRegions.map(GROUP_OF));
+    let anytime = addedRegions.some((r) => ANYTIME.has(r)) ? 1 : 0;
     const take = (l: Lag) => {
-      if (!ok(l.r) || tips.some((x) => x.r === l.r) || tips.length >= 3) return;
+      if (tips.length >= room || hidden.includes(l.r) || muted.includes(l.r) || addedRegions.includes(l.r) || tips.some((x) => x.r === l.r)) return;
+      if (groups.has(GROUP_OF(l.r))) return;
       if (ANYTIME.has(l.r)) { if (anytime) return; anytime++; }
+      groups.add(GROUP_OF(l.r));
       tips.push(l);
     };
     for (const r of frozen.current ?? []) { const l = lagBy.get(r); if (l) take(l); }
-    for (const l of data.lags) take(l);
-    if (tips.length && !frozen.current) frozen.current = tips.map((l) => l.r);
-    else if (frozen.current) frozen.current = [...new Set([...frozen.current, ...tips.map((l) => l.r)])];
+    // після першого показу нових підказок не підсовуємо: список не росте під пальцем
+    if (!frozen.current) { for (const l of data.lags) take(l); if (tips.length) frozen.current = tips.map((l) => l.r); }
+    else if (!frozen.current.length || hidden.length) for (const l of data.lags) take(l);
   }
-  const keptRows = (Object.keys(kept) as Region[]).map((r) => data.lags.find((l) => l.r === r) ?? { r, week: data.week[r] ?? 0, base: 0, why: '', score: 0 });
-  const rows = [...keptRows, ...tips];
 
-  /** Вправи на м'яз, найкраща перша: знайомі, з обладнанням, яким користуєшся, без того, що вже сьогодні */
+  const lastOf = (id: string) => {
+    const h = historyOf(id).find((s) => s.date < date && workSets(s.sets).length);
+    return h ? workSets(h.sets).reduce((m, s) => (s.weight > m.weight || (s.weight === m.weight && s.reps > m.reps) ? s : m)) : null;
+  };
+  /** Вправи на м'яз, найкраща перша: знайомі, з обладнанням, яким користуєшся */
   const ranked = (r: Region): Exercise[] => {
     const d90 = shiftDate(date, -90);
     const d7 = shiftDate(date, -7);
@@ -243,7 +264,7 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
         let sc = -k;
         if (h.filter((s) => s.date >= d90).length >= 2) sc += 40;
         if (data.recentSessions >= 5 && !data.kits[kitOf(id)]) sc -= 20;
-        for (const [x, w] of Object.entries(regionsOf(e)) as [Region, number][]) if (w < 1 && data.mainToday.has(x)) sc -= 25;
+        for (const [x, w] of Object.entries(regionsOf(e)) as [Region, number][]) if (w < 1 && data.mainToday.has(x) && !addedRegions.includes(x)) sc -= 25;
         if (h[0] && h[0].date >= d7 && h[0].date < date) sc -= 10;
         return { e, sc };
       })
@@ -251,106 +272,125 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
       .sort((a, b) => b.sc - a.sc)
       .map((x) => x.e);
   };
+  /** Добивання — це 2–3 підходи; нову вправу починаємо з двох */
+  const setsFor = (r: Region, e: Exercise) => (lastOf(e.id) ? Math.min(3, Math.max(2, Math.round(data.norm[r] - (data.logged[r] ?? 0)))) : 2);
   const dose = (r: Region, e: Exercise) => {
-    const h = historyOf(e.id).find((s) => s.date < date && workSets(s.sets).length);
-    const sets = Math.min(4, Math.max(2, Math.round(TARGET[r] - (data.week[r] ?? 0))));
+    const top = lastOf(e.id);
     const reps = e.timed ? tr("30–45 с") : HIGH_REPS.has(r) ? '15–20' : '10–15';
-    const top = h ? workSets(h.sets).reduce((m, s) => (s.weight > m.weight || (s.weight === m.weight && s.reps > m.reps) ? s : m)) : null;
-    return top ? tr("{0} × {1} · минулого разу {2}", sets, reps, top.weight > 0 && !e.timed ? `${fmtW(top.weight)} ${wUnit()} × ${top.reps}` : fmtSet(top, e.timed)) : tr("{0} × {1} · нова, почни легко", sets, reps);
+    return top ? tr("{0} × {1} · було {2}", setsFor(r, e), reps, top.weight > 0 && !e.timed ? `${fmtW(top.weight)} ${wUnit()} × ${top.reps}` : e.timed ? fmtSet(top, true) : tr("{0} повт.", top.reps)) : tr("{0} × {1} · ще не робив", setsFor(r, e), reps);
   };
   /** Додати з готовими рядками: скільки підходів радимо, з минулою вагою й повторами */
-  const addWithDose = (r: Region, e: Exercise) => {
+  const add = (r: Region, e: Exercise) => {
+    const top = lastOf(e.id);
+    const sets = setsFor(r, e);
     addToPlan(date, e.id);
+    setDay((d) => ({ ...d, added: { ...d.added, [e.id]: r } }));
     if (draftOf(date, e.id)?.length) return;
-    const h = historyOf(e.id).find((s) => s.date < date && workSets(s.sets).length);
-    const top = h ? workSets(h.sets).reduce((m, s) => (s.weight > m.weight || (s.weight === m.weight && s.reps > m.reps) ? s : m)) : null;
-    const sets = Math.min(4, Math.max(2, Math.round(TARGET[r] - (data.week[r] ?? 0))));
-    const reps = top?.reps ?? (e.timed ? 30 : HIGH_REPS.has(r) ? 15 : 12);
-    setDraft(date, e.id, Array.from({ length: sets }, () => ({ weight: top?.weight ?? 0, reps, done: false })));
+    setDraft(date, e.id, Array.from({ length: sets }, () => ({ weight: top?.weight ?? 0, reps: top?.reps ?? (e.timed ? 30 : HIGH_REPS.has(r) ? 15 : 12), done: false })));
   };
   const inPlan = (id: string) => plan.includes(id);
+  // назад можна, поки в цій вправі нема жодного записаного підходу
   const canUndo = (id: string) => !sessions.some((s) => s.date === date && s.exerciseId === id);
-  const toggleEx = (r: Region, id: string) => {
-    const e = exerciseById(id);
-    if (!inPlan(id)) { if (e) addWithDose(r, e); return true; }
-    if (canUndo(id)) removeExercise(date, id);
-    return false;
+  const undo = (id: string) => {
+    if (!added[id] || !canUndo(id)) return;
+    removeExercise(date, id);
+    setDay((d) => { const n = { ...d.added }; delete n[id]; return { ...d, added: n }; });
   };
-  const lagging = (r: Region) => !NO_AUTO.has(r) && (data.week[r] ?? 0) / TARGET[r] < 0.5;
+  const ratio = (r: Region) => (data.logged[r] ?? 0) / data.norm[r];
 
-  const empty = data.young
+  const empty = past ? '' : data.young
     ? tr("Ще мало записів. Підказки з’являться після 3 тренувань і тижня історії")
     : data.comeback
       ? tr("Схоже на повернення після перерви. Спершу основні вправи, добивати будемо пізніше")
-      : hidden.length && data.lags.length
-        ? tr("Підказки сховано до кінця дня")
-        : tr("Усі м’язи мають хоча б половину тижневої норми");
+      : hidden.length ? '' : tr("За 7 днів жоден м’яз не відстає");
+  const allGood = !past && !data.young && !data.comeback && !hidden.length;
+
+  // порядок: спершу те, що показали першим (додане стоїть на місці своєї підказки), далі додане з плиток
+  const slots: ({ kind: 'tip'; l: Lag } | { kind: 'added'; id: string; r: Region })[] = [];
+  const addedIds = Object.keys(added);
+  const usedIds = new Set<string>();
+  for (const r of frozen.current ?? []) {
+    const ids = addedIds.filter((id) => added[id] === r);
+    if (ids.length) for (const id of ids) { slots.push({ kind: 'added', id, r }); usedIds.add(id); }
+    else { const l = tips.find((x) => x.r === r); if (l) slots.push({ kind: 'tip', l }); }
+  }
+  for (const l of tips) if (!slots.some((s) => s.kind === 'tip' && s.l.r === l.r)) slots.push({ kind: 'tip', l });
+  for (const id of addedIds) if (!usedIds.has(id)) slots.push({ kind: 'added', id, r: added[id] });
 
   return (
     <View style={st.card}>
-      {!rows.length ? (
+      {!slots.length && empty ? (
         <View style={st.note}>
-          <Icon name="check" size={16} color={colors.accent} stroke={3} />
+          {allGood ? <Icon name="check" size={16} color={colors.accent} stroke={3} /> : null}
           <Text style={st.noteText}>{empty}</Text>
         </View>
       ) : null}
-      {rows.map((l, i) => {
-        const keptId = kept[l.r];
-        const added = !!keptId && inPlan(keptId);
-        const order = ranked(l.r).filter((e) => !inPlan(e.id) || e.id === keptId);
-        const ex = keptId ? exerciseById(keptId) : order[(turn[l.r] ?? 0) % Math.max(1, order.length)];
+      {slots.map((s, i) => {
+        if (s.kind === 'added') {
+          const ex = exerciseById(s.id);
+          if (!ex) return null;
+          const can = canUndo(s.id);
+          return (
+            <View key={'a' + s.id} style={[st.done, i > 0 && st.sep]}>
+              <Icon name="check" size={15} color={colors.accent} stroke={3} />
+              <Tap onPress={() => onOpen(ex.id)} style={{ flex: 1, minWidth: 0 }} accessibilityRole="button">
+                <Text style={st.doneText} numberOfLines={1}><Text style={st.doneRegion}>{NAME[s.r]}</Text>{'  '}{ex.name}</Text>
+              </Tap>
+              {can ? (
+                <Tap onPress={() => undo(s.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Прибрати {0} з тренування", ex.name)}>
+                  <Text style={st.link}>{tr("Скасувати")}</Text>
+                </Tap>
+              ) : <Text style={st.doneNote}>{tr("у тренуванні")}</Text>}
+            </View>
+          );
+        }
+        const l = s.l;
+        const order = ranked(l.r).filter((e) => !inPlan(e.id));
+        const ex = order[(turn[l.r] ?? 0) % Math.max(1, order.length)];
         if (!ex) return null;
         return (
-          <View key={l.r} style={[st.row, i > 0 && st.sep, added && st.rowAdded]}>
-            <Tap onPress={() => onOpen(ex.id)} style={st.thumb} accessibilityRole="button" accessibilityLabel={ex.name}>
-              <ExerciseThumb ex={ex} width={52} />
-            </Tap>
+          <View key={l.r} style={[st.row, i > 0 && st.sep]}>
+            <View style={st.thumbBox}>
+              <Tap onPress={() => onOpen(ex.id)} style={st.thumb} accessibilityRole="button" accessibilityLabel={ex.name}>
+                <ExerciseThumb ex={ex} width={52} />
+              </Tap>
+              {order.length > 1 ? (
+                <Tap onPress={() => setTurn((t) => ({ ...t, [l.r]: (t[l.r] ?? 0) + 1 }))} hitSlop={8} style={st.swap} accessibilityRole="button" accessibilityLabel={tr("Інша вправа на {0}", NAME[l.r].toLowerCase())}>
+                  <Icon name="repeat" size={12} color={colors.muted} />
+                </Tap>
+              ) : null}
+            </View>
             <Tap onPress={() => onOpen(ex.id)} style={{ flex: 1, minWidth: 0 }} accessibilityRole="button">
-              <Text style={st.region} numberOfLines={1}>{NAME[l.r].toUpperCase()}</Text>
+              <Text style={st.region} numberOfLines={1}>{NAME[l.r].toUpperCase()}<Text style={st.why}>{'  ·  '}{l.why}</Text></Text>
               <Text style={st.name} numberOfLines={2}>{ex.name}</Text>
-              <Text style={st.why} numberOfLines={2}>{added ? tr("додано в тренування") : l.why}</Text>
               <Text style={st.dose} numberOfLines={1}>{dose(l.r, ex)}</Text>
             </Tap>
-            <Tap
-              onPress={() => {
-                if (!keptId) { addWithDose(l.r, ex); setKept((k) => ({ ...k, [l.r]: ex.id })); return; }
-                // назад можна, поки в цій вправі нема жодного записаного підходу
-                if (!canUndo(ex.id)) return;
-                removeExercise(date, ex.id);
-                setKept((k) => { const n = { ...k }; delete n[l.r]; return n; });
-              }}
-              hitSlop={6}
-              style={[st.plus, added && st.plusOn]}
-              accessibilityRole="button"
-              accessibilityLabel={added ? tr("Прибрати {0} з тренування", ex.name) : tr("Додати {0}", ex.name)}
-            >
-              <Icon name={added ? 'check' : 'plus'} size={18} color={added ? colors.accent : colors.onAccent} stroke={3} />
+            <Tap onPress={() => add(l.r, ex)} hitSlop={6} style={st.plus} accessibilityRole="button" accessibilityLabel={tr("Додати {0}", ex.name)}>
+              <Icon name="plus" size={18} color={colors.onAccent} stroke={3} />
             </Tap>
-            {!keptId ? (
-              <View style={st.side}>
-                {order.length > 1 ? (
-                  <Tap onPress={() => setTurn((t) => ({ ...t, [l.r]: (t[l.r] ?? 0) + 1 }))} hitSlop={6} style={st.mini} accessibilityRole="button" accessibilityLabel={tr("Інша вправа на {0}", NAME[l.r].toLowerCase())}>
-                    <Icon name="repeat" size={14} color={colors.muted} />
-                  </Tap>
-                ) : null}
-                <Tap onPress={() => setHidden((h) => [...h, l.r])} onLongPress={() => mute(l.r, true)} delayLongPress={450} hitSlop={6} style={st.mini} accessibilityRole="button" accessibilityLabel={tr("Прибрати {0} зі списку", NAME[l.r].toLowerCase())} accessibilityHint={tr("Довгий натиск — не пропонувати цей м’яз ніколи")}>
-                  <Icon name="x" size={13} color={colors.muted} stroke={2.4} />
-                </Tap>
-              </View>
-            ) : null}
+            <Tap onPress={() => setDay((d) => ({ ...d, hidden: [...d.hidden, l.r] }))} hitSlop={6} style={st.mini} accessibilityRole="button" accessibilityLabel={tr("Прибрати {0} зі списку", NAME[l.r].toLowerCase())}>
+              <Icon name="x" size={13} color={colors.faint} stroke={2.4} />
+            </Tap>
           </View>
         );
       })}
-      <View style={st.choose}>
+      {hidden.length && !past ? (
+        <View style={[st.hiddenRow, slots.length > 0 && st.sep]}>
+          <Text style={st.hiddenText} numberOfLines={1}>{tr("Сховано: {0}", hidden.map((r) => NAME[r].toLowerCase()).join(', '))}</Text>
+          <Tap onPress={() => setDay((d) => ({ ...d, hidden: [] }))} hitSlop={8} accessibilityRole="button"><Text style={st.link}>{tr("Повернути")}</Text></Tap>
+          <Tap onPress={() => { mute(hidden, true); setDay((d) => ({ ...d, hidden: [] })); }} hitSlop={8} accessibilityRole="button"><Text style={st.linkDim}>{tr("Не пропонувати")}</Text></Tap>
+        </View>
+      ) : null}
+      <View style={[st.choose, !slots.length && !empty && !hidden.length && { borderTopWidth: 0 }]}>
         <Tap onPress={() => setPicking((x) => !x)} style={st.chooseHead} accessibilityRole="button" accessibilityState={{ expanded: picking }}>
-          <Text style={st.chooseTitle}>{tr("Інші м’язи")}</Text>
+          <Text style={st.chooseTitle}>{tr("Обрати м’яз самому")}</Text>
           <Icon name={picking ? 'up' : 'down'} size={16} color={colors.muted} />
         </Tap>
         {picking ? (() => {
-          const score = (g: typeof GROUPS[number]) => Math.min(...g.regions.map((x) => (data.week[x] ?? 0) / TARGET[x]));
+          const score = (g: typeof GROUPS[number]) => Math.min(...g.regions.map(ratio));
           const cur = GROUPS.find((g) => g.id === tab) ?? [...GROUPS].filter((g) => g.id !== 'neck').sort((a, b) => score(a) - score(b))[0];
           const tiles = cur.regions;
-          const per = wide ? 3 : 2;
+          const per = wide && tiles.length !== 4 ? 3 : 2;
           const out: React.ReactNode[] = [];
           for (let k = 0; k < tiles.length; k += per) {
             const line = tiles.slice(k, k + per);
@@ -358,50 +398,58 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
               <View key={'l' + k} style={st.tiles}>
                 {line.map((x) => {
                   const on = open === x;
-                  const wk = data.week[x] ?? 0;
-                  const full = wk >= TARGET[x];
-                  const low = lagging(x);
-                  const pic = ranked(x)[0];
+                  const wk = Math.floor(data.logged[x] ?? 0);
+                  const low = ratio(x) < 0.5;
                   return (
                     <Tap
                       key={x}
                       onPress={() => setOpen(on ? null : x)}
-                      style={[st.tile, { width: wide ? '32.3%' : '48.6%' }, on && st.tileOn]}
+                      style={[st.tile, on && st.tileOn]}
                       accessibilityRole="button"
                       accessibilityState={{ expanded: on }}
-                      accessibilityLabel={tr("{0}: {1} підходів за тиждень, орієнтир {2}", NAME[x], Math.floor(wk), TARGET[x])}
+                      accessibilityLabel={tr("{0}: {1} підходів за тиждень, орієнтир {2}", NAME[x], wk, data.norm[x])}
                     >
-                      {pic ? <View style={st.tileThumb}><ExerciseThumb ex={pic} width={40} /></View> : null}
-                      <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
-                        <Text style={[st.tileName, on && { color: colors.accent }]} numberOfLines={2}>{NAME[x]}</Text>
-                        <View style={st.barRow}>
-                          <View style={st.bar}><View style={[st.barFill, { width: `${Math.max(4, Math.min(1, wk / TARGET[x]) * 100)}%` }, !low && st.barOk]} /></View>
-                          <Text style={[st.tileNum, low && { color: colors.accent }]}>{full ? `✓ ${Math.floor(wk)}` : tr("{0} з {1}", Math.floor(wk), TARGET[x])}</Text>
-                        </View>
+                      <Text style={[st.tileName, on && { color: colors.accent }]} numberOfLines={1}>{NAME[x]}</Text>
+                      <View style={st.barRow}>
+                        <View style={st.bar}><View style={[st.barFill, { width: `${Math.max(4, Math.min(1, ratio(x)) * 100)}%` }, !low && st.barOk]} /></View>
+                        <Text style={[st.tileNum, low && { color: colors.accent }]}>{wk >= data.norm[x] ? `✓ ${wk}` : tr("{0} з {1}", wk, data.norm[x])}</Text>
                       </View>
                     </Tap>
                   );
                 })}
+                {Array.from({ length: per - line.length }, (_, q) => <View key={q} style={[st.tile, { backgroundColor: 'transparent' }]} />)}
               </View>,
             );
             const o = line.find((x) => x === open);
             if (o) {
+              const list = ranked(o).slice(0, 4);
               out.push(
                 <View key={'t' + k} style={st.tray}>
-                  {ranked(o).slice(0, 4).map((e) => {
+                  {list.map((e, j) => {
+                    const mine = !!added[e.id];
                     const inp = inPlan(e.id);
                     return (
-                      <View key={e.id} style={[st.trayCard, { flexBasis: wide ? '31%' : '46%' }, inp && st.trayOn]}>
+                      <View key={e.id} style={[st.trayRow, j > 0 && st.sep]}>
                         <Tap onPress={() => onOpen(e.id)} style={st.trayThumb} accessibilityRole="button" accessibilityLabel={e.name}>
-                          <ExerciseThumb ex={e} width={44} />
+                          <ExerciseThumb ex={e} width={38} />
                         </Tap>
-                        <Text style={st.trayName} numberOfLines={3}>{e.name}</Text>
-                        <Tap onPress={() => toggleEx(o, e.id)} hitSlop={6} style={[st.trayPlus, inp && st.plusOn]} accessibilityRole="button" accessibilityLabel={inp ? tr("Прибрати {0} з тренування", e.name) : tr("Додати {0}", e.name)}>
-                          <Icon name={inp ? 'check' : 'plus'} size={15} color={inp ? colors.accent : colors.onAccent} stroke={3} />
-                        </Tap>
+                        <Text style={st.trayName} numberOfLines={2}>{e.name}</Text>
+                        {inp && !mine ? (
+                          <Text style={st.doneNote}>{tr("уже є")}</Text>
+                        ) : (
+                          <Tap onPress={() => (inp ? undo(e.id) : add(o, e))} hitSlop={6} style={[st.trayPlus, inp && st.plusOn]} accessibilityRole="button" accessibilityLabel={inp ? tr("Прибрати {0} з тренування", e.name) : tr("Додати {0}", e.name)}>
+                            <Icon name={inp ? 'check' : 'plus'} size={15} color={colors.accent} stroke={3} />
+                          </Tap>
+                        )}
                       </View>
                     );
                   })}
+                  {onMore && IN_CATALOGUE.has(o) ? (
+                    <Tap onPress={() => onMore(o)} style={[st.more, st.sep]} accessibilityRole="button">
+                      <Text style={st.link}>{tr("Усі вправи: {0}", NAME[o].toLowerCase())}</Text>
+                      <Icon name="right" size={14} color={colors.accent} />
+                    </Tap>
+                  ) : null}
                 </View>,
               );
             }
@@ -419,12 +467,11 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
                 })}
               </View>
               {out}
-              <Text style={st.pickHint}>{tr("Натисни м’яз — побачиш вправи. Числа — підходи за 7 днів із сьогоднішнім планом і тижнева норма. Довгий натиск на хрестик у підказці — більше не пропонувати м’яз.")}</Text>
               {muted.length ? (
                 <View style={st.mutedRow}>
                   <Text style={st.mutedLabel}>{tr("Не пропоную:")}</Text>
                   {muted.map((x) => (
-                    <Tap key={x} onPress={() => mute(x, false)} style={st.mutedChip} accessibilityRole="button" accessibilityLabel={tr("Знову пропонувати {0}", NAME[x].toLowerCase())}>
+                    <Tap key={x} onPress={() => mute([x], false)} style={st.mutedChip} accessibilityRole="button" accessibilityLabel={tr("Знову пропонувати {0}", NAME[x].toLowerCase())}>
                       <Text style={st.mutedText}>{NAME[x]}</Text>
                       <Icon name="x" size={11} color={colors.muted} stroke={2.4} />
                     </Tap>
@@ -441,48 +488,54 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
 
 const st = StyleSheet.create({
   card: { marginHorizontal: 16, borderRadius: radius.l, backgroundColor: colors.surface, borderWidth: 1, borderColor: alpha(colors.line, 0.6), overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 12, paddingRight: 8, minHeight: 76 },
-  sep: { borderTopWidth: 1, borderTopColor: colors.hair, marginLeft: 0 },
-  rowAdded: { backgroundColor: alpha(colors.accent, 0.06) },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 12, paddingRight: 6, minHeight: 76 },
+  sep: { borderTopWidth: 1, borderTopColor: colors.hair },
+  thumbBox: { width: 52, height: 52 },
   thumb: { width: 52, height: 52, borderRadius: 11, overflow: 'hidden' },
-  why: { color: colors.accent, opacity: 0.85, fontSize: 12.5, fontWeight: '600', marginTop: 3 },
+  swap: { position: 'absolute', right: -6, bottom: -6, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   region: { color: colors.accent, fontWeight: '800', fontSize: 11, letterSpacing: 0.6 },
+  why: { color: colors.muted, fontWeight: '600', letterSpacing: 0 },
   name: { color: colors.ink, fontSize: 15, fontWeight: '700', lineHeight: 19, marginTop: 3 },
-  dose: { color: colors.faint, fontSize: 12, marginTop: 2 },
+  dose: { color: colors.muted, fontSize: 12.5, marginTop: 3 },
   plus: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   plusOn: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.accent },
-  side: { width: 26, alignItems: 'center', justifyContent: 'center', gap: 6 },
-  mini: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  mini: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  done: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, paddingHorizontal: 14 },
+  doneText: { color: colors.ink, fontSize: 13.5, fontWeight: '600' },
+  doneRegion: { color: colors.accent, fontWeight: '700' },
+  doneNote: { color: colors.faint, fontSize: 12, flexShrink: 0 },
+  link: { color: colors.accent, fontSize: 12.5, fontWeight: '700' },
+  linkDim: { color: colors.muted, fontSize: 12.5, fontWeight: '600' },
+  hiddenRow: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 42, paddingHorizontal: 14 },
+  hiddenText: { flex: 1, color: colors.faint, fontSize: 12.5 },
   note: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52 },
   noteText: { color: colors.muted, fontSize: 13, flex: 1, lineHeight: 18 },
-  choose: { borderTopWidth: 1, borderTopColor: colors.hair, paddingHorizontal: 12, paddingBottom: 4 },
-  chooseHead: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44 },
-  chooseTitle: { flex: 1, color: colors.muted, fontSize: 13.5, fontWeight: '700' },
-  pickBox: { gap: 8, paddingBottom: 14 },
-  tabs: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 14, backgroundColor: alpha('#000000', 0.25), marginBottom: 4 },
+  choose: { borderTopWidth: 1, borderTopColor: colors.hair, paddingHorizontal: 12, paddingBottom: 2 },
+  chooseHead: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48 },
+  chooseTitle: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: '700' },
+  pickBox: { gap: 8, paddingBottom: 12 },
+  tabs: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 14, backgroundColor: alpha('#000000', 0.25), marginBottom: 2 },
   tab: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 0, paddingHorizontal: 3, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  tabOn: { backgroundColor: colors.accent },
+  tabOn: { backgroundColor: colors.surfaceHi },
   tabText: { color: colors.muted, fontSize: 12.5, fontWeight: '700' },
-  tabTextOn: { color: colors.onAccent },
+  tabTextOn: { color: colors.ink },
   tiles: { flexDirection: 'row', gap: 8 },
-  tile: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 14, backgroundColor: alpha('#FFFFFF', 0.04), borderWidth: 1, borderColor: 'transparent' },
-  tileOn: { borderColor: alpha(colors.accent, 0.7), backgroundColor: alpha(colors.accent, 0.08) },
-  tileThumb: { width: 40, height: 40, borderRadius: 9, overflow: 'hidden' },
-  tileName: { color: colors.ink, fontSize: 13, fontWeight: '700', lineHeight: 16 },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tile: { flex: 1, minWidth: 0, gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: alpha('#FFFFFF', 0.04), borderWidth: 1, borderColor: 'transparent' },
+  tileOn: { borderColor: alpha(colors.accent, 0.45), backgroundColor: alpha(colors.accent, 0.07) },
+  tileName: { color: colors.ink, fontSize: 13.5, fontWeight: '700' },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   bar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: alpha('#FFFFFF', 0.08), overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: 2, backgroundColor: colors.accent },
   barOk: { backgroundColor: alpha('#FFFFFF', 0.35) },
-  tileNum: { color: colors.faint, fontSize: 11, fontWeight: '700' },
-  tray: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 8, borderRadius: 14, backgroundColor: alpha('#000000', 0.22) },
-  trayCard: { flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 6, borderRadius: 12, backgroundColor: alpha('#FFFFFF', 0.04) },
-  trayOn: { backgroundColor: alpha(colors.accent, 0.08) },
-  trayThumb: { width: 44, height: 44, borderRadius: 9, overflow: 'hidden' },
-  trayName: { flex: 1, color: colors.ink, fontSize: 12.5, fontWeight: '600', lineHeight: 15 },
-  trayPlus: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  tileNum: { color: colors.muted, fontSize: 11.5, fontWeight: '700' },
+  tray: { borderRadius: 14, backgroundColor: alpha(colors.accent, 0.06), paddingHorizontal: 10 },
+  trayRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, paddingVertical: 8 },
+  trayThumb: { width: 38, height: 38, borderRadius: 9, overflow: 'hidden' },
+  trayName: { flex: 1, color: colors.ink, fontSize: 13.5, fontWeight: '600', lineHeight: 17 },
+  trayPlus: { width: 32, height: 32, borderRadius: 16, backgroundColor: alpha(colors.accent, 0.16), alignItems: 'center', justifyContent: 'center' },
+  more: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 42 },
   mutedRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 },
   mutedLabel: { color: colors.faint, fontSize: 12 },
   mutedChip: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: alpha('#FFFFFF', 0.06) },
   mutedText: { color: colors.muted, fontSize: 12, fontWeight: '600' },
-  pickHint: { color: colors.faint, fontSize: 12, lineHeight: 16, marginTop: 4 },
 });

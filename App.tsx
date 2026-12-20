@@ -41,6 +41,7 @@ import { Welcome } from './src/components/Welcome';
 import { alpha, colors, fonts } from './src/theme';
 import { onPrefsChange, tr } from './src/i18n';
 import { kvLoad } from './src/kv';
+import type { Region } from './src/data/muscleRegions';
 
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   document.body.style.backgroundColor = colors.bg;
@@ -69,7 +70,7 @@ type Route =
   | { name: 'photos' }
   | { name: 'exercise'; exerciseId: string }
   | { name: 'day'; date: string }
-  | { name: 'pick'; date: string; swap?: string }
+  | { name: 'pick'; date: string; swap?: string; region?: Region }
   | { name: 'summary'; date: string }
   | { name: 'log'; date: string; exerciseId: string };
 
@@ -334,6 +335,7 @@ function renderRoute(
           onBack={back}
           onOpenExercise={(id) => push({ name: 'log', date: r.date, exerciseId: id })}
           onPick={() => push({ name: 'pick', date: r.date })}
+          onPickRegion={(region) => push({ name: 'pick', date: r.date, region })}
           onSwap={(id) => push({ name: 'pick', date: r.date, swap: id })}
           onSummary={() => push({ name: 'summary', date: r.date })}
         />
@@ -345,6 +347,7 @@ function renderRoute(
         <PickerScreen
           date={r.date}
           swapFor={r.swap}
+          region={r.region}
           onBack={back}
           onOpen={(id) => {
             if (r.swap) plan.swapExercise(r.date, r.swap, id);

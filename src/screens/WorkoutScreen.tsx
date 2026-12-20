@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ExerciseThumb } from '../components/ExerciseArt';
 import { CardioCard } from '../components/Cardio';
 import { SmallMuscles } from '../components/SmallMuscles';
+import type { Region } from '../data/muscleRegions';
 import { Icon } from '../components/Icon';
 import { Button, Card, Delta, Header, SectionTitle, Tap } from '../components/ui';
 import { SetsDelta } from '../components/WorkoutParts';
@@ -30,6 +31,7 @@ export function WorkoutScreen({
   onBack,
   onOpenExercise,
   onPick,
+  onPickRegion,
   onSwap,
   onSummary,
 }: {
@@ -37,6 +39,7 @@ export function WorkoutScreen({
   onBack: () => void;
   onOpenExercise: (exerciseId: string) => void;
   onPick: () => void;
+  onPickRegion?: (r: Region) => void;
   onSwap: (exerciseId: string) => void;
   onSummary: () => void;
 }) {
@@ -206,8 +209,8 @@ export function WorkoutScreen({
           </View>
         )}
 
-        <SectionTitle hint={tr("за 7 днів")}>{tr("Що відстає")}</SectionTitle>
-        <SmallMuscles key={date} date={date} onOpen={onOpenExercise} />
+        <SectionTitle hint={tr("підходів за 7 днів")}>{tr("Що відстає")}</SectionTitle>
+        <SmallMuscles key={date} date={date} onOpen={onOpenExercise} onMore={onPickRegion} />
 
         <SectionTitle hint={tr("біг, вело, гра")}>{tr("Кардіо")}</SectionTitle>
         <CardioCard date={date} />
