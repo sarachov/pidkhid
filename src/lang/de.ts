@@ -23,7 +23,7 @@ export const de: Record<string, string> = {
   "хвилин кардіо": "Minuten Cardio",
   "Огляд": "Übersicht",
   "Тіло": "Körper",
-  "Нагороди": "Auszeichnungen",
+  "Нагороди": "Medaillen",
   "Індекс сили": "Kraftindex",
   "+{0} % від старту": "+{0} % seit Start",
   "{0} % від старту": "{0} % seit Start",
@@ -2618,6 +2618,14 @@ export const de: Record<string, string> = {
   "Показати вступ ще раз": "Einführung noch einmal zeigen",
   "Мова, вибір програми, перші кроки": "Sprache, Programmwahl, erste Schritte",
   "20 тренувань із підходом «на межі»": "20 Trainings mit einem Satz „am Limit“",
+  "Зміни не збережено. Натисни «Скасувати» ще раз, щоб вийти без них.": "Änderungen nicht gespeichert. Tippe noch einmal auf „Abbrechen“, um ohne sie zu gehen.",
+  "Завершити": "Beenden",
+  "Інший день програми": "Anderer Programmtag",
+  "Першого разу: почни з легкої ваги.": "Beim ersten Mal: starte mit leichtem Gewicht.",
+  "Сьогодні вже зроблено. Далі за чергою: {0}.": "Heute schon erledigt. Als Nächstes: {0}.",
+  "Зроби {0} тренування за один тиждень (є {1})": "Mach {0} Trainings in einer Woche (bisher {1})",
+  "ще нема з чим порівняти": "noch kein Vergleich möglich",
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Ein Satz trainiert oft mehrere Teile zugleich, daher ist die Summe größer als die Zahl oben.",
 };
 /** Як виконувати вправу, кроки */
 export const deHow: Record<string, string[]> = {

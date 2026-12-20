@@ -145,7 +145,7 @@ export function WeekReport({ style }: { style?: any }) {
       <View style={st.tile}>
         <Text style={st.tileNum}>{fmt(now)}</Text>
         <Text style={st.tileLabel}>{label}</Text>
-        <Text style={[st.tileDelta, { color: d > 0 ? colors.accent : d < 0 ? colors.down : colors.faint }]}>{!canBack ? ' ' : d > 0 ? `▲ ${fmt(d)}` : d < 0 ? `▼ ${fmt(-d)}` : tr("як було")}</Text>
+        <Text style={[st.tileDelta, { color: d > 0 ? colors.accent : d < 0 ? colors.down : colors.faint }]}>{!canBack || back === 0 ? ' ' : d > 0 ? `▲ ${fmt(d)}` : d < 0 ? `▼ ${fmt(-d)}` : tr("без змін")}</Text>
       </View>
     );
   };

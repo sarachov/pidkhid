@@ -121,6 +121,7 @@ export function VolumeCard({ flat }: { flat?: boolean }) {
                               </View>
                             );
                           })}
+                          <Text style={st.note}>{tr("Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.")}</Text>
                           <Text style={st.note}>
                             {zero.length
                               ? tr("Без прямої роботи: {0}.", zero.map((p) => tr(p.name).toLowerCase()).join(', '))

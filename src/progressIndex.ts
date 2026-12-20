@@ -227,7 +227,7 @@ export function groupChanges(sessions: Session[], groupOf: (id: string) => Group
     // вправа, яку не робили останні 6 тижнів, уже нічого не каже про теперішню силу
     // і вправа з двома записами ще не тренд: одна легка вправа давала «шия +75 %»
     if (!g || !cur || !old || l.length < 3 || l[l.length - 1].date < toDateKey(addDays(now, -42))) continue;
-    acc.set(g, [...(acc.get(g) ?? []), clamp(cur / old, 0.7, 1.3)]);
+    acc.set(g, [...(acc.get(g) ?? []), cur / old]);
   }
   return groups
     .filter((x) => acc.has(x.id))

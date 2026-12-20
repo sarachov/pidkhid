@@ -84,8 +84,10 @@ export function WorkoutCard({
 
 /** Вибір типу тренування на дату: три твої дні + вільне */
 export function TypePicker({ date, onPicked }: { date: string; onPicked: () => void }) {
-  const { workouts, startWorkout } = useStore();
+  const { workouts, startWorkout, program } = useStore();
   const suggested = useSuggestedType(date);
+  // без своєї програми показуємо лише вільне тренування, а не чужі дні
+  const noProgram = !program && !workouts.some((w) => w.typeId !== 'free');
   const today = toDateKey();
   const start = (t: DayTemplate) => {
     startWorkout(date, t.id);
@@ -93,7 +95,7 @@ export function TypePicker({ date, onPicked }: { date: string; onPicked: () => v
   };
   return (
     <View style={st.cards}>
-      {dayTemplates.map((t) => {
+      {(noProgram ? [] : dayTemplates).map((t) => {
         const last = workouts.find((w) => w.typeId === t.id && w.date < date);
         return (
           <Tap key={t.id} onPress={() => start(t)} style={st.typeCard} accessibilityRole="button" accessibilityLabel={dayFull(t)}>

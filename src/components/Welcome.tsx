@@ -25,6 +25,7 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
   const [pick, setPick] = useState<string | null>(null);
   // головний шлях — своя програма; готову беруть за бажанням
   const [way, setWay] = useState<'own' | 'ready'>('own');
+  const [replay, setReplay] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -41,7 +42,7 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
   }, [ready]);
 
   useEffect(() => {
-    reopen = () => { setStep(0); setShow(true); };
+    reopen = () => { setStep(0); setReplay(true); setShow(true); };
     return () => { reopen = null; };
   }, []);
 
@@ -154,7 +155,7 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
           )}
         </ScrollView>
         <View style={st.foot}>
-          {step > 0 ? <Button kind="ghost" label={tr("Назад")} onPress={() => setStep(step - 1)} style={{ flex: 1 }} /> : null}
+          {step > 0 ? <Button kind="ghost" label={tr("Назад")} onPress={() => setStep(step - 1)} style={{ flex: 1 }} /> : replay ? <Button kind="ghost" label={tr("Закрити")} onPress={close} style={{ flex: 1 }} /> : null}
           <Button label={step === 2 ? (way === 'own' ? tr("Скласти програму") : tr("Почати з цією")) : tr("Далі")} onPress={() => (step === 2 ? finish(way === 'own') : setStep(step + 1))} style={{ flex: 2 }} />
         </View>
       </View>

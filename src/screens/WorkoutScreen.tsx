@@ -99,6 +99,7 @@ export function WorkoutScreen({
   // розгорнута одна вправа: перша, де ще не було підходів; решта — компактні рядки
   // завершення стоїть у кінці списку, а не під пальцем біля галочок; на незакінченому тренуванні перепитуємо
   const [confirmFinish, setConfirmFinish] = useState(false);
+  const scrollRef = React.useRef<any>(null);
   const finishNow = () => { rest.stop(); finishWorkout(date); onSummary(); };
   const [openId, setOpenId] = useState<string | null>(() => ids.find((id) => !doneIds.has(id)) ?? ids[0] ?? null);
 
@@ -107,10 +108,12 @@ export function WorkoutScreen({
       <Header
         onBack={onBack}
         title={formatDayShort(date)}
-        right={done.length > 0 ? <Tap onPress={onSummary} hitSlop={10}><Text style={st.link}>{tr("Підсумок")}</Text></Tap> : null}
+        right={canFinish
+          ? <Tap onPress={() => { if (doneIds.size < ids.length) { setConfirmFinish(true); setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 60); } else finishNow(); }} hitSlop={10} accessibilityRole="button"><Text style={[st.link, { fontWeight: '800' }]}>{tr("Завершити")}</Text></Tap>
+          : done.length > 0 ? <Tap onPress={onSummary} hitSlop={10}><Text style={st.link}>{tr("Підсумок")}</Text></Tap> : null}
       />
 
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 110, width: '100%', maxWidth: 620, alignSelf: 'center' }}>
+      <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 110, width: '100%', maxWidth: 620, alignSelf: 'center' }}>
         <View style={st.head}>
           <Text style={st.kicker}>{dayTitle(date)}</Text>
           <Tap
@@ -119,7 +122,7 @@ export function WorkoutScreen({
             accessibilityLabel={tr("Змінити тип тренування")}
           >
             <Text style={[st.title, { color: t.color }]}>{t.name}</Text>
-            <Text style={st.typeChange}>{choosingType ? tr("Закрити список") : tr("Інший день")}</Text>
+            <Text style={st.typeChange}>{choosingType ? tr("Закрити список") : tr("Інший день програми")}</Text>
           </Tap>
           {choosingType && (
             <View style={st.typeList}>
@@ -182,6 +185,7 @@ export function WorkoutScreen({
                 date={date}
                 finished={finished}
                 open={openId === id}
+                firstHint={idx === 0}
                 onToggle={() => setOpenId(openId === id ? null : id)}
                 onDone={() => { const nx = ids[idx + 1]; if (openId === id) setOpenId(nx ?? null); }}
                 superOn={supers.has(id) && idx < ids.length - 1}
@@ -303,6 +307,7 @@ function ExerciseCard({
   exerciseId,
   date,
   finished,
+  firstHint,
   open,
   onToggle,
   onDone,
@@ -311,6 +316,7 @@ function ExerciseCard({
   onUp,
   onDown, superOn, onSuper,
 }: {
+  firstHint?: boolean;
   exerciseId: string;
   date: string;
   finished: boolean;
@@ -508,7 +514,8 @@ function ExerciseCard({
         </View>
       ) : (
         <>
-          <Text style={st.first}>{ex.timed ? tr("Першого разу. Впиши, скільки секунд протримав, і натисни галочку.") : tr("Першого разу. Візьми вагу, з якою зробиш усі повтори рівно й без ривків. Після підходу впиши вагу й повтори та натисни галочку. Наступного разу підкажемо, що брати.")}</Text>
+          {firstHint ? null : <Text style={st.first}>{tr("Першого разу: почни з легкої ваги.")}</Text>}
+          <Text style={[st.first, !firstHint && { display: 'none' }]}>{ex.timed ? tr("Першого разу. Впиши, скільки секунд протримав, і натисни галочку.") : tr("Першого разу. Візьми вагу, з якою зробиш усі повтори рівно й без ривків. Після підходу впиши вагу й повтори та натисни галочку. Наступного разу підкажемо, що брати.")}</Text>
           <Tap onPress={onOpen} hitSlop={6} accessibilityRole="button"><Text style={[st.first, { color: colors.accent, fontWeight: '700', marginTop: 6 }]}>{tr("Як виконувати")} ›</Text></Tap>
         </>
       )}
@@ -554,7 +561,7 @@ function ExerciseCard({
                 {r.warm ? tr("Р") : r.kind === 'drop' ? tr("Д") : r.kind === 'fail' ? tr("В") : workIdx + 1}
               </Text>
             </Tap>
-            <NumInput value={toW(r.weight)} decimal width={80} placeholder={ex.bodyweight ? tr("тіло") : '0'} onChange={(v) => edit(i, { weight: fromW(v) })} />
+            <NumInput value={toW(r.weight)} decimal width={80} placeholder={ex.bodyweight ? tr("тіло") : tr("кг")} onChange={(v) => edit(i, { weight: fromW(v) })} />
             <Text style={st.x}>×</Text>
             <NumInput value={r.reps} width={64} onChange={(v) => edit(i, { reps: Math.max(0, Math.round(v)) })} />
             <View style={st.ghost}>
@@ -665,7 +672,8 @@ function NumInput({
       onChangeText={(t) => {
         setText(t);
         const n = t.trim() === '' ? 0 : parseNum(t);
-        if (n !== null) onChange(decimal ? n : Math.round(n));
+        // 7067 замість 70 — це промах пальця, а не вага: такі числа не беремо
+        if (n !== null && n <= (decimal ? 1500 : 999)) onChange(decimal ? n : Math.round(n));
       }}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
@@ -767,10 +775,10 @@ const st = StyleSheet.create({
   footText: { color: colors.muted, fontSize: 14, fontWeight: '700' },
   foot: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, marginTop: 10 },
   footIcons: { flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 'auto' },
-  iconBtn: { width: 32, height: 36, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
   confirmRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' },
   confirmText: { color: colors.ink, fontSize: 14, flex: 1, minWidth: 160 },
-  confirmBtn: { paddingHorizontal: 10, paddingVertical: 8 },
+  confirmBtn: { paddingHorizontal: 16, paddingVertical: 12 },
 
   noteCard: { marginHorizontal: 16, padding: 16, borderRadius: 18, backgroundColor: colors.surface },
   noteInput: { color: colors.ink, fontSize: 15, lineHeight: 21, minHeight: 44, padding: 0, textAlignVertical: 'top' },

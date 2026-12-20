@@ -2618,4 +2618,12 @@ export const en: Record<string, string> = {
   "Показати вступ ще раз": "Show the intro again",
   "Мова, вибір програми, перші кроки": "Language, program choice, first steps",
   "20 тренувань із підходом «на межі»": "20 workouts with a set marked “at the limit”",
+  "Зміни не збережено. Натисни «Скасувати» ще раз, щоб вийти без них.": "Changes are not saved. Press “Cancel” again to leave without them.",
+  "Завершити": "Finish",
+  "Інший день програми": "Another program day",
+  "Першого разу: почни з легкої ваги.": "First time: start with a light weight.",
+  "Сьогодні вже зроблено. Далі за чергою: {0}.": "Done for today. Next in line: {0}.",
+  "Зроби {0} тренування за один тиждень (є {1})": "Do {0} workouts in one week (you have {1})",
+  "ще нема з чим порівняти": "nothing to compare with yet",
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "One set often works several parts at once, so the parts add up to more than the number above.",
 };

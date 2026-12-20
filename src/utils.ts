@@ -1,5 +1,7 @@
 export type WorkSet = { weight: number; reps: number; /** розминковий підхід: не рахується в рекордах і тоннажі */ warm?: boolean; /** як далося: 1 легко, 2 норм, 3 на межі */ feel?: 1 | 2 | 3; /** тип підходу: дроп-сет (одразу після попереднього, з меншою вагою) або до відмови */ kind?: 'drop' | 'fail' };
-import { fmtW, getStepKg, num, pluralTr, tr } from './i18n';
+import { fmtW, getStepKg, locale, num, pluralTr, tr } from './i18n';
+/** Німецькою день пишуть із крапкою: 20. Dezember */
+const dayDot = () => (locale().startsWith('de') ? '.' : '');
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -35,12 +37,12 @@ const weekdays = [tr("нд"), tr("пн"), tr("вт"), tr("ср"), tr("чт"), tr
 
 export function formatDay(key: string): string {
   const d = fromDateKey(key);
-  return `${d.getDate()} ${monthsGen[d.getMonth()]}`;
+  return `${d.getDate()}${dayDot()} ${monthsGen[d.getMonth()]}`;
 }
 
 export function formatDayShort(key: string): string {
   const d = fromDateKey(key);
-  return `${weekdays[d.getDay()]}, ${d.getDate()} ${monthsGen[d.getMonth()]}`;
+  return `${weekdays[d.getDay()]}, ${d.getDate()}${dayDot()} ${monthsGen[d.getMonth()]}`;
 }
 
 export function relativeDay(key: string, today: string = toDateKey()): string {

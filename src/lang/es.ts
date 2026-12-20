@@ -2618,6 +2618,14 @@ export const es: Record<string, string> = {
   "Показати вступ ще раз": "Ver la introducción otra vez",
   "Мова, вибір програми, перші кроки": "Idioma, elección de programa, primeros pasos",
   "20 тренувань із підходом «на межі»": "20 entrenamientos con una serie «al límite»",
+  "Зміни не збережено. Натисни «Скасувати» ще раз, щоб вийти без них.": "Los cambios no se guardaron. Pulsa «Cancelar» otra vez para salir sin ellos.",
+  "Завершити": "Terminar",
+  "Інший день програми": "Otro día del programa",
+  "Першого разу: почни з легкої ваги.": "Primera vez: empieza con poco peso.",
+  "Сьогодні вже зроблено. Далі за чергою: {0}.": "Hoy ya está hecho. Siguiente: {0}.",
+  "Зроби {0} тренування за один тиждень (є {1})": "Haz {0} entrenamientos en una semana (llevas {1})",
+  "ще нема з чим порівняти": "aún no hay con qué comparar",
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Una serie suele trabajar varias partes a la vez, por eso la suma es mayor que el número de arriba.",
 };
 /** Як виконувати вправу, кроки */
 export const esHow: Record<string, string[]> = {

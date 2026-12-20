@@ -2618,6 +2618,14 @@ export const pt: Record<string, string> = {
   "Показати вступ ще раз": "Mostrar a introdução de novo",
   "Мова, вибір програми, перші кроки": "Idioma, escolha do programa, primeiros passos",
   "20 тренувань із підходом «на межі»": "20 treinos com uma série «no limite»",
+  "Зміни не збережено. Натисни «Скасувати» ще раз, щоб вийти без них.": "Alterações não salvas. Toque em «Cancelar» de novo para sair sem elas.",
+  "Завершити": "Finalizar",
+  "Інший день програми": "Outro dia do programa",
+  "Першого разу: почни з легкої ваги.": "Primeira vez: comece com pouco peso.",
+  "Сьогодні вже зроблено. Далі за чергою: {0}.": "Hoje já está feito. Próximo: {0}.",
+  "Зроби {0} тренування за один тиждень (є {1})": "Faça {0} treinos em uma semana (você tem {1})",
+  "ще нема з чим порівняти": "ainda não há com o que comparar",
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Uma série costuma trabalhar várias partes ao mesmo tempo, por isso a soma é maior que o número acima.",
 };
 /** Як виконувати вправу, кроки */
 export const ptHow: Record<string, string[]> = {

@@ -218,6 +218,8 @@ export function MainScreen({
       : (prev ? sessions.filter((x) => x.date === prev.date) : []).map((x) => ({ key: x.id, id: x.exerciseId, ex: exerciseById(x.exerciseId), sets: x.sets, sg: suggest(x, exerciseById(x.exerciseId)?.timed, equipOf(x.exerciseId) === 'dumbbell') }));
     const tabs = [...dayTemplates, freeDay];
     const first = sessions.length === 0;
+    const ti = todayW ? dayTemplates.findIndex((x) => x.id === todayW.typeId) : -1;
+    const nextT = ti >= 0 && dayTemplates.length > 1 ? dayTemplates[(ti + 1) % dayTemplates.length] : null;
     const cta = showToday ? (todayW?.finishedAt ? tr("Підсумок тренування") : tr("Продовжити тренування")) : first && pt.id !== 'free' ? tr("Почати перше тренування") : tr("Почати: {0}", pt.id === 'free' ? tr("вільне тренування") : dayTag(pt));
     const ctaFg = textOn(gradOf(pt.color)[0]);
     const weekVols = Array.from({ length: 8 }, (_, i) => {
@@ -392,9 +394,18 @@ export function MainScreen({
         <Text style={m.dayName}>{pt.id === 'free' ? tr("Вільне тренування") : pt.name}</Text>
         <Text style={m.dayMeta}>
           {showToday
-            ? todayW?.finishedAt ? tr("Сьогодні вже зроблено") : tr("Тренування триває")
+            ? todayW?.finishedAt ? (nextT ? tr("Сьогодні вже зроблено. Далі за чергою: {0}.", nextT.name) : tr("Сьогодні вже зроблено")) : tr("Тренування триває")
             : first ? (pt.id === 'free' ? tr("Без плану: вправи додаєш під час тренування") : tr("Вправи вже в списку. Залишилось записувати вагу й повтори.")) : pt.id === suggestedId ? tr("Наступний за чергою. {0}", prev ? tr("Минулого разу {0}", relativeDay(prev.date)) : tr("Ще не робив")) : prev ? tr("Минулого разу {0}", relativeDay(prev.date)) : tr("Ще не робив")}
         </Text>
+
+        <Tap
+          onPress={() => (showToday ? (todayW?.finishedAt ? onSummary(today) : onOpenDay(today)) : begin(pt.id))}
+          style={m.cta}
+          accessibilityRole="button"
+        >
+          <Grad colors={pt.id === 'free' ? BRAND : gradOf(pt.color)} angle="right" style={StyleSheet.absoluteFill} />
+          <Text style={[m.ctaText, { color: pt.id === 'free' ? '#000' : ctaFg }]}>{cta}</Text>
+        </Tap>
 
         <View style={m.list}>
           {rows.length ? rows.map(({ key, id, ex, sets, sg }, i) => (
@@ -418,14 +429,6 @@ export function MainScreen({
           )}
         </View>
 
-        <Tap
-          onPress={() => (showToday ? (todayW?.finishedAt ? onSummary(today) : onOpenDay(today)) : begin(pt.id))}
-          style={m.cta}
-          accessibilityRole="button"
-        >
-          <Grad colors={pt.id === 'free' ? BRAND : gradOf(pt.color)} angle="right" style={StyleSheet.absoluteFill} />
-          <Text style={[m.ctaText, { color: pt.id === 'free' ? '#000' : ctaFg }]}>{cta}</Text>
-        </Tap>
 
       </>
     );

@@ -178,14 +178,14 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos, onSt
   for (const d of dayKeys) { const k = toDateKey(weekStart(new Date(`${d}T12:00:00`))); perWk.set(k, (perWk.get(k) ?? 0) + 1); }
   const steps = [
     { text: tr("Перше тренування записано"), done: dayKeys.length >= 1 },
-    { text: tr("Тренувань за один тиждень: {0}", goalN), done: [...perWk.values()].some((v) => v >= goalN) },
+    { text: tr("Зроби {0} тренування за один тиждень (є {1})", goalN, Math.min(goalN, Math.max(0, ...perWk.values()))), done: [...perWk.values()].some((v) => v >= goalN) },
     { text: tr("Четвертий тиждень тренувань: з'явиться індекс сили"), done: ageDays >= 21 },
   ];
   const canGrow = items.some((x) => x.count >= 2);
 
   const overview = (
     <>
-      <SectionTitle hint={period === 'week' ? tr("проти тижня перед ним") : compare.hasPrev ? tr("проти попередніх") : tr("перший такий період")} style={wide ? st.secWide : undefined}>{tr("Як тренуєшся")}</SectionTitle>
+      <SectionTitle hint={period === 'week' ? tr("проти тижня перед ним") : compare.hasPrev ? tr("проти попередніх") : tr("ще нема з чим порівняти")} style={wide ? st.secWide : undefined}>{tr("Як тренуєшся")}</SectionTitle>
       <View style={[{ marginBottom: 10 }, !wide && { marginHorizontal: 16 }, young && { display: 'none' }]}>
         <Segmented
           options={[{ id: 'week', label: tr("Тиждень") }, { id: '30', label: tr("30 днів") }, { id: '90', label: tr("90 днів") }, { id: '365', label: tr("Рік") }]}
@@ -674,7 +674,7 @@ export function ExerciseScreen({ exerciseId, onBack, onOpenDay }: { exerciseId: 
   const base = (s: Session) => (usesWeight ? topWeight(s.sets) : bestReps(s.sets));
   const bestS = hist.reduce<Session | undefined>((b, s) => (!b || base(s) > base(b) ? s : b), undefined);
   const volS = hist.reduce<Session | undefined>((b, s) => (!b || volume(s.sets) > volume(b.sets) ? s : b), undefined);
-  const rmS = hist.reduce<Session | undefined>((b, s) => (!b || best1RM(s.sets) > best1RM(b.sets) ? s : b), undefined);
+  const rmS = hist.reduce<Session | undefined>((b, s) => (!b || fairRM(s.sets) > fairRM(b.sets) ? s : b), undefined);
 
   const showMetrics = usesWeight && !ex.timed;
   // найбільша вага, з якою зроблено щонайменше стільки повторів
@@ -782,7 +782,7 @@ export function ExerciseScreen({ exerciseId, onBack, onOpenDay }: { exerciseId: 
           {showMetrics && rmS ? (
             <View style={st.rec3}>
               <Text style={st.recLabel}>{tr("Максимум ≈")}</Text>
-              <Text style={st.rec3Big}>{fmtW(Math.round(best1RM(rmS.sets) * 2) / 2)}<Text style={st.recUnit}> {tr("кг")}</Text></Text>
+              <Text style={st.rec3Big}>{fmtW(Math.round(fairRM(rmS.sets) * 2) / 2)}<Text style={st.recUnit}> {tr("кг")}</Text></Text>
               <Text style={st.recDate}>{formatDayShort(rmS.date)}</Text>
             </View>
           ) : null}

@@ -63,7 +63,9 @@ export function TrainGroup({ onLayout }: G) {
 export function LoadGroup({ onLayout, onCatalog }: G & { onCatalog: () => void }) {
   const { settings, setSettings, bodyweight, exercises } = useStore();
   const steps = isLb() ? [2.5, 5, 10] : [1.25, 2.5, 5];
-  const curStep = Math.round(toWd(getStepKg()) * 4) / 4;
+  const rawStep = Math.round(toWd(getStepKg()) * 4) / 4;
+  // після перемикання кг ↔ фунти підсвічуємо найближчий крок зі списку
+  const curStep = steps.reduce((m, x) => (Math.abs(x - rawStep) < Math.abs(m - rawStep) ? x : m), steps[0]);
   const [h, setH] = useState(settings.heightCm ? num(toL(settings.heightCm)) : '');
   const saveH = (t: string) => {
     setH(t);
@@ -83,6 +85,7 @@ export function LoadGroup({ onLayout, onCatalog }: G & { onCatalog: () => void }
         wrap
         control={<Seg label={tr("Крок ваги")} items={steps.map((x) => ({ key: x, label: `${num(x)} ${wUnit()}` }))} value={curStep} onPick={(x) => setSettings({ stepKg: fromW(x) })} />}
       />
+      {isLb() ? null : (<>
       <Row
         icon="dumbbell"
         label={tr("Вага грифа")}
@@ -113,6 +116,7 @@ export function LoadGroup({ onLayout, onCatalog }: G & { onCatalog: () => void }
           </View>
         }
       />
+      </>)}
       <Row
         icon="users"
         label={tr("Норми сили")}

@@ -247,7 +247,7 @@ export function ProgramBuilder({
   const query = q.trim().toLowerCase();
   const passEq = (e: Exercise) => !eq || equipOf(e.id) === eq;
   const results0 = query.length >= 2
-    ? all.filter((e) => e.name.toLowerCase().includes(query) && (!filter.length || filter.includes(e.group)) && passEq(e)).slice(0, 40)
+    ? all.filter((e) => query.split(/\s+/).every((w) => e.name.toLowerCase().includes(w)) && (!filter.length || filter.includes(e.group)) && passEq(e)).slice(0, 40)
     : filter.length || eq ? all.filter((e) => (!filter.length || filter.includes(e.group)) && passEq(e)) : [];
   // улюблені першими, далі групи в тому порядку, як вони стоять у назві дня
   const results = [...results0].sort((a, b) => Number(favs.includes(b.id)) - Number(favs.includes(a.id)) || filter.indexOf(a.group) - filter.indexOf(b.group));
@@ -562,7 +562,7 @@ export function ProgramBuilder({
       {blank && lastDay ? <View style={{ gap: 6 }}><Text style={b.cap}>{tr("Назва програми")}</Text>{nameField}</View> : null}
       <View style={[b.bar, { marginHorizontal: -pad, paddingHorizontal: pad }, Platform.OS === 'web' && STICKY]}>
         {err ? <Text style={b.err}>{err}</Text> : null}
-        {leaving ? <Text style={b.err}>{tr("Програму не збережено. Натисни «Скасувати» ще раз, щоб вийти без неї.")}</Text> : null}
+        {leaving ? <Text style={b.err}>{blank ? tr("Програму не збережено. Натисни «Скасувати» ще раз, щоб вийти без неї.") : tr("Зміни не збережено. Натисни «Скасувати» ще раз, щоб вийти без них.")}</Text> : null}
         {warn ? (
           <View style={{ gap: 8 }}>
             <Text style={b.err}>{tr("Без вправ: {0}. Такі дні не збережуться.", emptyDays.map((d) => d.name.trim() || '—').join(', '))}</Text>
@@ -576,9 +576,11 @@ export function ProgramBuilder({
             </View>
           </View>
         ) : (
+        <>
+        {blank && phone ? <Text style={[b.barCap, { flex: 0, textAlign: 'center' }]} numberOfLines={1}>{tr("{0} з {1} · {2}", di + 1, days.length, countOf(day.blocks.length, 'вправа', 'вправи', 'вправ'))}</Text> : null}
         <View style={b.barRow}>
-          {blank ? <Text style={b.barCap} numberOfLines={1}>{tr("{0} з {1} · {2}", di + 1, days.length, countOf(day.blocks.length, 'вправа', 'вправи', 'вправ'))}</Text> : null}
-          <Tap onPress={() => { if (blank && !leaving && days.some((d) => d.blocks.length)) { setLeaving(true); return; } onCancel(); }} style={[b.ghost, b.barBtn, phone && { paddingHorizontal: 10 }]} accessibilityRole="button">
+          {blank && !phone ? <Text style={b.barCap} numberOfLines={1}>{tr("{0} з {1} · {2}", di + 1, days.length, countOf(day.blocks.length, 'вправа', 'вправи', 'вправ'))}</Text> : null}
+          <Tap onPress={() => { if (!leaving && (blank ? days.some((d) => d.blocks.length) : JSON.stringify(days) !== JSON.stringify(start))) { setLeaving(true); return; } onCancel(); }} style={[b.ghost, b.barBtn, phone && { paddingHorizontal: 10 }]} accessibilityRole="button">
             <Text style={b.ghostText} numberOfLines={1}>{tr("Скасувати")}</Text>
           </Tap>
           {blank && !lastDay ? (
@@ -595,6 +597,7 @@ export function ProgramBuilder({
             </Tap>
           )}
         </View>
+        </>
         )}
       </View>
       {onReset ? (

@@ -118,8 +118,8 @@ export function SummaryScreen({
           </View>
           {like ? <Text style={[st.delta, { color: colors.ink }]}>{like}.</Text> : null}
           {volDelta !== null && (
-            <Text style={[st.delta, { color: volDelta >= 0 ? colors.up : colors.down }]}>
-              {volDelta >= 0 ? '▲' : '▼'} {Math.abs(volDelta)}{partial ? tr("% об'єму в тих самих вправах, що й {0}", formatDay(prevW!.date)) : <>{tr("% об'єму до минулого разу (")}{formatDay(prevW!.date)})</>}
+            <Text style={[st.delta, { color: volDelta > 0 ? colors.up : volDelta < 0 ? colors.down : colors.muted }]}>
+              {volDelta > 0 ? '▲' : volDelta < 0 ? '▼' : '='} {Math.abs(volDelta)}{partial ? tr("% об'єму в тих самих вправах, що й {0}", formatDay(prevW!.date)) : <>{tr("% об'єму до минулого разу (")}{formatDay(prevW!.date)})</>}
             </Text>
           )}
         </View>

@@ -442,7 +442,7 @@ export function NearAwards({ onPress }: { onPress: () => void }) {
             <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
               <View style={st.nearTop}>
                 <Text style={st.nearTitle} numberOfLines={1}>{a.title}{next ? ` · ${next.name}` : ''}</Text>
-                <Text style={st.nearLeft}>{tr("ще {0}", `${valOf(a, left)}${a.unit ? ` ${a.unit}` : ''}`)}</Text>
+                <Text style={st.nearLeft}>{tr("ще {0}", `${valOf(a, left)}${a.unit ? `\u00A0${a.unit}` : ''}`).replace(/ (?=\S+$)/, '\u00A0')}</Text>
               </View>
               <View style={st.nearTrack}><View style={[st.nearFill, { width: `${Math.max(4, Math.min(100, (a.have / a.need) * 100))}%` }]} /></View>
             </View>
@@ -686,7 +686,7 @@ export function MedalGate() {
   React.useEffect(check, [sig]);
   React.useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 6000);
+    const t = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(t);
   }, [toast]);
   if (!toast) return null;
@@ -742,14 +742,14 @@ export function MascotBadge({ onPress, size = 58 }: { onPress: () => void; size?
   return (
     <Tap onPress={onPress} style={[st.mBadge, { width: size + 14, height: size + 14, borderRadius: (size + 14) / 2 }]} accessibilityRole="button" accessibilityLabel={tr("Досягнення: рівень {0}", lv.n)}>
       <RankPortrait k={k} size={size + 14} numeral={false} />
-      <View style={st.mLvl}><Text style={st.mLvlText}>{rankOf(lv.n)}</Text></View>
+      <View style={st.mLvl}><Text style={st.mLvlText}>{rankN(k) ? rankOf(rankN(k)) : tr("Новобранець")}</Text></View>
       {fresh ? <View style={st.mDot} /> : null}
     </Tap>
   );
 }
 
 const st = StyleSheet.create({
-  toastWrap: { position: 'absolute', top: 54, left: 0, right: 0, alignItems: 'center', zIndex: 50, paddingHorizontal: 16 },
+  toastWrap: { position: 'absolute', bottom: 104, left: 0, right: 0, alignItems: 'center', zIndex: 50, paddingHorizontal: 16 },
   toast: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 18, backgroundColor: '#211B12', borderWidth: 1, borderColor: colors.gold, maxWidth: 420, width: '100%', shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } },
   toastCap: { color: colors.gold, fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
   toastTitle: { color: colors.ink, fontSize: 15, fontWeight: '700' },
@@ -759,7 +759,7 @@ const st = StyleSheet.create({
   nearIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: alpha(colors.accent, 0.1), borderWidth: 1, borderColor: alpha(colors.accent, 0.3) },
   nearTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 },
   nearTitle: { color: colors.ink, fontSize: 14, fontWeight: '700', flexShrink: 1 },
-  nearLeft: { color: colors.accent, fontSize: 12, fontWeight: '800' },
+  nearLeft: { color: colors.accent, fontSize: 12, fontWeight: '800', flexShrink: 0 },
   nearTrack: { height: 5, borderRadius: 3, backgroundColor: colors.surfaceHi, overflow: 'hidden' },
   nearFill: { height: '100%', borderRadius: 3, backgroundColor: colors.accent },
   svc: { padding: 16, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: colors.hair, gap: 14, marginBottom: 14 },

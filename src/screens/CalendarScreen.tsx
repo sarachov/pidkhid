@@ -45,7 +45,8 @@ export function CalendarScreen({ onBack, onOpenDay }: { onBack?: () => void; onO
   const rows = Array.from({ length: cells.length / 7 }, (_, r) => cells.slice(r * 7, r * 7 + 7));
 
   const monthKey = toDateKey(month).slice(0, 7);
-  const inMonth = workouts.filter((w) => w.date.startsWith(monthKey));
+  // заплановане наперед і порожнє тренування ще не тренування: рахуємо лише дні з записаними підходами
+  const inMonth = workouts.filter((w) => w.date.startsWith(monthKey) && sessions.some((s) => s.date === w.date));
   const counts = dayTemplates.map((t) => ({ t, n: inMonth.filter((w) => w.typeId === t.id).length })).filter((x) => x.n);
 
   const shift = (n: number) => setMonth(new Date(y, m + n, 1));

@@ -66,7 +66,15 @@
   "досить: більше підходів росту не додасть": "suffisant : plus de séries n'ajoutera rien",
   "Показати вступ ще раз": "Revoir l’introduction",
   "Мова, вибір програми, перші кроки": "Langue, choix du programme, premiers pas",
-  "20 тренувань із підходом «на межі»": "20 séances avec une série « à la limite »"
+  "20 тренувань із підходом «на межі»": "20 séances avec une série « à la limite »",
+  "Зміни не збережено. Натисни «Скасувати» ще раз, щоб вийти без них.": "Modifications non enregistrées. Appuie encore sur « Annuler » pour quitter sans elles.",
+  "Завершити": "Terminer",
+  "Інший день програми": "Autre jour du programme",
+  "Першого разу: почни з легкої ваги.": "Première fois : commence léger.",
+  "Сьогодні вже зроблено. Далі за чергою: {0}.": "C’est fait pour aujourd’hui. Ensuite : {0}.",
+  "Зроби {0} тренування за один тиждень (є {1})": "Fais {0} séances en une semaine (tu en as {1})",
+  "ще нема з чим порівняти": "rien à comparer pour l’instant",
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Une série travaille souvent plusieurs parties à la fois, donc la somme dépasse le chiffre du haut."
  },
  "pt": {
   "Почати з цією": "Começar",
@@ -135,7 +143,15 @@
   "досить: більше підходів росту не додасть": "suficiente: mais séries não vão somar crescimento",
   "Показати вступ ще раз": "Mostrar a introdução de novo",
   "Мова, вибір програми, перші кроки": "Idioma, escolha do programa, primeiros passos",
-  "20 тренувань із підходом «на межі»": "20 treinos com uma série «no limite»"
+  "20 тренувань із підходом «на межі»": "20 treinos com uma série «no limite»",
+  "Зміни не збережено. Натисни «Скасувати» ще раз, щоб вийти без них.": "Alterações não salvas. Toque em «Cancelar» de novo para sair sem elas.",
+  "Завершити": "Finalizar",
+  "Інший день програми": "Outro dia do programa",
+  "Першого разу: почни з легкої ваги.": "Primeira vez: comece com pouco peso.",
+  "Сьогодні вже зроблено. Далі за чергою: {0}.": "Hoje já está feito. Próximo: {0}.",
+  "Зроби {0} тренування за один тиждень (є {1})": "Faça {0} treinos em uma semana (você tem {1})",
+  "ще нема з чим порівняти": "ainda não há com o que comparar",
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Uma série costuma trabalhar várias partes ao mesmo tempo, por isso a soma é maior que o número acima."
  },
  "de": {
   "Почати з цією": "Damit starten",
@@ -206,7 +222,16 @@
   "досить: більше підходів росту не додасть": "genug: mehr Sätze bringen kein weiteres Wachstum",
   "Показати вступ ще раз": "Einführung noch einmal zeigen",
   "Мова, вибір програми, перші кроки": "Sprache, Programmwahl, erste Schritte",
-  "20 тренувань із підходом «на межі»": "20 Trainings mit einem Satz „am Limit“"
+  "20 тренувань із підходом «на межі»": "20 Trainings mit einem Satz „am Limit“",
+  "Зміни не збережено. Натисни «Скасувати» ще раз, щоб вийти без них.": "Änderungen nicht gespeichert. Tippe noch einmal auf „Abbrechen“, um ohne sie zu gehen.",
+  "Завершити": "Beenden",
+  "Інший день програми": "Anderer Programmtag",
+  "Першого разу: почни з легкої ваги.": "Beim ersten Mal: starte mit leichtem Gewicht.",
+  "Сьогодні вже зроблено. Далі за чергою: {0}.": "Heute schon erledigt. Als Nächstes: {0}.",
+  "Зроби {0} тренування за один тиждень (є {1})": "Mach {0} Trainings in einer Woche (bisher {1})",
+  "ще нема з чим порівняти": "noch kein Vergleich möglich",
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Ein Satz trainiert oft mehrere Teile zugleich, daher ist die Summe größer als die Zahl oben.",
+  "Нагороди": "Medaillen"
  },
  "es": {
   "Почати з цією": "Empezar",
@@ -275,7 +300,15 @@
   "досить: більше підходів росту не додасть": "suficiente: más series no añadirán crecimiento",
   "Показати вступ ще раз": "Ver la introducción otra vez",
   "Мова, вибір програми, перші кроки": "Idioma, elección de programa, primeros pasos",
-  "20 тренувань із підходом «на межі»": "20 entrenamientos con una serie «al límite»"
+  "20 тренувань із підходом «на межі»": "20 entrenamientos con una serie «al límite»",
+  "Зміни не збережено. Натисни «Скасувати» ще раз, щоб вийти без них.": "Los cambios no se guardaron. Pulsa «Cancelar» otra vez para salir sin ellos.",
+  "Завершити": "Terminar",
+  "Інший день програми": "Otro día del programa",
+  "Першого разу: почни з легкої ваги.": "Primera vez: empieza con poco peso.",
+  "Сьогодні вже зроблено. Далі за чергою: {0}.": "Hoy ya está hecho. Siguiente: {0}.",
+  "Зроби {0} тренування за один тиждень (є {1})": "Haz {0} entrenamientos en una semana (llevas {1})",
+  "ще нема з чим порівняти": "aún no hay con qué comparar",
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Una serie suele trabajar varias partes a la vez, por eso la suma es mayor que el número de arriba."
  },
  "pl": {
   "перший такий період": "pierwszy taki okres",
@@ -342,6 +375,14 @@
   "досить: більше підходів росту не додасть": "wystarczy: więcej serii nie doda wzrostu",
   "Показати вступ ще раз": "Pokaż wprowadzenie ponownie",
   "Мова, вибір програми, перші кроки": "Język, wybór programu, pierwsze kroki",
-  "20 тренувань із підходом «на межі»": "20 treningów z serią „na granicy”"
+  "20 тренувань із підходом «на межі»": "20 treningów z serią „na granicy”",
+  "Зміни не збережено. Натисни «Скасувати» ще раз, щоб вийти без них.": "Zmiany nie zostały zapisane. Naciśnij „Anuluj” ponownie, aby wyjść bez nich.",
+  "Завершити": "Zakończ",
+  "Інший день програми": "Inny dzień programu",
+  "Першого разу: почни з легкої ваги.": "Pierwszy raz: zacznij od lekkiego ciężaru.",
+  "Сьогодні вже зроблено. Далі за чергою: {0}.": "Na dziś zrobione. Następny w kolejce: {0}.",
+  "Зроби {0} тренування за один тиждень (є {1})": "Zrób {0} treningi w jednym tygodniu (masz {1})",
+  "ще нема з чим порівняти": "nie ma jeszcze z czym porównać",
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Jedna seria często pracuje na kilka części naraz, dlatego suma jest większa niż liczba u góry."
  }
 }

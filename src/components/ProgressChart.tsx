@@ -108,13 +108,16 @@ export function ProgressChart({
                 );
               })}
             </Svg>
+            {[top, mid, min].map((v, k) => (
+              <Text key={k} style={[st.yTick, { top: y(v) - 15 }]}>{fmtNum(Math.round(v * 10) / 10)}</Text>
+            ))}
             {points.map((p, i) => {
               const a = i === 0 ? 0 : (x(i - 1) + x(i)) / 2;
               const b = i === points.length - 1 ? w : (x(i) + x(i + 1)) / 2;
               return (
                 <Pressable
                   key={`${p.date}${i}`}
-                  onPress={() => setPick(pick === i ? null : i)}
+                  onPress={() => setPick(i)}
                   // @ts-ignore на компі точку показуємо вже під курсором
                   onHoverIn={() => setPick(i)}
                   onHoverOut={() => setPick(null)}
@@ -143,4 +146,5 @@ const st = StyleSheet.create({
   picked: { fontSize: 14, color: colors.ink, fontWeight: '600', flexShrink: 1 },
   axis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
   axisText: { color: colors.faint, fontSize: 12 },
+  yTick: { position: 'absolute', left: 0, color: colors.faint, fontSize: 10 },
 });
