@@ -13,6 +13,11 @@ import { Equip, equipList, equipName, equipOf } from '../data/exerciseInfo';
 import { useFavs } from '../favorites';
 import { regionsOf, type Region } from '../data/muscleRegions';
 
+let picked: string | null = null;
+/** Вправа, яку щойно додали зі списку: тренування відкриє її й скаже, що вона в кінці */
+export const markPicked = (id: string) => { picked = id; };
+export const takePicked = () => { const x = picked; picked = null; return x; };
+
 export function PickerScreen({ date, onBack, onOpen, swapFor, region }: { date: string; onBack: () => void; onOpen: (exerciseId: string) => void; swapFor?: string; region?: Region }) {
   const { exercises, sessions, addExercise, workoutOn, planFor, workouts } = useStore();
   const insets = useSafeAreaInsets();

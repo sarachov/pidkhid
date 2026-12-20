@@ -27,7 +27,7 @@ import { ReminderLoop } from './src/reminder';
 import { WorkoutScreen } from './src/screens/WorkoutScreen';
 import { SummaryScreen } from './src/screens/SummaryScreen';
 import { LogScreen } from './src/screens/LogScreen';
-import { PickerScreen } from './src/screens/PickerScreen';
+import { markPicked, PickerScreen } from './src/screens/PickerScreen';
 import { Data, StoreProvider, useStore } from './src/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { consumeAuthRedirect, loadSession, onAuthChange } from './src/cloud/api';
@@ -316,7 +316,7 @@ function renderRoute(
     case 'photos':
       return <PhotosScreen onBack={back} />;
     case 'program':
-      return <ProgramScreen key={r.create ? 'create' : r.catalog ? 'catalog' : 'program'} startCreate={!!r.create} startCatalog={!!r.catalog} onBack={canBack ? back : undefined} onOpenDay={openDay} onOpenExercise={(id) => push({ name: 'exercise', exerciseId: id })} />;
+      return <ProgramScreen onExercises={() => push({ name: 'catalog' })} key={r.create ? 'create' : r.catalog ? 'catalog' : 'program'} startCreate={!!r.create} startCatalog={!!r.catalog} onBack={canBack ? back : undefined} onOpenDay={openDay} onOpenExercise={(id) => push({ name: 'exercise', exerciseId: id })} />;
     case 'settings':
       return <SettingsScreen onBack={canBack ? back : undefined} onAccount={() => push({ name: 'account' })} onData={() => push({ name: 'data' })} onCatalog={() => push({ name: 'catalog' })} />;
     case 'catalog':
@@ -353,7 +353,7 @@ function renderRoute(
           onBack={back}
           onOpen={(id) => {
             if (r.swap) plan.swapExercise(r.date, r.swap, id);
-            else plan.addToPlan(r.date, id);
+            else { markPicked(id); plan.addToPlan(r.date, id); }
             back();
           }}
         />

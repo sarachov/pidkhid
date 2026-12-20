@@ -74,7 +74,12 @@
   "Сьогодні вже зроблено. Далі за чергою: {0}.": "C’est fait pour aujourd’hui. Ensuite : {0}.",
   "Зроби {0} тренування за один тиждень (є {1})": "Fais {0} séances en une semaine (tu en as {1})",
   "ще нема з чим порівняти": "rien à comparer pour l’instant",
-  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Une série travaille souvent plusieurs parties à la fois, donc la somme dépasse le chiffre du haut."
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Une série travaille souvent plusieurs parties à la fois, donc la somme dépasse le chiffre du haut.",
+  "Додано в кінець списку: {0}": "Ajouté à la fin de la liste : {0}",
+  "До дрібних м’язів": "Vers les petits muscles",
+  "Не переносити": "Ne pas déplacer",
+  "Записав не на той день? Перенести": "Noté le mauvais jour ? Déplacer",
+  "{0} з {1} медалей": "{0} médailles sur {1}"
  },
  "pt": {
   "Почати з цією": "Começar",
@@ -151,7 +156,12 @@
   "Сьогодні вже зроблено. Далі за чергою: {0}.": "Hoje já está feito. Próximo: {0}.",
   "Зроби {0} тренування за один тиждень (є {1})": "Faça {0} treinos em uma semana (você tem {1})",
   "ще нема з чим порівняти": "ainda não há com o que comparar",
-  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Uma série costuma trabalhar várias partes ao mesmo tempo, por isso a soma é maior que o número acima."
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Uma série costuma trabalhar várias partes ao mesmo tempo, por isso a soma é maior que o número acima.",
+  "Додано в кінець списку: {0}": "Adicionado ao fim da lista: {0}",
+  "До дрібних м’язів": "Para músculos pequenos",
+  "Не переносити": "Não mover",
+  "Записав не на той день? Перенести": "Anotou no dia errado? Mover",
+  "{0} з {1} медалей": "{0} de {1} medalhas"
  },
  "de": {
   "Почати з цією": "Damit starten",
@@ -231,7 +241,12 @@
   "Зроби {0} тренування за один тиждень (є {1})": "Mach {0} Trainings in einer Woche (bisher {1})",
   "ще нема з чим порівняти": "noch kein Vergleich möglich",
   "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Ein Satz trainiert oft mehrere Teile zugleich, daher ist die Summe größer als die Zahl oben.",
-  "Нагороди": "Medaillen"
+  "Нагороди": "Medaillen",
+  "Додано в кінець списку: {0}": "Am Ende der Liste hinzugefügt: {0}",
+  "До дрібних м’язів": "Zu den kleinen Muskeln",
+  "Не переносити": "Nicht verschieben",
+  "Записав не на той день? Перенести": "Am falschen Tag eingetragen? Verschieben",
+  "{0} з {1} медалей": "{0} von {1} Medaillen"
  },
  "es": {
   "Почати з цією": "Empezar",
@@ -308,7 +323,12 @@
   "Сьогодні вже зроблено. Далі за чергою: {0}.": "Hoy ya está hecho. Siguiente: {0}.",
   "Зроби {0} тренування за один тиждень (є {1})": "Haz {0} entrenamientos en una semana (llevas {1})",
   "ще нема з чим порівняти": "aún no hay con qué comparar",
-  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Una serie suele trabajar varias partes a la vez, por eso la suma es mayor que el número de arriba."
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Una serie suele trabajar varias partes a la vez, por eso la suma es mayor que el número de arriba.",
+  "Додано в кінець списку: {0}": "Añadido al final de la lista: {0}",
+  "До дрібних м’язів": "A músculos pequeños",
+  "Не переносити": "No mover",
+  "Записав не на той день? Перенести": "¿Lo anotaste en otro día? Muévelo",
+  "{0} з {1} медалей": "{0} de {1} medallas"
  },
  "pl": {
   "перший такий період": "pierwszy taki okres",
@@ -383,6 +403,11 @@
   "Сьогодні вже зроблено. Далі за чергою: {0}.": "Na dziś zrobione. Następny w kolejce: {0}.",
   "Зроби {0} тренування за один тиждень (є {1})": "Zrób {0} treningi w jednym tygodniu (masz {1})",
   "ще нема з чим порівняти": "nie ma jeszcze z czym porównać",
-  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Jedna seria często pracuje na kilka części naraz, dlatego suma jest większa niż liczba u góry."
+  "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Jedna seria często pracuje na kilka części naraz, dlatego suma jest większa niż liczba u góry.",
+  "Додано в кінець списку: {0}": "Dodano na koniec listy: {0}",
+  "До дрібних м’язів": "Do małych mięśni",
+  "Не переносити": "Nie przenoś",
+  "Записав не на той день? Перенести": "Zapisane nie w ten dzień? Przenieś",
+  "{0} з {1} медалей": "{0} z {1} medali"
  }
 }

@@ -105,7 +105,8 @@ export function SmallMuscles({ date, onOpen }: { date: string; onOpen: (id: stri
     return { last, lastEx, lastNote, order };
   }, [workouts, sessions, date]);
 
-  const per = wide ? 3 : 2;
+  // на компі блок стоїть у вузькій правій колонці тренування: по два в ряд
+  const per = 2;
   const out: React.ReactNode[] = [];
   for (let k = 0; k < extras.length; k += per) {
     const line = extras.slice(k, k + per);

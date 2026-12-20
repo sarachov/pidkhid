@@ -1,10 +1,11 @@
 import { equipOf } from '../data/exerciseInfo';
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ExerciseThumb } from '../components/ExerciseArt';
 import { CardioCard } from '../components/Cardio';
 import { SmallMuscles } from '../components/SmallMuscles';
+import { takePicked } from './PickerScreen';
 import type { Region } from '../data/muscleRegions';
 import { Icon } from '../components/Icon';
 import { Button, Card, Delta, Header, SectionTitle, Tap } from '../components/ui';
@@ -16,7 +17,7 @@ import { useAccount } from '../cloud/account';
 import { CommentThread } from '../cloud/CommentThread';
 import { alpha, colors, fonts, groupById, radius, textOn } from '../theme';
 import {
-  countOf, dayTitle, e1rm, fmtClock, fmtDuration, fmtInt, fmtNum, fmtSet, fmtSets, formatDay, formatDayLong, formatDayShort, markPRs,
+  addDays, countOf, dayTitle, e1rm, fmtClock, fmtDuration, fmtInt, fmtNum, fmtSet, fmtSets, formatDay, formatDayLong, formatDayShort, markPRs,
   parseNum, relativeDay, suggestNext, toDateKey, volume, WorkSet, workSets,
 } from '../utils';
 import { fromW, toV, toW, toWd, tr } from '../i18n';
@@ -45,7 +46,7 @@ export function WorkoutScreen({
 }) {
   const acc = useAccount();
   const {
-    program, workoutOn, sessionsOn, startWorkout, setWorkoutNote, deleteWorkout, planFor, finishWorkout, workouts, repeatLast, settings, moveExercise, draftOf: draftAt, historyOf: histAt, toggleSuper,
+    program, workoutOn, sessionsOn, startWorkout, exerciseById, moveWorkout, setWorkoutNote, deleteWorkout, planFor, finishWorkout, workouts, repeatLast, settings, moveExercise, draftOf: draftAt, historyOf: histAt, toggleSuper,
   } = useStore();
   const supers = workout0Supers(workoutOn(date)?.supers);
   const rest = useRest();
@@ -100,6 +101,22 @@ export function WorkoutScreen({
   // завершення стоїть у кінці списку, а не під пальцем біля галочок; на незакінченому тренуванні перепитуємо
   const [confirmFinish, setConfirmFinish] = useState(false);
   const scrollRef = React.useRef<any>(null);
+  const wide = useWindowDimensions().width >= 1100;
+  const smallY = React.useRef(0);
+  const smallEl = workout ? <SmallMuscles date={date} onOpen={onOpenExercise} /> : null;
+  // щойно додана вправа стає в кінець списку: відкриваємо її й кажемо, де вона
+  const [added, setAdded] = useState<string | null>(null);
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    // екран тренування відкривається заново після повернення зі списку вправ, тож дивимось лише на позначку
+    const id = takePicked();
+    if (!id || !ids.includes(id)) return;
+    setOpenId(id);
+    setAdded(id);
+    const tm = setTimeout(() => setAdded(null), 5000);
+    return () => clearTimeout(tm);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids.join('|')]);
   const finishNow = () => { rest.stop(); finishWorkout(date); onSummary(); };
   const [openId, setOpenId] = useState<string | null>(() => ids.find((id) => !doneIds.has(id)) ?? ids[0] ?? null);
 
@@ -113,7 +130,7 @@ export function WorkoutScreen({
           : done.length > 0 ? <Tap onPress={onSummary} hitSlop={10}><Text style={st.link}>{tr("Підсумок")}</Text></Tap> : null}
       />
 
-      <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 110, width: '100%', maxWidth: 620, alignSelf: 'center' }}>
+      <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 110, width: '100%', maxWidth: wide ? 1040 : 620, alignSelf: 'center' }}>
         <View style={st.head}>
           <Text style={st.kicker}>{dayTitle(date)}</Text>
           <Tap
@@ -158,6 +175,14 @@ export function WorkoutScreen({
           )}
         </View>
 
+        <View style={wide ? { flexDirection: 'row', alignItems: 'flex-start', gap: 20 } : undefined}>
+        <View style={wide ? { flex: 6, minWidth: 0 } : undefined}>
+        {added ? <Text style={st.addedNote}>{tr("Додано в кінець списку: {0}", exerciseById(added)?.name ?? '')}</Text> : null}
+        {!wide && workout && ids.length >= 4 ? (
+          <Tap onPress={() => scrollRef.current?.scrollTo({ y: Math.max(0, smallY.current - 12), animated: true })} hitSlop={8} style={{ alignSelf: 'flex-start', marginLeft: 20, marginBottom: 6 }} accessibilityRole="button">
+            <Text style={st.jump}>{tr("До дрібних м’язів")} ↓</Text>
+          </Tap>
+        ) : null}
         {ids.length === 0 ? (
           <View style={st.emptyCard}>
             <Text style={st.emptyTitle}>{tr("Додай першу вправу")}</Text>
@@ -207,7 +232,7 @@ export function WorkoutScreen({
           </View>
         )}
 
-        {workout ? <SmallMuscles date={date} onOpen={onOpenExercise} /> : null}
+        <View onLayout={(e) => { smallY.current = e.nativeEvent.layout.y; }}>{wide ? null : smallEl}</View>
 
         {ids.length > 0 && (
           <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
@@ -215,6 +240,9 @@ export function WorkoutScreen({
           </View>
         )}
 
+        </View>
+        <View style={wide ? { flex: 5, minWidth: 0 } : undefined}>
+        {wide ? smallEl : null}
         <SectionTitle hint={tr("біг, вело, гра")}>{tr("Кардіо")}</SectionTitle>
         <CardioCard date={date} />
 
@@ -244,6 +272,24 @@ export function WorkoutScreen({
           </>
         )}
 
+        </View>
+        </View>
+        {workout && date < today && done.length > 0 ? (
+          <View style={{ marginHorizontal: 16, marginTop: 22, gap: 10 }}>
+            <Tap onPress={() => setMoving(!moving)} hitSlop={8} accessibilityRole="button" accessibilityState={{ expanded: moving }}>
+              <Text style={st.jump}>{moving ? tr("Не переносити") : tr("Записав не на той день? Перенести")}</Text>
+            </Tap>
+            {moving ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {[-3, -2, -1, 1, 2, 3].map((n) => toDateKey(addDays(new Date(`${date}T12:00:00`), n))).filter((k) => k <= today && !workoutOn(k) && !sessionsOn(k).length).map((k) => (
+                  <Tap key={k} onPress={() => { moveWorkout(date, k); onBack(); }} style={st.moveChip} accessibilityRole="button">
+                    <Text style={st.moveText}>{formatDayShort(k)}</Text>
+                  </Tap>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
         <View style={st.deleteBox}>
           {!confirmDelete ? (
             <Tap onPress={() => setConfirmDelete(true)} hitSlop={8}>
@@ -687,6 +733,10 @@ function NumInput({
 }
 
 const st = StyleSheet.create({
+  addedNote: { marginHorizontal: 16, marginBottom: 8, padding: 10, borderRadius: 12, backgroundColor: alpha(colors.accent, 0.12), color: colors.ink, fontSize: 13, fontWeight: '600' },
+  jump: { color: colors.accent, fontSize: 13, fontWeight: '700' },
+  moveChip: { paddingHorizontal: 14, height: 42, borderRadius: 14, justifyContent: 'center', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  moveText: { color: colors.ink, fontSize: 14, fontWeight: '600' },
   link: { color: colors.ink, fontSize: 15, fontWeight: '700' },
   head: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 6, overflow: 'hidden' },
   title: { color: colors.ink, fontFamily: fonts.display, textTransform: 'uppercase', fontSize: 34, letterSpacing: 0.3, lineHeight: 38, marginTop: 6 },

@@ -1,11 +1,13 @@
 import { Exercise } from './data/exercises';
 import { templateById } from './data/templates';
 import { Session, Workout, workoutMs } from './store';
-import { computePRs, fromDateKey, volume, workSets } from './utils';
+import { computePRs, fromDateKey, volume, workSets, toDateKey } from './utils';
 import { fmtW, locale, num, prefs, toT, tr, tUnit, wUnit, pluralTr } from './i18n';
 
 export type MonthStats = {
   ym: string; // 2026-11
+  /** місяць ще триває */
+  running?: boolean;
   year: number;
   month: number; // 0..11
   workouts: number;
@@ -42,6 +44,7 @@ export function monthStats(ym: string, workouts: Workout[], sessions: Session[],
   const top = [...freq.entries()].sort((a, b) => b[1] - a[1])[0];
   const minutes = ws.reduce((n, w) => n + workoutMs(w) / 60000, 0);
   return {
+    running: ym === ymOf(toDateKey()),
     ym, year: y, month: m - 1,
     workouts: ws.length,
     sets: inM.reduce((n, s) => n + workSets(s.sets).length, 0),
@@ -227,7 +230,7 @@ export async function drawMonthCard(s: MonthStats, who?: string, honor?: string)
   ctx.font = B(700, 32);
   ctx.fillStyle = L_MUTED;
   ctx.fillText(tr("піднято за місяць"), X, 1304);
-  if (s.prevTons > 0) {
+  if (s.prevTons > 0 && !s.running) {
     const d = Math.round(((s.tons - s.prevTons) / s.prevTons) * 100);
     ctx.font = B(800, 30);
     ctx.fillStyle = d >= 0 ? GOLD : '#FF6A5A';

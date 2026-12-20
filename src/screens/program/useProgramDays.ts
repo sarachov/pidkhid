@@ -1,6 +1,6 @@
 // Дані для «Моїх днів»: кожен день програми з цифрами, стан у колі, тиждень.
 import { useMemo } from 'react';
-import { dayTemplates, DayTemplate, repRange } from '../../data/templates';
+import { dayTemplates, DayTemplate, repRange, isCatalogDay } from '../../data/templates';
 import { equipOf } from '../../data/exerciseInfo';
 import { Exercise } from '../../data/exercises';
 import { Session, useStore, Workout } from '../../store';
@@ -96,7 +96,9 @@ export function useProgramDays(): ProgramDays {
       const doneCount = new Map<string, number>();
       for (const w of ws) for (const s of byDate.get(w.date) ?? []) doneCount.set(s.exerciseId, (doneCount.get(s.exerciseId) ?? 0) + 1);
       const lastSessions = last ? byDate.get(last.date) ?? [] : [];
-      const ids = (lastSessions.length ? lastSessions.map((s) => s.exerciseId) : t.blocks.map((b) => b.ids[0]))
+      // збережена своя програма: показуємо її план, тож картка й редактор збігаються
+      const own = !!program && t.id.startsWith('u') && !isCatalogDay(t.id);
+      const ids = (own ? t.blocks.flatMap((b) => b.ids) : lastSessions.length ? lastSessions.map((s) => s.exerciseId) : t.blocks.map((b) => b.ids[0]))
         .filter((id, i, arr) => !!id && arr.indexOf(id) === i);
       const goals: DayGoal[] = [];
       for (const id of ids) {

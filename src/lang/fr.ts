@@ -2626,6 +2626,11 @@ export const fr: Record<string, string> = {
   "Зроби {0} тренування за один тиждень (є {1})": "Fais {0} séances en une semaine (tu en as {1})",
   "ще нема з чим порівняти": "rien à comparer pour l’instant",
   "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "Une série travaille souvent plusieurs parties à la fois, donc la somme dépasse le chiffre du haut.",
+  "Додано в кінець списку: {0}": "Ajouté à la fin de la liste : {0}",
+  "До дрібних м’язів": "Vers les petits muscles",
+  "Не переносити": "Ne pas déplacer",
+  "Записав не на той день? Перенести": "Noté le mauvais jour ? Déplacer",
+  "{0} з {1} медалей": "{0} médailles sur {1}",
 };
 /** Як виконувати вправу, кроки */
 export const frHow: Record<string, string[]> = {

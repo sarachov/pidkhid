@@ -13,7 +13,7 @@ import { DayStat, useProgramDays } from './program/useProgramDays';
 import { useAccount } from '../cloud/account';
 import { programOf, programs } from '../data/programs';
 import { Session, useStore } from '../store';
-import { alpha, colors } from '../theme';
+import { alpha, colors, groupById } from '../theme';
 import { BRAND, Grad, SoftGlow } from '../components/Glow';
 import { countOf, fmtNum, fmtSet, formatDayShort, relativeDay, suggestNext, toDateKey, topWeight, workSets } from '../utils';
 import { fmtW, toT, tr } from '../i18n';
@@ -69,8 +69,8 @@ const tons = (x: number) => fmtNum(toT(Math.round(x * 10) / 10));
 
 /** Мої дні: наступне тренування, коло програми монетами і план вибраного дня */
 export function ProgramScreen({
-  onOpenDay, onOpenExercise, startCreate = false, startCatalog = false,
-}: { startCatalog?: boolean; onBack?: () => void; onOpenDay: (date: string) => void; onOpenExercise: (id: string) => void; startCreate?: boolean }) {
+  onOpenDay, onOpenExercise, startCreate = false, startCatalog = false, onExercises,
+}: { onExercises?: () => void; startCatalog?: boolean; onBack?: () => void; onOpenDay: (date: string) => void; onOpenExercise: (id: string) => void; startCreate?: boolean }) {
   const { workouts, startWorkout, program, programName, setProgram, exercises, addExercise, settings, setSettings } = useStore();
   const acc = useAccount();
   const insets = useSafeAreaInsets();
@@ -102,6 +102,12 @@ export function ProgramScreen({
   const toMain = () => { setMode('main'); setBlank(false); setDayOpen(false); setMenu(false); };
   const openCatalog = () => { setBlank(false); setMode('catalog'); setMenu(false); };
   const openEdit = () => { setBlank(false); setMode('edit'); setMenu(false); };
+  // типова програма без збереженої своєї: редактор відкриваємо з тих вправ, які людина справді робить у цей день,
+  // щоб він показував те саме, що картка дня
+  const editStart = program ? dayTemplates : dayTemplates.map((t) => {
+    const goals = pd.days.find((d) => d.t.id === t.id)?.goals ?? [];
+    return goals.length ? { ...t, blocks: goals.map((g) => ({ title: groupById(g.ex.group).name, ids: [g.ex.id] })) } : t;
+  });
 
   const pad = phone
     ? { paddingTop: insets.top + 16, paddingBottom: 28, paddingHorizontal: 16, width: '100%' as const, maxWidth: 560, alignSelf: 'center' as const }
@@ -144,7 +150,7 @@ export function ProgramScreen({
           key={blank ? 'blank' : 'cur:' + (programName ?? '') + dayTemplates.length}
           blank={blank}
           startCount={settings.weeklyGoal}
-          start={dayTemplates}
+          start={editStart}
           startName={programName || curProg?.name || ''}
           customExercises={exercises.filter((e) => !presetIds.has(e.id))}
           addExercise={addExercise}
@@ -366,6 +372,7 @@ export function ProgramScreen({
       {phone && menu ? (
         <View style={c.menu}>
           <Tap onPress={openCatalog} style={c.menuRow} accessibilityRole="button"><Icon name="layers" size={17} color={colors.ink} /><Text style={c.menuText}>{tr("Готові програми")}</Text><Icon name="right" size={16} color={colors.faint} /></Tap>
+          {onExercises ? <Tap onPress={() => { setMenu(false); onExercises?.(); }} style={c.menuRow} accessibilityRole="button"><Icon name="list" size={17} color={colors.ink} /><Text style={c.menuText}>{tr("Каталог вправ")}</Text><Icon name="right" size={16} color={colors.faint} /></Tap> : null}
           <Tap onPress={openEdit} style={[c.menuRow, c.menuLine]} accessibilityRole="button"><Icon name="sliders" size={17} color={colors.ink} /><Text style={c.menuText}>{tr("Редагувати програму")}</Text><Icon name="right" size={16} color={colors.faint} /></Tap>
         </View>
       ) : null}

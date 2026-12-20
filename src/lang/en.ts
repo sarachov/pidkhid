@@ -2626,4 +2626,9 @@ export const en: Record<string, string> = {
   "Зроби {0} тренування за один тиждень (є {1})": "Do {0} workouts in one week (you have {1})",
   "ще нема з чим порівняти": "nothing to compare with yet",
   "Один підхід часто працює на кілька частин одразу, тому сума частин більша за число вгорі.": "One set often works several parts at once, so the parts add up to more than the number above.",
+  "Додано в кінець списку: {0}": "Added to the end of the list: {0}",
+  "До дрібних м’язів": "To small muscles",
+  "Не переносити": "Do not move",
+  "Записав не на той день? Перенести": "Logged on the wrong day? Move it",
+  "{0} з {1} медалей": "{0} of {1} medals",
 };

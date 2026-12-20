@@ -556,7 +556,7 @@ export function AchievementsCard({ flat, wide }: { flat?: boolean; wide?: boolea
   ) : null;
   return (
     <>
-      <SectionTitle hint={`${awards} ${pts(awards)}`} style={flat ? { paddingHorizontal: 0 } : undefined}>{tr("Досягнення")}</SectionTitle>
+      <SectionTitle hint={tr("{0} з {1} медалей", list.filter((a) => a.done).length, list.filter((a) => !a.secret || a.done).length)} style={flat ? { paddingHorizontal: 0 } : undefined}>{tr("Досягнення")}</SectionTitle>
       <Card style={[st.card, flat && st.flat]}>
         <View style={[st.hero, wide && { flexDirection: 'row', alignItems: 'center' }]}>
           <Tap onPress={() => lv.n && setUp(true)} style={st.mascotBox} accessibilityRole="button" accessibilityLabel={tr("Мій ранг")}><RankPortrait k={k} size={wide ? 200 : 176} /></Tap>

@@ -322,6 +322,7 @@ type Store = {
   addActivity: (date: string, kind: string, minutes: number, km?: number) => void;
   removeActivity: (id: string) => void;
   setSettings: (p: Partial<Settings>) => void;
+  moveWorkout: (from: string, to: string) => void;
   photos: Photo[];
   addPhoto: (date: string, uri: string) => void;
   removePhoto: (id: string) => void;
@@ -630,6 +631,18 @@ export function StoreProvider({
     }));
   }, []);
 
+  /** Переносить тренування з усіма підходами на іншу дату, якщо вона вільна */
+  const moveWorkout = useCallback((from: string, to: string) => {
+    setData((d) => {
+      if (from === to || d.workouts.some((w) => w.date === to) || d.sessions.some((s) => s.date === to)) return d;
+      return {
+        ...d,
+        workouts: d.workouts.map((w) => (w.date === from ? { ...w, date: to } : w)),
+        sessions: d.sessions.map((s) => (s.date === from ? { ...s, date: to } : s)),
+      };
+    });
+  }, []);
+
   const saveSets = useCallback((exerciseId: string, date: string, sets: WorkSet[]) => {
     setData((d) => {
       const existing = d.sessions.find((s) => s.exerciseId === exerciseId && s.date === date);
@@ -746,13 +759,13 @@ export function StoreProvider({
       exerciseById, workoutOn, sessionsOn, historyOf,
       startWorkout, toggleExtra, setWorkoutNote, planFor, addToPlan, repeatLast, draftOf, setDraft, removeExercise, swapExercise, moveExercise, finishWorkout, reopenWorkout, startAnother, toggleSuper,
       deleteWorkout, saveSets, deleteSession, addExercise,
-      setNote, setBodyweight, removeBodyweight, activities, addActivity, removeActivity, measures, setMeasure, restBy, setRestFor, setSettings, exportJson, importJson, resetAll, getData, applyRemote, saveError,
+      setNote, setBodyweight, removeBodyweight, activities, addActivity, removeActivity, measures, setMeasure, restBy, setRestFor, setSettings, moveWorkout, exportJson, importJson, resetAll, getData, applyRemote, saveError,
       updatedAt: data.updatedAt ?? 0, program: data.program ?? null, programName: data.programName ?? null, setProgram, photos, addPhoto, removePhoto,
     }),
     [ready, exercises, data.sessions, data.notes, data.settings, workouts, bodyweight, exerciseById, workoutOn, sessionsOn,
       historyOf, startWorkout, toggleExtra, setWorkoutNote, planFor, addToPlan, repeatLast, draftOf, setDraft, removeExercise, swapExercise, moveExercise, finishWorkout, reopenWorkout, startAnother, toggleSuper,
       deleteWorkout, saveSets, deleteSession, addExercise,
-      setNote, setBodyweight, removeBodyweight, activities, addActivity, removeActivity, measures, setMeasure, restBy, setRestFor, setSettings, exportJson, importJson, resetAll, getData, applyRemote, saveError, data.updatedAt,
+      setNote, setBodyweight, removeBodyweight, activities, addActivity, removeActivity, measures, setMeasure, restBy, setRestFor, setSettings, moveWorkout, exportJson, importJson, resetAll, getData, applyRemote, saveError, data.updatedAt,
       data.program, data.programName, setProgram, photos, addPhoto, removePhoto],
   );
 
