@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Tap } from './components/ui';
 import { Grad } from './components/Glow';
-import { dayTemplates, templateById } from './data/templates';
+import { dayFull, dayMini, dayTag, dayTemplates, templateById } from './data/templates';
 import { useStore, Workout } from './store';
 import { alpha, colors, fonts } from './theme';
 import { fromDateKey, toDateKey } from './utils';
@@ -75,7 +75,7 @@ export function ReminderLoop() {
       const now = new Date();
       if (!r.due || now.getHours() < (settings.remindHour ?? 18) || ls.get(SENT) === r.today) return;
       ls.set(SENT, r.today);
-      const x = reminderText(r.t.id === 'free' ? r.t.name : `${r.t.short}: ${r.t.name}`, r.days);
+      const x = reminderText(dayFull(r.t), r.days);
       void notify(x.title, x.body);
     };
     tick();
@@ -96,7 +96,7 @@ export function ReminderCard({ onStart, example }: { onStart?: (typeId: string) 
     <View style={[s.card, { borderColor: alpha(t.color, 0.35) }]}>
       <Grad colors={[alpha(t.color, 0.2), alpha(t.color, 0.02)]} angle="right" style={StyleSheet.absoluteFill} />
       {example ? <Text style={s.example}>{tr("Так виглядатиме нагадування")}</Text> : null}
-      <Text style={[s.kicker, { color: t.color }]}>{tr("Сьогодні {0}", t.id === 'free' ? t.name : t.short)}</Text>
+      <Text style={[s.kicker, { color: t.color }]}>{tr("Сьогодні {0}", dayTag(t))}</Text>
       <Text style={s.title}>{t.name}</Text>
       <Text style={s.body}>{tr("Ти не тренувався {0} {1}. Почнемо?", days, pluralTr(days, 'день', 'дні', 'днів'))}</Text>
       {!example && onStart ? (

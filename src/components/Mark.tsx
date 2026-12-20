@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { fonts } from '../theme';
+import { dayTemplates } from '../data/templates';
 import { Icon, IconName } from './Icon';
 
 /** Позначка зліва від рядка: великий номер дня кольором дня або значок */
@@ -17,4 +18,8 @@ export function Mark({ color, label, icon, size = 40 }: { color: string; label?:
 }
 
 /** Що показати в плитці дня: номер дня або галочку для вільного тренування */
-export const dayMark = (t: { id: string; short: string }) => (t.id === 'free' ? undefined : t.short.replace(/\D+/g, '') || undefined);
+export const dayMark = (t: { id: string; short: string }) => {
+  if (t.id === 'free') return undefined;
+  const i = dayTemplates.findIndex((x) => x.id === t.id);
+  return i >= 0 ? String(i + 1) : t.short.replace(/\D+/g, '') || undefined;
+};

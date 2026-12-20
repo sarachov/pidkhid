@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../components/Icon';
 import { Button, Card, Chip, Header, SectionTitle, Tap } from '../components/ui';
 import { SetsDelta } from '../components/WorkoutParts';
-import { dayTemplates, extraLabel, templateById } from '../data/templates';
+import { dayFull, dayMini, dayTag, dayTemplates, extraLabel, templateById } from '../data/templates';
 import { useStore, workoutMs } from '../store';
 import { cardioLine } from '../components/Cardio';
 import { MascotBadge } from '../components/Achievements';
@@ -61,7 +61,7 @@ export function SummaryScreen({
 
   const text = () =>
     [
-      `${t.id === 'free' ? t.name : `${t.short}: ${t.name}`}, ${formatDayLong(date)}`,
+      `${dayFull(t)}, ${formatDayLong(date)}`,
       ...items.map((x) => (x.ex ? `${x.ex.name}: ${fmtSets(x.s.sets, x.ex.timed)}` : '')),
       workout?.extras?.length ? tr("Додатково: {0}", workout.extras.map(extraLabel).join(', ').toLowerCase()) : '',
       tr("Разом: {0} підходів, {1} кг{2}", setsCount, fmtInt(toV(vol)), duration ? `, ${fmtDuration(duration)}` : ''),
@@ -84,7 +84,7 @@ export function SummaryScreen({
   const shareImg = async (transparent = false) => {
     try {
       const c = await drawWorkoutCard({
-        kicker: t.id === 'free' ? t.name : t.short,
+        kicker: dayTag(t),
         title: t.id === 'free' ? formatDayLong(date) : t.name,
         date: formatDayLong(date),
         color: t.color,
@@ -108,7 +108,7 @@ export function SummaryScreen({
       <Header onBack={onBack} title={formatDay(date)} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 120, width: '100%', maxWidth: 620, alignSelf: 'center' }}>
         <View style={[st.hero, { backgroundColor: mix(t.color, colors.surface, 0.17), borderColor: alpha(t.color, 0.4) }]}>
-          <Text style={[st.kicker, { color: t.color }]}>{t.id === 'free' ? t.name : t.short}</Text>
+          <Text style={[st.kicker, { color: t.color }]}>{dayTag(t)}</Text>
           <Text style={st.title}>{workout?.finishedAt ? tr("Тренування завершено") : tr("Підсумок дня")}</Text>
           <Text style={st.sub}>{[...earlier, t.id === 'free' && !earlier.length ? null : t.name].filter(Boolean).join(' + ')}{earlier.length || t.id !== 'free' ? ', ' : ''}{formatDayLong(date)}</Text>
           <View style={st.stats}>
@@ -216,7 +216,7 @@ export function SummaryScreen({
                 <Text style={st.meta}>{tr("Яке тренування буде другим? Зроблене лишиться, час складеться.")}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {dayTemplates.map((d) => (
-                    <Chip key={d.id} label={d.id === 'free' ? d.name : `${d.short}: ${d.name}`} onPress={() => { startAnother(date, d.id); onBack(); }} />
+                    <Chip key={d.id} label={dayFull(d)} onPress={() => { startAnother(date, d.id); onBack(); }} />
                   ))}
                 </View>
               </View>

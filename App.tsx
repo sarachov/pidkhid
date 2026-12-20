@@ -59,7 +59,7 @@ type Route =
   | { name: 'main' }
   | { name: 'calendar' }
   | { name: 'progress' }
-  | { name: 'program'; create?: boolean }
+  | { name: 'program'; create?: boolean; catalog?: boolean }
   | { name: 'settings' }
   | { name: 'catalog' }
   | { name: 'athletes' }
@@ -168,7 +168,7 @@ function Navigator({ client }: { client?: ClientNav } = {}) {
         <View style={{ flex: 1 }}>{screen}</View>
         <SaveWarning />
         <RankUpGate />
-        {client ? null : <Welcome onBuild={() => go({ name: 'program', create: true })} />}
+        {client ? null : <Welcome onBuild={() => go({ name: 'program', create: true })} onCatalog={() => go({ name: 'program', catalog: true })} />}
         <RestBar bottomInset={stack.length > 1 ? insets.bottom : 0} />
         {stack.length === 1 && <TabBar items={secs} section={section} onGo={(id) => go({ name: id })} />}
       </View>
@@ -213,7 +213,7 @@ function Navigator({ client }: { client?: ClientNav } = {}) {
           <View style={{ flex: 1 }}>{screen}</View>
           <SaveWarning />
         <RankUpGate />
-        {client ? null : <Welcome onBuild={() => go({ name: 'program', create: true })} />}
+        {client ? null : <Welcome onBuild={() => go({ name: 'program', create: true })} onCatalog={() => go({ name: 'program', catalog: true })} />}
           <RestBar />
         </View>
       </View>
@@ -301,6 +301,7 @@ function renderRoute(
           onSection={(s) => go({ name: s })}
           onOpenExercise={(id) => push({ name: 'exercise', exerciseId: id })}
           onCreateProgram={() => go({ name: 'program', create: true })}
+          onCatalog={() => go({ name: 'program', catalog: true })}
         />
       );
     case 'calendar':
@@ -312,7 +313,7 @@ function renderRoute(
     case 'photos':
       return <PhotosScreen onBack={back} />;
     case 'program':
-      return <ProgramScreen key={r.create ? 'create' : 'program'} startCreate={!!r.create} onBack={canBack ? back : undefined} onOpenDay={openDay} onOpenExercise={(id) => push({ name: 'exercise', exerciseId: id })} />;
+      return <ProgramScreen key={r.create ? 'create' : r.catalog ? 'catalog' : 'program'} startCreate={!!r.create} startCatalog={!!r.catalog} onBack={canBack ? back : undefined} onOpenDay={openDay} onOpenExercise={(id) => push({ name: 'exercise', exerciseId: id })} />;
     case 'settings':
       return <SettingsScreen onBack={canBack ? back : undefined} onAccount={() => push({ name: 'account' })} onData={() => push({ name: 'data' })} onCatalog={() => push({ name: 'catalog' })} />;
     case 'catalog':

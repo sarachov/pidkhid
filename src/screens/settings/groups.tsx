@@ -4,7 +4,7 @@ import { Linking, Platform, StyleSheet, Text, TextInput, View } from 'react-nati
 import { Icon } from '../../components/Icon';
 import { useAccount } from '../../cloud/account';
 import { APP_VERSION, FEEDBACK_EMAIL, PRIVACY_URL } from '../../cloud/config';
-import { dayTemplates } from '../../data/templates';
+import { dayFull, dayMini, dayTag, dayTemplates } from '../../data/templates';
 import { notify, reminderText } from '../../reminder';
 import { useStore } from '../../store';
 import { alpha, colors } from '../../theme';
@@ -151,7 +151,7 @@ export function GoalsGroup({ onLayout }: G) {
   const after = settings.remindAfter ?? 2;
   const test = async () => {
     const t = dayTemplates[1] ?? dayTemplates[0];
-    const x = reminderText(`${t.short}: ${t.name}`, 3);
+    const x = reminderText(dayFull(t), 3);
     const r = await notify(x.title, x.body);
     setNote(r === 'ok' ? { text: tr("Пробне сповіщення надіслано."), ok: true } : { text: r === 'denied' ? tr("Сповіщення заборонені в налаштуваннях системи.") : tr("Тут системні сповіщення недоступні."), ok: false });
   };

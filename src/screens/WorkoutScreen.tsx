@@ -109,7 +109,7 @@ export function WorkoutScreen({
 
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 110, width: '100%', maxWidth: 620, alignSelf: 'center' }}>
         <View style={st.head}>
-          <Text style={st.kicker}>{dayTitle(date)}{t.id === 'free' ? '' : ` · ${t.short}`}</Text>
+          <Text style={st.kicker}>{dayTitle(date)}</Text>
           <Tap
             onPress={() => setChoosingType((v) => !v)}
             accessibilityRole="button"
@@ -206,8 +206,8 @@ export function WorkoutScreen({
           </View>
         )}
 
-        <SectionTitle hint={tr("за 7 днів")}>{tr("Що відстає")}</SectionTitle>
-        <SmallMuscles key={date} date={date} onOpen={onOpenExercise} />
+        <SectionTitle hint={tr("за бажанням")}>{tr("Добити сьогодні")}</SectionTitle>
+        <SmallMuscles key={date} date={date} onOpen={onOpenExercise} onMore={onPick} />
 
         <SectionTitle hint={tr("біг, вело, гра")}>{tr("Кардіо")}</SectionTitle>
         <CardioCard date={date} />

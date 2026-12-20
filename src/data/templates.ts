@@ -41,6 +41,20 @@ export const MID_DELT: Block = {
   ids: ['lateral', 'cable-lateral', 'machine-lateral', 'upright-row'],
 };
 
+const NUMBERED = /^(День|Day)\s*\d+$/i;
+/** Повна назва дня: те, як його назвала людина («Груди + спина»), а не «День 1» */
+export const dayFull = (t: { name: string; short: string }) => (t.name && !NUMBERED.test(t.name.trim()) ? t.name : t.short || t.name);
+/** Коротка назва дня для тісних місць: перша частина назви («Верх грудей + ширина спини» → «Верх грудей») */
+export function dayTag(t: { name: string; short: string }): string {
+  if (t.short && !NUMBERED.test(t.short.trim())) return t.short;
+  const full = dayFull(t);
+  let s = full.split(/\s\+\s|[:,(/]/)[0].trim() || full;
+  if (s.length > 18) { const cut = s.slice(0, 18); s = cut.slice(0, Math.max(cut.lastIndexOf(' '), 8)).trim(); }
+  return s;
+}
+/** Зовсім коротко, для клітинки календаря на телефоні: перше слово, до 6 літер */
+export const dayMini = (t: { name: string; short: string }) => { const w = dayTag(t).split(/\s+/)[0]; return w.length > 6 ? w.slice(0, 5) + '.' : w; };
+
 /** Додаткове, що відмічається просто галочкою, без вправ і підходів */
 export const extras = [
   { id: 'abs', label: tr("Прес") },

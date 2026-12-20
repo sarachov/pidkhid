@@ -5,7 +5,7 @@ import { Icon } from '../components/Icon';
 import { Header, SectionTitle, Tap } from '../components/ui';
 import { TypePicker, useDayStats, WorkoutCard, workoutSummary } from '../components/WorkoutParts';
 import { SoftGlow } from '../components/Glow';
-import { dayTemplates, templateById } from '../data/templates';
+import { dayFull, dayMini, dayTag, dayTemplates, templateById } from '../data/templates';
 import { useStore } from '../store';
 import { CardioCard } from '../components/Cardio';
 import { alpha, colors, fonts, groupById, textOn } from '../theme';
@@ -100,7 +100,7 @@ export function CalendarScreen({ onBack, onOpenDay }: { onBack?: () => void; onO
                   const tons = w ? tonsOn(d) : 0;
                   return (
                     <Tap key={d} onPress={() => setSelected(d)} style={c.cell} accessibilityLabel={`${formatDayLong(d)}${t ? `, ${t.name}` : ''}`}>
-                      <View style={[c.tile, phone && cq.tile, t && { backgroundColor: alpha(t.color, 0.13), borderColor: alpha(t.color, 0.35) }, isSel && c.tileSel, d > today && !t && { opacity: 0.5 }]}>
+                      <View style={[c.tile, phone && cq.tile, t && (st2 ? { backgroundColor: alpha(t.color, 0.13), borderColor: alpha(t.color, 0.35) } : { borderColor: alpha(t.color, 0.45), borderStyle: 'dashed' }), isSel && c.tileSel, d > today && !t && { opacity: 0.5 }]}>
                         <View style={[c.tileTop, phone && cq.tileTop]}>
                           <View style={[c.numWrap, isToday && { backgroundColor: colors.accent }]}>
                             <Text style={[c.num, isToday && { color: colors.onAccent }]}>{Number(d.slice(8))}</Text>
@@ -109,8 +109,8 @@ export function CalendarScreen({ onBack, onOpenDay }: { onBack?: () => void; onO
                         </View>
                         {t ? (
                           <>
-                            <Text style={[c.tName, phone && cq.tName, { color: t.color }]} numberOfLines={1}>{t.id === 'free' ? (phone ? tr("віл.") : tr("Вільне")) : phone ? t.short.replace('День ', 'Д').replace('Day ', 'D') : t.short}</Text>
-                            <Text style={[c.tMeta, phone && cq.tMeta]} numberOfLines={1}>{tons > 0 ? tr("{0} т", fmtNum(toT(Math.round(tons * 10) / 10))) : st2 ? countOf(st2.exercises, 'вправа', 'вправи', 'вправ') : tr("порожньо")}</Text>
+                            <Text style={[c.tName, phone && cq.tName, { color: t.color }]} numberOfLines={phone ? 1 : 2}>{t.id === 'free' ? (phone ? tr("віл.") : tr("Вільне")) : phone ? dayMini(t) : dayFull(t)}</Text>
+                            <Text style={[c.tMeta, phone && cq.tMeta]} numberOfLines={1}>{st2 ? countOf(st2.exercises, 'вправа', 'вправи', 'вправ') : d >= today ? tr("у плані") : tr("без записів")}</Text>
                           </>
                         ) : null}
                       </View>
@@ -237,7 +237,7 @@ export function CalendarScreen({ onBack, onOpenDay }: { onBack?: () => void; onO
                 const isToday = d === today;
                 const isSel = d === selected;
                 return (
-                  <Tap key={d} onPress={() => setSelected(d)} style={st.cell} accessibilityLabel={`${formatDayLong(d)}${t ? `, ${t.short}` : ''}`}>
+                  <Tap key={d} onPress={() => setSelected(d)} style={st.cell} accessibilityLabel={`${formatDayLong(d)}${t ? `, ${dayFull(t)}` : ''}`}>
                     <View
                       style={[
                         st.cellInner,
@@ -249,7 +249,7 @@ export function CalendarScreen({ onBack, onOpenDay }: { onBack?: () => void; onO
                       <Text style={[st.cellNum, t && { color: textOn(t.color) }, d > today && !t && { color: colors.faint }]}>
                         {Number(d.slice(8))}
                       </Text>
-                      {t && <Text style={[st.cellType, { color: textOn(t.color) }]}>{t.id === 'free' ? '•' : t.short.replace('День ', 'Д').replace('Day ', 'D')}</Text>}
+                      {t && <Text style={[st.cellType, { color: textOn(t.color) }]}>{t.id === 'free' ? '•' : dayMini(t)}</Text>}
                       {cardioDays.has(d) ? <View style={[st.cardioDot, t && { backgroundColor: textOn(t.color) }]} /> : null}
                     </View>
                   </Tap>
@@ -263,13 +263,13 @@ export function CalendarScreen({ onBack, onOpenDay }: { onBack?: () => void; onO
           {dayTemplates.map((t) => (
             <View key={t.id} style={st.legendItem}>
               <View style={[st.legendDot, { backgroundColor: t.color }]} />
-              <Text style={st.legendText}>{t.short}: {t.name}</Text>
+              <Text style={st.legendText}>{dayFull(t)}</Text>
             </View>
           ))}
         </View>
         <Text style={st.monthSummary}>
           {inMonth.length
-            ? tr("{0} за місяць{1}", countOf(inMonth.length, 'тренування', 'тренування', 'тренувань'), counts.length ? ': ' + counts.map((x) => `${x.t.short.toLowerCase()} ×${x.n}`).join(', ') : '')
+            ? tr("{0} за місяць{1}", countOf(inMonth.length, 'тренування', 'тренування', 'тренувань'), counts.length ? ': ' + counts.map((x) => `${dayTag(x.t)} ×${x.n}`).join(', ') : '')
             : tr("У цьому місяці ще не було тренувань")}
         </Text>
 

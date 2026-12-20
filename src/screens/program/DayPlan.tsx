@@ -127,7 +127,7 @@ function History({ day, phone }: { day: DayStat; phone: boolean }) {
 }
 
 export function DayPlan({ day, phone, onOpenExercise, onEdit, limit, onOpenDay }: Props): React.JSX.Element {
-  const title = tr("День {0} · {1}", ROMAN[day.index] ?? String(day.index + 1), day.t.name);
+  const title = day.t.name;
   const empty = day.goals.length === 0;
   const shown = phone && limit !== undefined ? day.goals.slice(0, Math.max(0, limit)) : day.goals;
   const rest = day.goals.length - shown.length;

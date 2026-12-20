@@ -69,16 +69,16 @@ const tons = (x: number) => fmtNum(toT(Math.round(x * 10) / 10));
 
 /** Мої дні: наступне тренування, коло програми монетами і план вибраного дня */
 export function ProgramScreen({
-  onOpenDay, onOpenExercise, startCreate = false,
-}: { onBack?: () => void; onOpenDay: (date: string) => void; onOpenExercise: (id: string) => void; startCreate?: boolean }) {
-  const { startWorkout, program, programName, setProgram, exercises, addExercise } = useStore();
+  onOpenDay, onOpenExercise, startCreate = false, startCatalog = false,
+}: { startCatalog?: boolean; onBack?: () => void; onOpenDay: (date: string) => void; onOpenExercise: (id: string) => void; startCreate?: boolean }) {
+  const { startWorkout, program, programName, setProgram, exercises, addExercise, settings } = useStore();
   const acc = useAccount();
   const insets = useSafeAreaInsets();
   const width = useWindowDimensions().width;
   const phone = width < 1000;
   const pd = useProgramDays();
   const { days, heroId, todayW } = pd;
-  const [mode, setMode] = useState<'main' | 'catalog' | 'edit'>(startCreate ? 'edit' : 'main');
+  const [mode, setMode] = useState<'main' | 'catalog' | 'edit'>(startCreate ? 'edit' : startCatalog ? 'catalog' : 'main');
   const [blank, setBlank] = useState(startCreate);
   const [sel, setSel] = useState<string | null>(null);
   const [dayOpen, setDayOpen] = useState(false);
@@ -127,7 +127,7 @@ export function ProgramScreen({
           onPick={(id) => {
             const pr = programs.find((x) => x.id === id);
             if (!pr) return;
-            setProgram(pr.id === 'antag' ? null : pr.days, null);
+            setProgram(pr.days, null);
             setSel(null);
             toMain();
           }}
@@ -143,6 +143,7 @@ export function ProgramScreen({
         <ProgramBuilder
           key={blank ? 'blank' : 'cur:' + (programName ?? '') + dayTemplates.length}
           blank={blank}
+          startCount={settings.weeklyGoal}
           start={dayTemplates}
           startName={programName || curProg?.name || ''}
           customExercises={exercises.filter((e) => !presetIds.has(e.id))}
@@ -159,7 +160,7 @@ export function ProgramScreen({
   const inProgress = hero.state === 'today';
   const eyebrow = inProgress
     ? (pd.todayDone ? tr("Триває зараз · зроблено {0} з {1}", pd.todayDone, pd.todayPlanned) : tr("Сьогодні в роботі"))
-    : tr("Далі за колом · день {0}", ROMAN[hero.index] ?? String(hero.index + 1));
+    : tr("Наступне за чергою");
   const muscles = [...new Set(hero.t.blocks.map((b) => b.title))];
   const dT = hero.prevTons !== null ? Math.round((hero.lastTons - hero.prevTons) * 10) / 10 : null;
   const meta = (x: DayStat) => [
@@ -277,7 +278,7 @@ export function ProgramScreen({
     <Tap key="free" onPress={() => start(freeDay)} style={[c.card, c.free, { width: 220 }]} accessibilityRole="button">
       <View style={c.freePlus}><Icon name="plus" size={18} color={colors.muted} /></View>
       <Text style={c.cardName}>{tr("Вільне тренування")}</Text>
-      <Text style={c.cardMeta}>{tr("Без плану: вправи вибираєш сам. Коло не зсувається.")}</Text>
+      <Text style={c.cardMeta}>{tr("Без плану: вправи вибираєш сам. Черга днів не зсувається.")}</Text>
       <View style={{ flex: 1 }} />
       <View style={[c.pill, { alignSelf: 'stretch', alignItems: 'center' }]}><Text style={c.pillText}>{tr("Почати без плану")}</Text></View>
     </Tap>
@@ -285,7 +286,7 @@ export function ProgramScreen({
   const cycleEl = (
     <>
       <View style={c.cycleHead}>
-        <Text style={[c.h2, phone && { fontSize: 18 }]}>{tr("Коло")}{' '}<Text style={c.h2Roman}>{roman(pd.cycle)}</Text></Text>
+        <Text style={[c.h2, phone && { fontSize: 18 }]}>{tr("Черга днів")}</Text>
         {weekEl}
       </View>
       {many ? (
@@ -323,7 +324,7 @@ export function ProgramScreen({
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[c.h1, phone && { fontSize: 28, lineHeight: 34 }]}>{tr("Мої дні")}</Text>
           <Text style={c.sub} numberOfLines={2}>
-            {fromCoach ? tr("Програма від тренера") : tr("Програма")}{' '}<Text style={{ color: colors.ink, fontWeight: '800' }}>«{progName}»</Text>{' · '}{tr("{0} по колу", countOf(days.length, 'день', 'дні', 'днів'))}
+            {fromCoach ? tr("Програма від тренера") : tr("Програма")}{' '}<Text style={{ color: colors.ink, fontWeight: '800' }}>«{progName}»</Text>{' · '}{tr("{0} по черзі", countOf(days.length, 'день', 'дні', 'днів'))}
           </Text>
         </View>
         {phone ? (
@@ -354,7 +355,7 @@ export function ProgramScreen({
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
           <Tap onPress={() => start(freeDay)} style={[c.half, c.free]} accessibilityRole="button">
             <Text style={c.halfTitle}>+ {tr("Вільне тренування")}</Text>
-            <Text style={c.halfSub}>{tr("Без плану, коло не зсувається")}</Text>
+            <Text style={c.halfSub}>{tr("Без плану, черга не зсувається")}</Text>
           </Tap>
           <Tap onPress={openCatalog} style={c.half} accessibilityRole="button">
             <Text style={c.halfTitle}>{tr("Бібліотека програм")}</Text>

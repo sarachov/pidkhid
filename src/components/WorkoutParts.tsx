@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { dayTemplates, DayTemplate, extraLabel, freeDay, templateById } from '../data/templates';
+import { dayFull, dayMini, dayTag, dayTemplates, DayTemplate, extraLabel, freeDay, templateById } from '../data/templates';
 import { useStore, Workout } from '../store';
 import { colors, fonts, radius } from '../theme';
 import { countOf, topStats, formatDayShort, relativeDay, toDateKey, topWeight, WorkSet } from '../utils';
@@ -73,7 +73,7 @@ export function WorkoutCard({
       <View style={{ flex: 1, minWidth: 0 }}>
         {showDate && <Text style={st.wDate}>{formatDayShort(workout.date)}</Text>}
         <Text style={st.wName} numberOfLines={1}>
-          {t.id === 'free' ? t.name : `${t.short}: ${t.name}`}
+          {dayFull(t)}
         </Text>
         <Text style={st.meta}>{workoutSummary(workout, stats.get(workout.date))}</Text>
       </View>
@@ -96,14 +96,11 @@ export function TypePicker({ date, onPicked }: { date: string; onPicked: () => v
       {dayTemplates.map((t) => {
         const last = workouts.find((w) => w.typeId === t.id && w.date < date);
         return (
-          <Tap key={t.id} onPress={() => start(t)} style={st.typeCard} accessibilityRole="button" accessibilityLabel={`${t.short}: ${t.name}`}>
+          <Tap key={t.id} onPress={() => start(t)} style={st.typeCard} accessibilityRole="button" accessibilityLabel={dayFull(t)}>
             <View style={st.mark}><Mark color={t.color} label={dayMark(t)} size={44} /></View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <View style={st.typeHead}>
-                <Text style={[st.typeShort, { color: t.color }]}>{t.short}</Text>
-                {t.id === suggested && <Text style={[st.typeShort, { color: colors.muted }]}>{tr("· наступний")}</Text>}
-              </View>
-              <Text style={st.typeName}>{t.name}</Text>
+              {t.id === suggested ? <Text style={[st.typeShort, { color: colors.accent }]}>{tr("Наступний за чергою")}</Text> : null}
+              <Text style={st.typeName}>{dayFull(t)}</Text>
               <Text style={st.meta}>{last ? tr("Востаннє {0}", relativeDay(last.date, today)) : tr("Ще не було")}</Text>
             </View>
             <Icon name="plus" size={24} color={colors.ink} />

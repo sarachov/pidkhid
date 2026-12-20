@@ -11,16 +11,18 @@ import { Button, Tap } from './ui';
 const SEEN = 'virtus:welcome';
 const LANGS = [{ key: 'uk' as const, label: 'Українська' }, { key: 'en' as const, label: 'English' }];
 // яку готову програму радимо під кількість днів на тиждень
-const forDays = (n: number) => (n <= 3 ? 'fullbody' : n === 4 ? 'ul' : n === 5 ? 'bro' : 'ppl');
+const forDays = (n: number) => (n <= 2 ? 'start' : n === 3 ? 'fullbody' : n === 4 ? 'ul' : n === 5 ? 'bro' : 'ppl');
 
 /** Знайомство для нової людини: мова, скільки днів, програма. Показується один раз, доки нема жодного запису */
-export function Welcome({ onBuild }: { onBuild: () => void }) {
+export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog?: () => void }) {
   const { ready, sessions, workouts, program, setProgram, setSettings } = useStore();
   const insets = useSafeAreaInsets();
   const [show, setShow] = useState(false);
   const [step, setStep] = useState(0);
   const [days, setDays] = useState(3);
   const [pick, setPick] = useState<string | null>(null);
+  // головний шлях — своя програма; готову беруть за бажанням
+  const [way, setWay] = useState<'own' | 'ready'>('own');
 
   useEffect(() => {
     if (!ready) return;
@@ -42,7 +44,7 @@ export function Welcome({ onBuild }: { onBuild: () => void }) {
     setSettings({ weeklyGoal: days });
     if (!build) {
       const pr = programs.find((p) => p.id === chosen);
-      if (pr) setProgram(pr.id === 'antag' ? null : pr.days, null);
+      if (pr) setProgram(pr.days, null);
     }
     close();
     if (build) onBuild();
@@ -82,24 +84,37 @@ export function Welcome({ onBuild }: { onBuild: () => void }) {
             </>
           ) : (
             <>
-              <Text style={st.title}>{tr("Обери програму")}</Text>
-              <Text style={st.lead}>{tr("Вправи й порядок можна міняти як завгодно.")}</Text>
-              {list.map((p) => (
-                <Tap key={p.id} onPress={() => setPick(p.id)} style={[st.prog, chosen === p.id && st.progOn]} accessibilityRole="button" accessibilityState={{ selected: chosen === p.id }}>
+              <Text style={st.title}>{tr("З чого почнемо?")}</Text>
+              <Text style={st.lead}>{tr("Програма — це твої тренувальні дні з вправами. Вона підказує, що робити сьогодні, і все можна змінити будь-коли.")}</Text>
+              <Tap onPress={() => setWay('own')} style={[st.way, way === 'own' && st.progOn]} accessibilityRole="button" accessibilityState={{ selected: way === 'own' }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={st.progName}>{tr("Скласти свою програму")}<Text style={st.rec}>{'  '}{tr("радимо")}</Text></Text>
+                  <Text style={st.progTag}>{tr("Назвеш дні по-своєму («Груди + спина», «Ноги») і додаси вправи, які робиш. Три короткі кроки.")}</Text>
+                </View>
+                <View style={[st.radio, way === 'own' && st.radioOn]} />
+              </Tap>
+              <Tap onPress={() => setWay('ready')} style={[st.way, way === 'ready' && st.progOn]} accessibilityRole="button" accessibilityState={{ selected: way === 'ready' }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={st.progName}>{tr("Взяти готову")}</Text>
+                  <Text style={st.progTag}>{tr("Якщо ще не знаєш, що робити в залі. Вправи вже розкладені по днях.")}</Text>
+                </View>
+                <View style={[st.radio, way === 'ready' && st.radioOn]} />
+              </Tap>
+              {way === 'ready' ? list.map((p) => (
+                <Tap key={p.id} onPress={() => setPick(p.id)} style={[st.prog, st.progSub, chosen === p.id && st.progOn]} accessibilityRole="button" accessibilityState={{ selected: chosen === p.id }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={st.progName}>{p.name}{p.id === rec ? <Text style={st.rec}>{'  '}{tr("радимо")}</Text> : null}</Text>
+                    <Text style={st.progName}>{p.name}{p.id === rec ? <Text style={st.rec}>{'  '}{tr("під {0} на тиждень", days)}</Text> : null}</Text>
                     <Text style={st.progTag}>{p.tagline}</Text>
                   </View>
                   <View style={[st.radio, chosen === p.id && st.radioOn]} />
                 </Tap>
-              ))}
-              <Tap onPress={() => finish(true)} style={st.own} accessibilityRole="button"><Text style={st.ownText}>{tr("Складу свою програму")}</Text></Tap>
+              )) : null}
             </>
           )}
         </ScrollView>
         <View style={st.foot}>
           {step > 0 ? <Button kind="ghost" label={tr("Назад")} onPress={() => setStep(step - 1)} style={{ flex: 1 }} /> : null}
-          <Button label={step === 2 ? tr("Почати") : tr("Далі")} onPress={() => (step === 2 ? finish() : setStep(step + 1))} style={{ flex: 2 }} />
+          <Button label={step === 2 ? (way === 'own' ? tr("Скласти програму") : tr("Почати з цією")) : tr("Далі")} onPress={() => (step === 2 ? finish(way === 'own') : setStep(step + 1))} style={{ flex: 2 }} />
         </View>
       </View>
     </Modal>
@@ -125,6 +140,8 @@ const st = StyleSheet.create({
   num: { flex: 1, height: 64, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   numText: { color: colors.ink, fontFamily: fonts.display, fontSize: 26 },
   prog: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  way: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 18, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  progSub: { marginLeft: 14, padding: 13 },
   progOn: { borderColor: colors.accent, backgroundColor: alpha(colors.accent, 0.1) },
   progName: { color: colors.ink, fontSize: 17, fontWeight: '800' },
   rec: { color: colors.accent, fontSize: 12, fontWeight: '800' },

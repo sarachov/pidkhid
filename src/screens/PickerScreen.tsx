@@ -5,7 +5,7 @@ import { ExerciseRow, RowGroup } from '../components/ExerciseRow';
 import { Button, Header, SectionTitle, Tap } from '../components/ui';
 import { useStore } from '../store';
 import { colors, fonts, GroupId, groupById, groups } from '../theme';
-import { templateById } from '../data/templates';
+import { dayFull, dayMini, dayTag, templateById } from '../data/templates';
 import { fmtSets, relativeDay } from '../utils';
 import { tr } from '../i18n';
 import { similarTo } from '../components/ExerciseArt';
@@ -147,13 +147,13 @@ export function PickerScreen({ date, onBack, onOpen, swapFor }: { date: string; 
         )}
         {lastTime.length > 0 && prevW && (
           <>
-            <SectionTitle hint={`${lastTime.length}`}>{tr("Було {0}, {1}", relativeDay(prevW.date), tpl.short.toLowerCase())}</SectionTitle>
+            <SectionTitle hint={`${lastTime.length}`}>{tr("Було {0}, {1}", relativeDay(prevW.date), dayTag(tpl))}</SectionTitle>
             <RowGroup>{lastTime.map(row)}</RowGroup>
           </>
         )}
         {fromDay.length > 0 && (
           <>
-            <SectionTitle hint={`${fromDay.length}`}>{tpl.id === 'free' ? tr("З плану") : tr("З цього дня, {0}", tpl.short.toLowerCase())}</SectionTitle>
+            <SectionTitle hint={`${fromDay.length}`}>{tpl.id === 'free' ? tr("З плану") : tr("З цього дня: {0}", dayTag(tpl))}</SectionTitle>
             <RowGroup>{fromDay.map(row)}</RowGroup>
           </>
         )}

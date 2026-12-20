@@ -56,14 +56,35 @@ function TargetRow({ value, onChange }: { value?: Target; onChange: (t: Target |
   );
 }
 
+/** Назви днів, які пропонуємо під кількість тренувань на тиждень */
+const NAME_SETS: Record<number, string[]> = {
+  1: [tr("Усе тіло")],
+  2: [tr("Верх тіла"), tr("Низ тіла")],
+  3: [tr("Груди + спина"), tr("Ноги"), tr("Плечі + руки")],
+  4: [tr("Груди + трицепс"), tr("Спина + біцепс"), tr("Ноги"), tr("Плечі + руки")],
+  5: [tr("Груди"), tr("Спина"), tr("Ноги"), tr("Плечі"), tr("Руки")],
+  6: [tr("Груди + трицепс"), tr("Спина + біцепс"), tr("Ноги"), tr("Плечі"), tr("Руки"), tr("Усе тіло")],
+  7: [tr("Груди"), tr("Спина"), tr("Ноги"), tr("Плечі"), tr("Руки"), tr("Усе тіло"), tr("Прес + кардіо")],
+};
+const NAME_CHIPS = [tr("Груди + спина"), tr("Ноги"), tr("Плечі + руки"), tr("Груди + трицепс"), tr("Спина + біцепс"), tr("Груди"), tr("Спина"), tr("Плечі"), tr("Руки"), tr("Верх тіла"), tr("Низ тіла"), tr("Усе тіло")];
+/** З назви дня вгадуємо, яку групу м'язів відкрити у виборі вправ першою */
+const GROUP_WORDS: [RegExp, GroupId][] = [[/груд|chest/i, 'chest'], [/спин|back/i, 'back'], [/ног|низ|сідниц|leg|lower/i, 'legs'], [/плеч|дельт|shoulder/i, 'shoulders'], [/рук|біцепс|трицепс|arm/i, 'arms'], [/прес|abs|core/i, 'core']];
+const groupFromName = (name: string): GroupId | null => {
+  let best: GroupId | null = null; let at = 1e9;
+  for (const [re, g] of GROUP_WORDS) { const i = name.search(re); if (i >= 0 && i < at) { at = i; best = g; } }
+  return best;
+};
+
 const clone = (d: DayTemplate[]): DayTemplate[] => JSON.parse(JSON.stringify(d));
 const uid = () => 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
 const emptyDay = (i: number): DayTemplate => ({ id: uid() + i, short: tr("День {0}", i + 1), name: '', color: programColors[i % programColors.length], blocks: [] });
 
 /** Своя програма: крок 1 — назва й кількість днів, крок 2 — вправи по днях */
 export function ProgramBuilder({
-  start, startName, blank, customExercises, addExercise, onSave, onCancel, onReset, phone,
+  start, startName, blank, customExercises, addExercise, onSave, onCancel, onReset, phone, startCount,
 }: {
+  /** скільки днів на тиждень людина вже назвала (у знайомстві) */
+  startCount?: number;
   start: DayTemplate[];
   startName: string;
   blank: boolean;
@@ -74,9 +95,9 @@ export function ProgramBuilder({
   onReset?: () => void;
   phone: boolean;
 }) {
-  const [step, setStep] = useState<'setup' | 'days'>(blank ? 'setup' : 'days');
+  const [step, setStep] = useState<'setup' | 'names' | 'days'>(blank ? 'setup' : 'days');
   const [name, setName] = useState(blank ? '' : startName);
-  const [count, setCount] = useState(3);
+  const [count, setCount] = useState(Math.min(7, Math.max(1, startCount ?? 3)));
   const [days, setDays] = useState<DayTemplate[]>(() => (blank ? [] : clone(start)));
   const [openEx, setOpenEx] = useState<string | null>(null);
   const [peek, setPeek] = useState<string | null>(null);
@@ -102,25 +123,13 @@ export function ProgramBuilder({
     setErr(null);
   };
 
-  // ── Крок 1 ──
+  // ── Крок 1: скільки днів ──
   if (step === 'setup') {
     return (
       <View style={[b.wrap, phone && b.wrapPhone]}>
-        <Text style={b.kicker}>{tr("Нова програма · крок 1 з 2")}</Text>
-        <Text style={[b.h1, phone && b.h1Phone]}>{tr("Як назвеш програму?")}</Text>
-        <TextInput
-          value={name}
-          onChangeText={setName}
-          placeholder={tr("Напр. Мій спліт")}
-          placeholderTextColor={colors.faint}
-          maxLength={40}
-          autoFocus={!phone}
-          style={b.bigInput}
-          accessibilityLabel={tr("Назва програми")}
-        />
-
-        <Text style={[b.label, { marginTop: 28 }]}>{tr("Скільки тренувань на тиждень?")}</Text>
-        <View style={b.counts}>
+        <Text style={b.kicker}>{tr("Своя програма · крок 1 з 3")}</Text>
+        <Text style={[b.h1, phone && b.h1Phone]}>{tr("Скільки разів на тиждень тренуєшся?")}</Text>
+        <View style={[b.counts, { marginTop: 18 }]}>
           {[1, 2, 3, 4, 5, 6, 7].map((n) => {
             const on = n === count;
             return (
@@ -132,7 +141,7 @@ export function ProgramBuilder({
           })}
         </View>
         <Text style={b.hint}>
-          {tr("Буде {0}. Назви й вправи для кожного додаси далі, кількість потім теж можна змінити.", days3(count))}
+          {tr("У програмі буде {0}. Вони йдуть по черзі: закінчив останній — знову перший. Кількість потім можна змінити.", days3(count))}
         </Text>
 
         <View style={[b.actions, { marginTop: 30 }]}>
@@ -141,8 +150,63 @@ export function ProgramBuilder({
           </Tap>
           <Tap
             onPress={() => {
-              setDays(Array.from({ length: count }, (_, i) => emptyDay(i)));
+              const names = NAME_SETS[count] ?? [];
+              setDays((old) => Array.from({ length: count }, (_, i) => old[i] ?? { ...emptyDay(i), name: names[i] ?? '' }));
+              setStep('names');
+            }}
+            style={b.primary}
+            accessibilityRole="button"
+          >
+            <Grad colors={BRAND} angle="right" style={StyleSheet.absoluteFill} />
+            <Text style={b.primaryText}>{tr("Далі: назви днів")}</Text>
+            <Icon name="right" size={16} color="#fff" />
+          </Tap>
+        </View>
+      </View>
+    );
+  }
+
+  // ── Крок 2: назви днів ──
+  if (step === 'names') {
+    return (
+      <View style={[b.wrap, phone && b.wrapPhone]}>
+        <Text style={b.kicker}>{tr("Своя програма · крок 2 з 3")}</Text>
+        <Text style={[b.h1, phone && b.h1Phone]}>{tr("Назви свої дні")}</Text>
+        <Text style={[b.hint, { marginTop: 6 }]}>{tr("Назви так, як сам кажеш у залі. Ця назва буде в календарі й на головній. Можна лишити наші або вписати свої.")}</Text>
+        <View style={{ gap: 18, marginTop: 20 }}>
+          {days.map((d, i) => (
+            <View key={d.id} style={{ gap: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={[b.coin, { borderColor: alpha(d.color, 0.9) }]}><Text style={[b.coinText, { color: d.color }]}>{ROMAN[i] ?? i + 1}</Text></View>
+                <TextInput
+                  value={d.name}
+                  onChangeText={(x) => edit((ds) => { ds[i].name = x; })}
+                  placeholder={tr("Назва дня, напр. Груди + спина")}
+                  placeholderTextColor={colors.faint}
+                  maxLength={40}
+                  style={[b.dayInput, { flex: 1 }]}
+                  accessibilityLabel={tr("Назва дня {0}", i + 1)}
+                />
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 6, paddingLeft: 42 }}>
+                {NAME_CHIPS.filter((x) => x !== d.name).slice(0, 8).map((x) => (
+                  <Tap key={x} onPress={() => edit((ds) => { ds[i].name = x; })} style={b.filter} accessibilityRole="button" accessibilityLabel={tr("Назвати день {0}: {1}", i + 1, x)}>
+                    <Text style={b.filterText}>{x}</Text>
+                  </Tap>
+                ))}
+              </ScrollView>
+            </View>
+          ))}
+        </View>
+
+        <View style={[b.actions, { marginTop: 30 }]}>
+          <Tap onPress={() => setStep('setup')} style={b.ghost} accessibilityRole="button">
+            <Text style={b.ghostText}>{tr("Назад")}</Text>
+          </Tap>
+          <Tap
+            onPress={() => {
               setCur(0);
+              setFilter(groupFromName(days[0]?.name ?? ''));
               setPicking(true);
               setStep('days');
             }}
@@ -158,7 +222,7 @@ export function ProgramBuilder({
     );
   }
 
-  // ── Крок 2 ──
+  // ── Крок 3: вправи по днях ──
   const day = days[Math.min(cur, days.length - 1)];
   const di = days.indexOf(day);
   const pad = phone ? 14 : 28;
@@ -214,7 +278,7 @@ export function ProgramBuilder({
 
   return (
     <View style={[b.wrap, phone && b.wrapPhone]}>
-      {blank ? <Text style={b.kicker}>{tr("Нова програма · крок 2 з 2")}</Text> : <Text style={b.kicker}>{tr("Редагування програми")}</Text>}
+      {blank ? <Text style={b.kicker}>{tr("Своя програма · крок 3 з 3 · додай вправи в кожен день")}</Text> : <Text style={b.kicker}>{tr("Редагування програми")}</Text>}
       <TextInput
         value={name}
         onChangeText={(t) => { setName(t); setErr(null); }}
@@ -237,7 +301,7 @@ export function ProgramBuilder({
         {days.map((d, i) => {
           const on = i === di;
           return (
-            <Tap key={d.id} onPress={() => { setCur(i); setQ(''); setFilter(null); }} style={[b.tab, on && b.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+            <Tap key={d.id} onPress={() => { setCur(i); setQ(''); setFilter(picking ? groupFromName(d.name) : null); }} style={[b.tab, on && b.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
               <View style={[b.coin, { borderColor: alpha(d.color, on ? 0.9 : 0.5) }]}>
                 <Text style={[b.coinText, { color: d.color }]}>{ROMAN[i] ?? i + 1}</Text>
               </View>
@@ -440,11 +504,18 @@ export function ProgramBuilder({
             ) : null}
           </View>
         ) : (
-          <Tap onPress={() => setPicking(true)} style={b.addEx} accessibilityRole="button">
+          <Tap onPress={() => { setFilter(groupFromName(day.name)); setPicking(true); }} style={b.addEx} accessibilityRole="button">
             <Icon name="plus" size={17} color={colors.ink} />
             <Text style={b.addExText}>{tr("Додати вправу")}</Text>
           </Tap>
         )}
+
+        {blank && di < days.length - 1 && day.blocks.length ? (
+          <Tap onPress={() => { const nx = days[di + 1]; setCur(di + 1); setQ(''); setFilter(groupFromName(nx.name)); setPicking(true); }} style={b.nextDay} accessibilityRole="button">
+            <Text style={b.nextDayText} numberOfLines={1}>{tr("Далі: {0}", days[di + 1].name.trim() || tr("День {0}", di + 2))}</Text>
+            <Icon name="right" size={16} color={colors.accent} />
+          </Tap>
+        ) : null}
 
         {days.length > 1 ? (
           <Tap onPress={() => { edit((x) => { x.splice(di, 1); }); setCur(Math.max(0, di - 1)); }} style={{ alignSelf: 'flex-start' }} hitSlop={8} accessibilityRole="button">
@@ -548,6 +619,8 @@ const b = StyleSheet.create({
   rowBtn: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
   arrow: { color: colors.faint, fontSize: 17, fontWeight: '700' },
   empty: { color: colors.muted, fontSize: 14, lineHeight: 20, paddingVertical: 6 },
+  nextDay: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: 16, borderWidth: 1, borderColor: alpha(colors.accent, 0.6) },
+  nextDayText: { color: colors.accent, fontSize: 15, fontWeight: '800', flexShrink: 1 },
   addEx: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: 16, backgroundColor: colors.surfaceHi },
   addExText: { color: colors.ink, fontSize: 15, fontWeight: '800' },
   picker: { gap: 12 },

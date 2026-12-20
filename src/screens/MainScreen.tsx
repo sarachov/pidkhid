@@ -7,7 +7,7 @@ import { Ring } from '../components/Ring';
 import { Button, Card, SectionTitle, Tap } from '../components/ui';
 import { CardioCard } from '../components/Cardio';
 import { useDayStats, useSuggestedType, WorkoutCard, workoutSummary } from '../components/WorkoutParts';
-import { dayTemplates, freeDay, templateById } from '../data/templates';
+import { dayFull, dayMini, dayTag, dayTemplates, freeDay, templateById } from '../data/templates';
 import { Session, useStore } from '../store';
 import { suggest } from './ProgramScreen';
 import { equipOf } from '../data/exerciseInfo';
@@ -39,8 +39,10 @@ export function MainScreen({
   onSection,
   onOpenExercise,
   onCreateProgram,
+  onCatalog,
 }: {
   onCreateProgram?: () => void;
+  onCatalog?: () => void;
   onOpenDay: (date: string) => void;
   onSummary: (date: string) => void;
   onSection: (s: Section) => void;
@@ -215,7 +217,7 @@ export function MainScreen({
         })
       : (prev ? sessions.filter((x) => x.date === prev.date) : []).map((x) => ({ key: x.id, id: x.exerciseId, ex: exerciseById(x.exerciseId), sets: x.sets, sg: suggest(x, exerciseById(x.exerciseId)?.timed, equipOf(x.exerciseId) === 'dumbbell') }));
     const tabs = [...dayTemplates, freeDay];
-    const cta = showToday ? (todayW?.finishedAt ? tr("Підсумок тренування") : tr("Продовжити тренування")) : tr("Почати: {0}", pt.id === 'free' ? tr("вільне тренування") : pt.short.toLowerCase());
+    const cta = showToday ? (todayW?.finishedAt ? tr("Підсумок тренування") : tr("Продовжити тренування")) : tr("Почати: {0}", pt.id === 'free' ? tr("вільне тренування") : dayTag(pt));
     const ctaFg = textOn(gradOf(pt.color)[0]);
     const weekVols = Array.from({ length: 8 }, (_, i) => {
       const a = toDateKey(addDays(ws, -7 * (7 - i)));
@@ -303,10 +305,18 @@ export function MainScreen({
         <SoftGlow color={colors.accent} cx="100%" cy="0%" r="90%" opacity={0.3} />
         <Text style={m.startCap}>{tr("З чого почати")}</Text>
         <Text style={m.startTitle}>{tr("Склади свою програму тренувань")}</Text>
-        <Text style={m.startText}>{tr("Обери, скільки днів на тиждень тренуєшся, і додай вправи. Біля кожної є анімація, як її робити.")}</Text>
+        <Text style={m.startText}>{tr("Програма — це твої тренувальні дні з вправами. Далі все просто:")}</Text>
+        <View style={{ gap: 6, marginTop: 2 }}>
+          {[tr("Назви свої дні, наприклад «Груди + спина» і «Ноги», і додай у них вправи."), tr("У день тренування натисни «Почати» — вправи вже будуть у списку."), tr("Після кожного підходу запиши вагу й повтори. Прогрес порахуємо самі.")].map((x, i) => (
+            <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
+              <Text style={m.startNum}>{i + 1}</Text>
+              <Text style={[m.startText, { flex: 1 }]}>{x}</Text>
+            </View>
+          ))}
+        </View>
         <View style={m.startBtns}>
           <Button kind="primary" icon="plus" label={tr("Створити програму")} onPress={onCreateProgram!} style={{ flexGrow: 1 }} />
-          <Button kind="ghost" label={tr("Взяти готову")} onPress={() => onSection('program')} style={{ flexGrow: 1 }} />
+          <Button kind="ghost" label={tr("Взяти готову")} onPress={() => (onCatalog ? onCatalog() : onSection('program'))} style={{ flexGrow: 1 }} />
         </View>
       </Card>
     ) : null;
@@ -371,7 +381,7 @@ export function MainScreen({
             const on = t.id === pt.id;
             return (
               <Tap key={t.id} onPress={() => setPick(t.id)} style={[m.tab, on && { backgroundColor: alpha(t.color, 0.16), borderColor: alpha(t.color, 0.5) }]} accessibilityRole="button" accessibilityState={{ selected: on }}>
-                <Text style={[m.tabText, on && { color: t.id === 'free' ? colors.ink : t.color }]}>{t.id === 'free' ? tr("Вільне") : t.short}</Text>
+                <Text style={[m.tabText, on && { color: t.id === 'free' ? colors.ink : t.color }]}>{t.id === 'free' ? tr("Вільне") : dayTag(t)}</Text>
               </Tap>
             );
           })}
@@ -381,7 +391,7 @@ export function MainScreen({
         <Text style={m.dayMeta}>
           {showToday
             ? todayW?.finishedAt ? tr("Сьогодні вже зроблено") : tr("Тренування триває")
-            : pt.id === suggestedId ? tr("Наступний за колом. {0}", prev ? tr("Минулого разу {0}", relativeDay(prev.date)) : tr("Ще не робив")) : prev ? tr("Минулого разу {0}", relativeDay(prev.date)) : tr("Ще не робив")}
+            : pt.id === suggestedId ? tr("Наступний за чергою. {0}", prev ? tr("Минулого разу {0}", relativeDay(prev.date)) : tr("Ще не робив")) : prev ? tr("Минулого разу {0}", relativeDay(prev.date)) : tr("Ще не робив")}
         </Text>
 
         <View style={m.list}>
@@ -467,8 +477,8 @@ export function MainScreen({
           {helloEl}
           {weekEl}
           {startEl ? <View style={{ marginTop: 18 }}>{startEl}</View> : null}
-          {todayEl}
-          {statsEl}
+          {novice ? null : todayEl}
+          {novice ? null : statsEl}
           {sessions.length ? <NearAwards onPress={() => { setProgressFocus('ach'); onSection('progress'); }} /> : null}
           <CardioCard date={today} style={{ marginHorizontal: 0, marginTop: 18 }} />
           {musclesEl}
@@ -484,11 +494,11 @@ export function MainScreen({
           <View style={{ width: 420 }}>{weekEl}</View>
         </View>
         {startEl ? <View style={{ marginTop: 20, maxWidth: 640 }}>{startEl}</View> : null}
-        {statsEl}
+        {novice ? null : statsEl}
         <CardioCard date={today} style={{ marginHorizontal: 0, marginTop: 12, maxWidth: 640 }} />
         <View style={{ flexDirection: 'row', gap: 28, alignItems: 'flex-start' }}>
           <View style={{ flex: 1.3, minWidth: 0 }}>
-            {todayEl}
+            {novice ? null : todayEl}
             {sessions.length ? <NearAwards onPress={() => { setProgressFocus('ach'); onSection('progress'); }} /> : null}
             {musclesEl}
             {coachEl}
@@ -553,7 +563,7 @@ export function MainScreen({
               <View style={{ flex: 1.6, gap: 6, justifyContent: 'center' }}>
                 {monthTypes.map(([t, n]) => (
                   <View key={t.id} style={w.typeRow}>
-                    <Text style={[w.typeName, { color: t.id === 'free' ? colors.muted : t.color }]} numberOfLines={1}>{t.id === 'free' ? tr("Без плану") : t.short}</Text>
+                    <Text style={[w.typeName, { color: t.id === 'free' ? colors.muted : t.color }]} numberOfLines={1}>{t.id === 'free' ? tr("Без плану") : dayTag(t)}</Text>
                     <Text style={w.typeN}>{n}</Text>
                   </View>
                 ))}
@@ -568,7 +578,7 @@ export function MainScreen({
                 const wk = byDate.get(d);
                 const t = wk ? templateById(wk.typeId) : null;
                 return (
-                  <Tap key={d} onPress={() => (wk ? onOpenDay(d) : onSection('calendar'))} style={w.mCell} accessibilityLabel={`${Number(d.slice(8))}${t ? `: ${t.short}` : ''}`}>
+                  <Tap key={d} onPress={() => (wk ? onOpenDay(d) : onSection('calendar'))} style={w.mCell} accessibilityLabel={`${Number(d.slice(8))}${t ? `: ${dayTag(t)}` : ''}`}>
                     <View style={[w.mDay, t && { backgroundColor: t.color }, d === today && !t && w.mToday]}>
                       <Text style={[w.mNum, t && { color: textOn(t.color), fontWeight: '800' }, d > today && { color: colors.faint }]}>{Number(d.slice(8))}</Text>
                     </View>
@@ -818,6 +828,7 @@ const m = StyleSheet.create({
   startCap: { color: colors.accent, fontSize: 12, fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase' },
   startTitle: { color: colors.ink, fontFamily: fonts.display, textTransform: 'uppercase', fontSize: 24, lineHeight: 28, letterSpacing: 0.3 },
   startText: { color: colors.muted, fontSize: 14, lineHeight: 20 },
+  startNum: { color: colors.accent, fontSize: 14, fontWeight: '800', width: 14 },
   startBtns: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 },
   tabs: { gap: 8, paddingRight: 8 },
   tab: { height: 38, paddingHorizontal: 16, borderRadius: 19, justifyContent: 'center', borderWidth: 1, borderColor: colors.hair, backgroundColor: colors.surface },
