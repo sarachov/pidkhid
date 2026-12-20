@@ -517,7 +517,7 @@ function ExerciseCard({
         <View style={st.miniThumb}><ExerciseThumb ex={ex} width={56} /></View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[st.exGroup, { color: g.color }]}>{g.name}</Text>
-          <Text style={st.miniName} numberOfLines={1}>{ex.name}</Text>
+          <Text style={st.miniName} numberOfLines={2}>{ex.name}</Text>
           <Text style={st.miniSub} numberOfLines={1}>
             {allDone ? tr("зроблено") + ' · ' + fmtSets(work.map((r) => ({ weight: r.weight, reps: r.reps })) as any, ex.timed)
               : wDone > 0 ? tr("{0} з {1} підходів", wDone, work.length)

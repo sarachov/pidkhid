@@ -24,7 +24,7 @@ export function Group({ title, hint, danger, children, onLayout }: {
       {title ? (
         <View style={p.groupHead}>
           <Text style={[p.groupTitle, danger && { color: colors.down }]} accessibilityRole="header">{title}</Text>
-          {hint ? <Text style={p.groupHint} numberOfLines={1}>{hint}</Text> : null}
+          {hint ? <Text style={p.groupHint} numberOfLines={2}>{hint}</Text> : null}
         </View>
       ) : null}
       <View style={[p.card, danger && { borderColor: alpha(colors.down, 0.55) }]}>

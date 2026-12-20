@@ -119,7 +119,7 @@ export function RankPath({ k }: { k: number }) {
               <View style={[st.node, got && { backgroundColor: col, borderColor: col }, cur && st.nodeCur, nxt && { borderColor: GOLD, borderStyle: 'dashed' }, i === 9 && !got && !nxt && { borderColor: PURPLE }]}>
                 {got && !cur ? <Icon name="check" size={14} color="#1A1408" /> : <Text style={[st.nodeTxt, cur && { color: '#1A1408' }]}>{ROMAN[i + 1]}</Text>}
               </View>
-              <Text style={[st.nodeName, got && { color: colors.ink }, cur && { color: GOLD }]} numberOfLines={1}>{tr(RANKS[i])}</Text>
+              <Text style={[st.nodeName, got && { color: colors.ink }, cur && { color: GOLD }]} numberOfLines={2}>{tr(RANKS[i])}</Text>
               <Text style={[st.nodeSub, cur && { color: GOLD }, nxt && { color: colors.ink }]} numberOfLines={1}>
                 {cur ? tr("ти тут") : got ? tr("пройдено") : nxt ? tr("ще {0} тиж.", left(n)) : tr("{0} тиж.", UNLOCKS[i].at)}
               </Text>

@@ -412,7 +412,7 @@ export function MainScreen({
             <Tap key={key} onPress={() => (showToday ? onOpenDay(today) : onOpenExercise(id))} style={[m.row, i > 0 && m.rowLine]} accessibilityRole="button">
               <Text style={[m.rowN, showToday && sets && { color: colors.up }]}>{i + 1}</Text>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={m.rowName} numberOfLines={1}>{ex?.name ?? id}</Text>
+                <Text style={m.rowName} numberOfLines={2}>{ex?.name ?? id}</Text>
                 <Text style={m.rowPrev} numberOfLines={1}>{sets ? (sg ? tr("було {0}", fmtSets(sets, ex?.timed)) : fmtSets(sets, ex?.timed)) : tr("ще попереду")}</Text>
               </View>
               {sg ? (

@@ -54,7 +54,7 @@ function Card({ g, onPress }: { g: DayGoal; onPress: () => void }) {
         <View style={s.cardBody}>
           <Text style={s.caps} numberOfLines={1}>{groupById(g.ex.group).name}</Text>
           <Text style={s.cardName} numberOfLines={2}>{g.ex.name}</Text>
-          {g.last ? <Text style={s.was} numberOfLines={1}>{tr("було {0}", fmtSets(g.last.sets, g.ex.timed))}</Text> : null}
+          {g.last ? <Text style={s.was} numberOfLines={2}>{tr("було {0}", fmtSets(g.last.sets, g.ex.timed))}</Text> : null}
         </View>
       </View>
       <View style={[s.target, gold ? s.targetGold : s.targetNeutral]}>
@@ -80,7 +80,7 @@ function Row({ g, first, onPress }: { g: DayGoal; first: boolean; onPress: () =>
       <ExerciseThumb ex={g.ex} width={56} />
       <View style={s.rowBody}>
         <Text style={s.rowName} numberOfLines={2}>{g.ex.name}</Text>
-        <Text style={s.rowWas} numberOfLines={1}>
+        <Text style={s.rowWas} numberOfLines={2}>
           {g.last ? tr("було {0}", fmtSets(g.last.sets, g.ex.timed)) : tr("Перший раз: підбери вагу")}
         </Text>
       </View>

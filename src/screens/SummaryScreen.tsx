@@ -59,11 +59,23 @@ export function SummaryScreen({
   const records = items.filter((x) => x.pr && x.ex);
   const better = items.filter((x) => x.prev && cmpProgress(x.s.sets, x.prev.sets) > 0).length;
 
+  // «прес (скручування)»: м'яз і вправа, яку відмітив
+  const extrasLine = (() => {
+    const by: Record<string, string[]> = {};
+    for (const e of workout?.extras ?? []) {
+      const [mu, exId] = e.split(':');
+      const n = exId ? exerciseById(exId)?.name : undefined;
+      (by[mu] ??= []);
+      if (n && !by[mu].includes(n)) by[mu].push(n);
+    }
+    return Object.keys(by).map((mu) => extraNames([mu]) + (by[mu].length ? ` (${by[mu].join(', ').toLowerCase()})` : '')).join(', ');
+  })();
+
   const text = () =>
     [
       `${dayFull(t)}, ${formatDayLong(date)}`,
       ...items.map((x) => (x.ex ? `${x.ex.name}: ${fmtSets(x.s.sets, x.ex.timed)}` : '')),
-      workout?.extras?.length ? tr("Додатково: {0}", extraNames(workout.extras)) : '',
+      workout?.extras?.length ? tr("Додатково: {0}", extrasLine) : '',
       tr("Разом: {0} підходів, {1} кг{2}", setsCount, fmtInt(toV(vol)), duration ? `, ${fmtDuration(duration)}` : ''),
     ]
       .filter(Boolean)
@@ -188,7 +200,7 @@ export function SummaryScreen({
         )}
 
         {workout?.extras?.length ? (
-          <Text style={st.extras}>{tr("Додатково:")}{' '}{extraNames(workout.extras)}</Text>
+          <Text style={st.extras}>{tr("Додатково:")}{' '}{extrasLine}</Text>
         ) : null}
         {workout?.note ? (
           <Card style={[st.group, { padding: 14, marginTop: 12 }]}>

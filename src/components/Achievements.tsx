@@ -441,7 +441,7 @@ export function NearAwards({ onPress }: { onPress: () => void }) {
             <View style={st.nearIcon}><Icon name={a.icon} size={18} color={colors.accent} /></View>
             <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
               <View style={st.nearTop}>
-                <Text style={st.nearTitle} numberOfLines={1}>{a.title}{next ? ` · ${next.name}` : ''}</Text>
+                <Text style={st.nearTitle} numberOfLines={2}>{a.title}{next ? ` · ${next.name}` : ''}</Text>
                 <Text style={st.nearLeft}>{tr("ще {0}", `${valOf(a, left)}${a.unit ? `\u00A0${a.unit}` : ''}`).replace(/ (?=\S+$)/, '\u00A0')}</Text>
               </View>
               <View style={st.nearTrack}><View style={[st.nearFill, { width: `${Math.max(4, Math.min(100, (a.have / a.need) * 100))}%` }]} /></View>
@@ -630,11 +630,11 @@ export function RankStrip({ onPress }: { onPress: () => void }) {
       <RankPortrait k={k} size={86} numeral={false} />
       <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
         <Text style={st.stripCap}>{tr("Твій ранг")} · {n} / 10</Text>
-        <Text style={st.stripName} numberOfLines={1}>{n ? rankOf(n) : tr("Новобранець")}</Text>
+        <Text style={st.stripName} numberOfLines={2}>{n ? rankOf(n) : tr("Новобранець")}</Text>
         {next ? (
           <>
             <View style={st.stripTrack}><View style={[st.stripFill, { width: `${Math.max(5, ((k - prevAt) / (next.at - prevAt)) * 100)}%` }]} /></View>
-            <Text style={st.stripNext} numberOfLines={1}>{tr("До {0}", rankOf(n + 1))} · {tr("ще {0} {1}", left, pts(left))}</Text>
+            <Text style={st.stripNext} numberOfLines={2}>{tr("До {0}", rankOf(n + 1))} · {tr("ще {0} {1}", left, pts(left))}</Text>
           </>
         ) : (
           <Text style={st.stripNext}>{tr("Ти на вершині. Ave, Caesar!")}</Text>

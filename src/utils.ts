@@ -1,7 +1,7 @@
 export type WorkSet = { weight: number; reps: number; /** розминковий підхід: не рахується в рекордах і тоннажі */ warm?: boolean; /** як далося: 1 легко, 2 норм, 3 на межі */ feel?: 1 | 2 | 3; /** тип підходу: дроп-сет (одразу після попереднього, з меншою вагою) або до відмови */ kind?: 'drop' | 'fail' };
 import { fmtW, getStepKg, locale, num, pluralTr, tr } from './i18n';
 /** Німецькою день пишуть із крапкою: 20. Dezember */
-const dayDot = () => (locale().startsWith('de') ? '.' : '');
+const dayDot = () => (locale().startsWith('de') ? '.' : locale().startsWith('pt') ? ' de' : '');
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -57,9 +57,9 @@ export function relativeDay(key: string, today: string = toDateKey()): string {
 export function weekRangeLabel(start: Date): string {
   const end = addDays(start, 6);
   if (start.getMonth() === end.getMonth()) {
-    return `${start.getDate()}–${end.getDate()} ${monthsGen[end.getMonth()]}`;
+    return `${start.getDate()}–${end.getDate()}${dayDot()} ${monthsGen[end.getMonth()]}`;
   }
-  return `${start.getDate()} ${monthsGen[start.getMonth()]} – ${end.getDate()} ${monthsGen[end.getMonth()]}`;
+  return `${start.getDate()}${dayDot()} ${monthsGen[start.getMonth()]} – ${end.getDate()}${dayDot()} ${monthsGen[end.getMonth()]}`;
 }
 
 export function plural(n: number, one: string, few: string, many: string): string {
@@ -253,7 +253,7 @@ const weekdaysLong = [tr("неділя"), tr("понеділок"), tr("вівт
 /** «вівторок, 3 листопада» */
 export function formatDayLong(key: string): string {
   const d = fromDateKey(key);
-  return `${weekdaysLong[d.getDay()]}, ${d.getDate()} ${monthsGen[d.getMonth()]}`;
+  return `${weekdaysLong[d.getDay()]}, ${d.getDate()}${dayDot()} ${monthsGen[d.getMonth()]}`;
 }
 
 /** «Сьогодні», «Вчора», «Завтра» або «Вівторок» */
