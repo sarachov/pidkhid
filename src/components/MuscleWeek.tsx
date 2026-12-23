@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Muscle, MuscleMap, muscleName } from './MuscleMap';
 import { musclesOf } from './ExerciseArt';
 import { Icon } from './Icon';
+import { openPro, useProLocked } from '../pro';
 import { Segmented, Tap } from './ui';
 import { useStore } from '../store';
 import { alpha, colors, fonts } from '../theme';
@@ -83,6 +84,7 @@ function MuscleScreen({ weekFrom, weekTo, first, onClose, onOpenExercise }: {
 }) {
   const insets = useSafeAreaInsets();
   const [per, setPer] = useState<'w0' | 'w1' | 'w4' | 'm3'>('w0');
+  const proLocked = useProLocked();
   const base = new Date(`${weekFrom}T12:00:00`);
   const range = {
     w0: { from: weekFrom, to: weekTo, weeks: 1 },
@@ -139,7 +141,7 @@ function MuscleScreen({ weekFrom, weekTo, first, onClose, onOpenExercise }: {
             { id: 'm3', label: tr("3 місяці") },
           ]}
           value={per}
-          onChange={setPer}
+          onChange={(v) => (proLocked && v === 'm3' ? openPro() : setPer(v))}
         />
         <Text style={[st.sub, { marginTop: 10 }]}>{tr("{0} — {1}. Натисни на м’яз, щоб побачити, що на нього робив.", formatDay(range.from), formatDay(range.to))}</Text>
         <View style={{ alignItems: 'center', marginTop: 14 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>

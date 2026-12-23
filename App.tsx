@@ -5,6 +5,8 @@ import { FiraSansCondensed_700Bold } from '@expo-google-fonts/fira-sans-condense
 import { useFonts } from 'expo-font';
 import { loadDisplayFont } from './src/displayFont';
 import { StatusBar } from 'expo-status-bar';
+import { ProHost } from './src/pro';
+import { pingOpen } from './src/stats';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, BackHandler, Image, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -404,6 +406,13 @@ function ClientWorkspace({ client, onExit }: { client: Client; onExit: () => voi
   );
 }
 
+/** Раз на день повідомляє анонімну статистику, що застосунок відкрили */
+function StatsPing() {
+  const { ready, user } = useAccount();
+  useEffect(() => { if (ready) pingOpen(!!user); }, [ready, user]);
+  return null;
+}
+
 function Root() {
   const [client, setClient] = useState<Client | null>(null);
   const ctx = useMemo(() => ({ open: (c: Client) => setClient(c) }), []);
@@ -412,6 +421,8 @@ function Root() {
       <Navigator />
       <ReminderLoop />
       <AuthOverlay />
+      <ProHost />
+      <StatsPing />
       {client ? <ClientWorkspace key={client.id} client={client} onExit={() => setClient(null)} /> : null}
     </ClientModeCtx.Provider>
   );

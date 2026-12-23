@@ -14,6 +14,7 @@ import { dayTemplates, freeDay, repRange, templateById } from '../data/templates
 import { useRest } from '../rest';
 import { useStore } from '../store';
 import { useAccount } from '../cloud/account';
+import { pingWorkout } from '../stats';
 import { CommentThread } from '../cloud/CommentThread';
 import { alpha, colors, fonts, groupById, radius, textOn } from '../theme';
 import {
@@ -117,7 +118,7 @@ export function WorkoutScreen({
     return () => clearTimeout(tm);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids.join('|')]);
-  const finishNow = () => { rest.stop(); finishWorkout(date); onSummary(); };
+  const finishNow = () => { rest.stop(); finishWorkout(date); pingWorkout(!!acc.user); onSummary(); };
   const [openId, setOpenId] = useState<string | null>(() => ids.find((id) => !doneIds.has(id)) ?? ids[0] ?? null);
 
   return (

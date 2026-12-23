@@ -240,6 +240,48 @@ export async function rest<T = unknown>(path: string, opts: { method?: string; b
   return j as T;
 }
 
+/** Виклик функції бази без входу в акаунт (анонімна статистика) */
+export async function anonRpc(fn: string, args: Record<string, unknown>): Promise<void> {
+  const res = await fetch(`${base}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  });
+  if (!res.ok) throw new CloudError(res.status, `rpc ${res.status}`);
+}
+
+// ───────────── Файлове сховище: фото прогресу лежать тут, а не в базі ─────────────
+const BUCKET = 'photos';
+async function storageCall(method: string, path: string, body?: Blob, extra: Record<string, string> = {}): Promise<Response> {
+  const s = await fresh();
+  if (!s) throw new CloudError(401, 'not_signed_in');
+  const res = await fetch(`${base}/storage/v1/object/${path}`, {
+    method,
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${s.access_token}`, ...extra },
+    body,
+  });
+  if (!res.ok) throw new CloudError(res.status, `storage ${res.status}`);
+  return res;
+}
+/** Кладе картинку (data:…) у сховище за шляхом «користувач/фото» */
+export async function storagePut(path: string, dataUri: string): Promise<void> {
+  const blob = await (await fetch(dataUri)).blob();
+  await storageCall('POST', `${BUCKET}/${path}`, blob, { 'Content-Type': blob.type || 'image/jpeg', 'x-upsert': 'true' });
+}
+/** Забирає картинку зі сховища як data:… — так вона живе на пристрої без інтернету */
+export async function storageGet(path: string): Promise<string> {
+  const blob = await (await storageCall('GET', `authenticated/${BUCKET}/${path}`)).blob();
+  return await new Promise<string>((ok, bad) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result));
+    r.onerror = () => bad(new Error('read'));
+    r.readAsDataURL(blob);
+  });
+}
+export async function storageDel(path: string): Promise<void> {
+  await storageCall('DELETE', `${BUCKET}/${path}`);
+}
+
 export const rpc = <T = unknown>(fn: string, args: Record<string, unknown> = {}) => rest<T>(`rpc/${fn}`, { method: 'POST', body: args });
 
 /** Зрозуміле пояснення помилки */

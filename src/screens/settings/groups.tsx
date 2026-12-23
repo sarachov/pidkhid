@@ -1,5 +1,5 @@
 // Групи налаштувань: кожна міняє те, що вже працює в застосунку
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Linking, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Icon } from '../../components/Icon';
 import { useAccount } from '../../cloud/account';
@@ -15,6 +15,7 @@ import { fmtW, fromL, fromW, getStepKg, isIn, isLb, LANGS, lUnit, num, prefs, se
 import type { LengthUnit, WeightUnit } from '../../i18n';
 import { ALL_PLATES, fmtClock, parseNum } from '../../utils';
 import { fmtCopyDate, Said, useBackup } from './backup';
+import { setStatsOff, statsOff } from '../../stats';
 import { Group, p, Pill, Row, Seg, Sheet, Stepper, SURFACE_HI, SwitchRow } from './parts';
 import { replayWelcome } from '../../components/Welcome';
 
@@ -301,12 +302,15 @@ const CREDITS: { what: string; who: string; url: string }[] = [
 export function AboutGroup({ onLayout }: G) {
   const acc = useAccount();
   const [credits, setCredits] = useState(false);
+  const [stats, setStats] = useState(true);
+  useEffect(() => { statsOff().then((off) => setStats(!off)).catch(() => {}); }, []);
   return (
     <>
       <Group title={tr("Про Virtus")} hint={tr("Версія {0}", APP_VERSION)} onLayout={onLayout}>
         <Row icon="repeat" label={tr("Показати вступ ще раз")} hint={tr("Мова, вибір програми, перші кроки")} onPress={replayWelcome} go />
         <Row icon="send" label={tr("Написати розробнику")} hint={tr("Помилка, ідея чи питання")} onPress={() => void writeToDev(acc.user?.email ?? null)} go />
         <Row icon="check" label={tr("Політика конфіденційності")} onPress={() => void Linking.openURL(PRIVACY_URL)} go role="link" />
+        <SwitchRow icon="chart" label={tr("Анонімна статистика")} hint={tr("Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів")} on={stats} onChange={(v) => { setStats(v); void setStatsOff(!v); }} />
         <Row icon="star" label={tr("Подяки й ліцензії")} hint={tr("Анімації вправ, малюнки аватарів")} onPress={() => setCredits(true)} go />
       </Group>
       {credits ? (

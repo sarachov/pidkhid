@@ -7,8 +7,9 @@ import { mergeData } from '../sync';
 import { toDateKey, addDays } from '../utils';
 import {
   CloudError, CloudUser, cloudConfigured, consumeAuthRedirect, explainCloud, loadSession, onAuthChange, recover, rest, rpc,
-  signIn as apiSignIn, signOut as apiSignOut, signUp as apiSignUp, updatePassword,
+  signIn as apiSignIn, signOut as apiSignOut, signUp as apiSignUp, storageDel, storageGet, storagePut, updatePassword,
 } from './api';
+import { setProUntil } from '../pro';
 import { tr } from '../i18n';
 
 /**
@@ -83,6 +84,8 @@ const Ctx = createContext<Api | null>(null);
 const syncedKey = (uid: string) => `pidkhid:cloud:synced:${uid}`;
 const hasContent = (d: Data) => d.sessions.length + d.workouts.length + d.bodyweight.length + d.customExercises.length + (d.activities?.length ?? 0) > 0;
 const PROFILE_COLS = 'id,email,display_name,is_coach,coach_code,avatar';
+/** Так у базі позначено фото, що лежить файлом у сховищі: далі йде шлях */
+const STORED = 'storage:';
 const inList = (ids: string[]) => `(${ids.map((x) => encodeURIComponent(x)).join(',')})`;
 
 export function AccountProvider({ children }: { children: React.ReactNode }) {
@@ -160,6 +163,10 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     } else {
       setCoach(null);
     }
+    // Pro: до коли оплачено. Таблиці може ще не бути — тоді нічого не міняємо
+    rest<{ valid_until: string }[]>(`entitlements?user_id=eq.${uid}&select=valid_until`)
+      .then((e) => setProUntil(e[0] ? Date.parse(e[0].valid_until) || 0 : 0))
+      .catch(() => {});
     return { me, hasCoach: !!links[0] };
   }, []);
 
@@ -178,18 +185,51 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     const rIds = new Set(remote.map((r) => r.id));
     const lIds = new Set(local.map((p) => p.id));
     const del = remote.filter((r) => deleted.has(r.id)).map((r) => r.id);
-    if (del.length) await rest(`photos?id=in.${inList(del)}`, { method: 'DELETE' });
-    for (const p of local) {
-      if (!rIds.has(p.id)) {
-        await rest('photos', { method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal', body: { id: p.id, user_id: uid, day: p.date, uri: p.uri } });
+    if (del.length) {
+      await rest(`photos?id=in.${inList(del)}`, { method: 'DELETE' });
+      for (const id of del) storageDel(`${uid}/${id}`).catch(() => {}); // файла може й не бути: старі фото лежали в базі
+    }
+    const row = (p: { id: string; date: string }, uri: string) =>
+      rest('photos', { method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal', body: { id: p.id, user_id: uid, day: p.date, uri } });
+    // нове фото йде файлом у сховище, у базі лишається тільки адреса; нема сховища — як раніше, картинкою в базу
+    let store = true;
+    const put = async (p: { id: string; date: string; uri: string }): Promise<boolean> => {
+      if (!store || !p.uri.startsWith('data:')) return false;
+      try {
+        await storagePut(`${uid}/${p.id}`, p.uri);
+        return true;
+      } catch {
+        store = false;
+        return false;
       }
+    };
+    for (const p of local) {
+      if (!rIds.has(p.id)) await row(p, (await put(p)) ? `${STORED}${uid}/${p.id}` : p.uri);
+    }
+    // старі фото, що лежать картинкою в базі, потроху переносимо у сховище (по три за раз)
+    if (store) {
+      try {
+        const old = await rest<{ id: string }[]>(`photos?user_id=eq.${uid}&uri=like.data:*&select=id&limit=3`);
+        for (const o of old) {
+          const p = local.find((x) => x.id === o.id);
+          if (!p || deleted.has(o.id) || !(await put(p))) continue;
+          await rest(`photos?id=eq.${o.id}`, { method: 'DELETE' });
+          await row(p, `${STORED}${uid}/${p.id}`);
+        }
+      } catch {}
     }
     const need = remote.filter((r) => !lIds.has(r.id) && !deleted.has(r.id)).map((r) => r.id);
     if (need.length) {
       const rows = await rest<{ id: string; day: string; uri: string }[]>(`photos?id=in.${inList(need)}&select=id,day,uri`);
+      const got: { id: string; date: string; uri: string }[] = [];
+      for (const r of rows) {
+        try {
+          got.push({ id: r.id, date: r.day, uri: r.uri.startsWith(STORED) ? await storageGet(r.uri.slice(STORED.length)) : r.uri });
+        } catch {} // не скачалось зараз: спробуємо наступного разу
+      }
       const cur = getData();
       const have = new Set((cur.photos ?? []).map((p) => p.id));
-      const add = rows.filter((r) => !have.has(r.id)).map((r) => ({ id: r.id, date: r.day, uri: r.uri }));
+      const add = got.filter((r) => !have.has(r.id));
       if (add.length) applyRemote({ ...cur, photos: [...(cur.photos ?? []), ...add] });
     }
   }, [getData, applyRemote]);
@@ -369,6 +409,11 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
       deleteAccount: (wipeDevice) =>
         attempt(async () => {
           const uid = me();
+          // файли фото не зникають разом з акаунтом самі: прибираємо їх першими
+          try {
+            const files = await rest<{ uri: string }[]>(`photos?user_id=eq.${uid}&uri=like.${STORED}*&select=uri`);
+            for (const f of files) await storageDel(f.uri.slice(STORED.length)).catch(() => {});
+          } catch {}
           await rpc('delete_my_account');
           AsyncStorage.removeItem(syncedKey(uid)).catch(() => {});
           syncedAt.current = 0;

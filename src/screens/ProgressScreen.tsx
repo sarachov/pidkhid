@@ -15,6 +15,7 @@ import { buildVerdicts, fairRM, groupChanges, strengthIndex, trainingStatus } fr
 import { GroupDrivers, RecoveryCard } from '../components/ProgressExtras';
 import { LevelsCard, MeasuresCard, WeekReport } from '../components/ProgressMore';
 import { cardioMinutes } from '../components/Cardio';
+import { openPro, ProLock, useProLocked } from '../pro';
 import { Button, Card, Delta, Header, SectionTitle, Segmented, Tap } from '../components/ui';
 import { ExerciseArt, ExerciseHowTo, ExerciseMuscles, ExerciseThumb } from '../components/ExerciseArt';
 import Svg, { Circle, Polyline } from 'react-native-svg';
@@ -46,6 +47,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos, onSt
   const scrollRef = useRef<any>(null);
   // з Качка на головному відкриваємо одразу нагороди
   const [tab, setTab] = useState<TabId>(() => (takeProgressFocus() === 'ach' ? 'awards' : 'overview'));
+  const proLocked = useProLocked();
   const [gFilter, setGFilter] = useState<string>('all');
   const [period, setPeriod] = useState<'week' | '30' | '90' | '365'>('week');
   const [sort, setSort] = useState<'recent' | 'often' | 'up' | 'stall'>('recent');
@@ -190,7 +192,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos, onSt
         <Segmented
           options={[{ id: 'week', label: tr("Тиждень") }, { id: '30', label: tr("30 днів") }, { id: '90', label: tr("90 днів") }, { id: '365', label: tr("Рік") }]}
           value={period}
-          onChange={setPeriod}
+          onChange={(v) => (proLocked && (v === '90' || v === '365') ? openPro() : setPeriod(v))}
         />
       </View>
       {period === 'week' || young ? (
@@ -383,7 +385,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos, onSt
                   {recoveryEl}
                 </View>
               </View>
-              <DeloadCard flat />
+              <ProLock label={tr("Коли час на легкий тиждень")}><DeloadCard flat /></ProLock>
             </View>
           ) : (
             <View>
@@ -393,7 +395,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos, onSt
               {nextEl}
               {recoveryEl}
               {young ? null : weeksEl}
-              <DeloadCard />
+              <ProLock label={tr("Коли час на легкий тиждень")}><DeloadCard /></ProLock>
             </View>
           )
         ) : null}
@@ -412,7 +414,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos, onSt
                     <GroupDrivers list={drivers} style={wide ? { marginHorizontal: 0 } : undefined} />
                   </>
                 ) : null}
-                <GoalsCard flat={wide} />
+                <ProLock label={tr("Прогноз цілей: коли візьмеш вагу")}><GoalsCard flat={wide} /></ProLock>
               </View>
             </View>
             {recordsEl}
@@ -423,12 +425,12 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos, onSt
           wide ? (
             <View style={st.row2}>
               <View style={st.colHalf}><VolumeCard flat /></View>
-              <View style={st.colHalf}><BalanceCard flat /></View>
+              <View style={st.colHalf}><ProLock label={tr("Баланс м’язів")}><BalanceCard flat /></ProLock></View>
             </View>
           ) : (
             <>
               <VolumeCard />
-              <BalanceCard />
+              <ProLock label={tr("Баланс м’язів")}><BalanceCard /></ProLock>
             </>
           )
         ) : null}
@@ -453,7 +455,7 @@ export function ProgressScreen({ onBack, onOpenExercise, onMonth, onPhotos, onSt
             {onMonth ? <View style={{ paddingHorizontal: wide ? 28 : 20 }}><ShareTiles onMonth={onMonth} /></View> : null}
             <View style={wide ? { paddingHorizontal: 28 } : undefined}>
               <AchievementsCard flat={wide} wide={wide} />
-              <YearCard flat={wide} />
+              <ProLock label={tr("Картка року")}><YearCard flat={wide} /></ProLock>
             </View>
           </>
         ) : null}
@@ -662,7 +664,10 @@ export function ExerciseScreen({ exerciseId, onBack, onOpenDay }: { exerciseId: 
   const insets = useSafeAreaInsets();
   const wide = useWindowDimensions().width >= 1000;
   const [metricId, setMetricId] = useState<Metric>('1rm');
-  const [range, setRange] = useState<'3' | '6' | '12' | 'all'>('all');
+  const [rangeRaw, setRange] = useState<'3' | '6' | '12' | 'all'>('all');
+  const proLocked = useProLocked();
+  // без Pro графік показує останні 3 місяці
+  const range = proLocked ? '3' : rangeRaw;
   const [allHist, setAllHist] = useState(false);
   const ex = exerciseById(exerciseId);
   const hist = historyOf(exerciseId);
@@ -761,7 +766,7 @@ export function ExerciseScreen({ exerciseId, onBack, onOpenDay }: { exerciseId: 
             {spanDays > 90 ? (
               <View style={st.ranges}>
                 {([['3', tr("3 міс")], ['6', tr("6 міс")], ['12', tr("Рік")], ['all', tr("Усе")]] as const).map(([id, name]) => (
-                  <Tap key={id} onPress={() => setRange(id)} style={[st.sChip, range === id && st.sChipOn]} accessibilityRole="button" accessibilityState={{ selected: range === id }}>
+                  <Tap key={id} onPress={() => (proLocked && id !== '3' ? openPro() : setRange(id))} style={[st.sChip, range === id && st.sChipOn]} accessibilityRole="button" accessibilityState={{ selected: range === id }}>
                     <Text style={[st.sChipText, range === id && { color: colors.ink }]}>{name}</Text>
                   </Tap>
                 ))}

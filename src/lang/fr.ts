@@ -2631,6 +2631,19 @@ export const fr: Record<string, string> = {
   "Не переносити": "Ne pas déplacer",
   "Записав не на той день? Перенести": "Noté le mauvais jour ? Déplacer",
   "{0} з {1} медалей": "{0} médailles sur {1}",
+  "Virtus Pro: {0}": "Virtus Pro : {0}",
+  "Уся історія на графіках вправ, а не лише 3 місяці": "Tout l’historique sur les graphiques d’exercices, pas seulement 3 mois",
+  "Карта м’язів і звіт за 3 місяці та рік": "Carte des muscles et bilan sur 3 mois et un an",
+  "Прогноз цілей: коли візьмеш вагу": "Prévision des objectifs : quand tu atteindras la charge",
+  "Баланс м’язів і підказка, коли час на легкий тиждень": "Équilibre musculaire et rappel quand une semaine légère s’impose",
+  "Картка року": "Carte de l’année",
+  "Побач, що будують твої тренування": "Vois ce que tes séances construisent",
+  "Запис тренувань, усі вправи, програми, нагороди й резервна копія безплатні назавжди.": "Le suivi des séances, tous les exercices, les programmes, les récompenses et la sauvegarde restent gratuits pour toujours.",
+  "Скоро": "Bientôt",
+  "Не зараз": "Pas maintenant",
+  "Коли час на легкий тиждень": "Quand une semaine légère s’impose",
+  "Анонімна статистика": "Statistiques anonymes",
+  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Juste un compteur : appli ouverte, séance terminée. Ni noms ni données",
 };
 /** Як виконувати вправу, кроки */
 export const frHow: Record<string, string[]> = {
