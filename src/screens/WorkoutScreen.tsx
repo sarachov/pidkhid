@@ -1,4 +1,4 @@
-import { isNative, keepScreenOn } from '../native';
+import { haptic, isNative, keepScreenOn } from '../native';
 import { equipOf } from '../data/exerciseInfo';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
@@ -465,6 +465,7 @@ function ExerciseCard({
   const toggle = (i: number) => {
     if (!rows[i].done && rows[i].reps <= 0) { setWarn(i); return; } // порожній підхід не записуємо
     setWarn(-1);
+    if (!rows[i]?.done) haptic('tap');
     const next = rows.map((r, j) => (j === i ? { ...r, done: !r.done, feel: r.done ? undefined : r.feel } : r));
     setRows(next);
     persist(next);
