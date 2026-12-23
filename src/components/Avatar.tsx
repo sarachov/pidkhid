@@ -1,3 +1,4 @@
+import { isNative, pickPhotoNative } from '../native';
 import React from 'react';
 import { Image, Platform, Text } from 'react-native';
 import { fonts, textOn } from '../theme';
@@ -19,6 +20,7 @@ export function Avatar({ name, uri, seed, size }: { name: string; uri?: string |
 
 /** Вибір фото з комп'ютера: обрізає по центру в квадрат 320×320 і стискає в JPEG */
 export function pickPhoto(): Promise<string | null> {
+  if (isNative) return pickPhotoNative(320, true);
   if (Platform.OS !== 'web' || typeof document === 'undefined') return Promise.resolve(null);
   return new Promise((resolve) => {
     const input = document.createElement('input');
@@ -53,6 +55,7 @@ export function pickPhoto(): Promise<string | null> {
 
 /** Фото прогресу: зберігаємо пропорції, довша сторона до maxSide, JPEG */
 export function pickImage(maxSide = 900): Promise<string | null> {
+  if (isNative) return pickPhotoNative(maxSide, false);
   if (Platform.OS !== 'web' || typeof document === 'undefined') return Promise.resolve(null);
   return new Promise((resolve) => {
     const input = document.createElement('input');

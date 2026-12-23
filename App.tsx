@@ -6,6 +6,7 @@ import { useFonts } from 'expo-font';
 import { loadDisplayFont } from './src/displayFont';
 import { StatusBar } from 'expo-status-bar';
 import { ProHost } from './src/pro';
+import { setupNotifications } from './src/native';
 import { pingOpen, reportError } from './src/stats';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, BackHandler, Image, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -433,6 +434,8 @@ class Crash extends React.Component<{ children: React.ReactNode }, { err: boolea
     );
   }
 }
+
+setupNotifications();
 
 function Root() {
   const [client, setClient] = useState<Client | null>(null);

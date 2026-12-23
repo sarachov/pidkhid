@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { applyDeleted, Data, migrate, useStore } from './store';
 import { tr } from './i18n';
 
@@ -234,7 +234,12 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
   }, [ready, cfgLoaded, !!cfg]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    if (Platform.OS !== 'web') {
+      // на телефоні: щойно застосунок знову на екрані
+      const sub = AppState.addEventListener('change', (st) => { if (st === 'active') void run(); });
+      return () => sub.remove();
+    }
+    if (typeof document === 'undefined') return;
     const onVisible = () => {
       if (document.visibilityState === 'visible') void run();
     };

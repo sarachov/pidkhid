@@ -1,3 +1,4 @@
+import { isNative, pickTextFile } from '../../native';
 import React, { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,6 +35,10 @@ export function DataScreen({ onBack }: { onBack: () => void }) {
   };
 
   const pickFile = () => {
+    if (isNative) {
+      void pickTextFile().then((txt) => { if (txt !== null) setConfirmImport(txt); });
+      return;
+    }
     if (!web) return;
     const input = document.createElement('input');
     input.type = 'file';
@@ -105,8 +110,8 @@ export function DataScreen({ onBack }: { onBack: () => void }) {
         </View>
 
         <Group title={tr("Експорт")}>
-          {web ? (
-            <Row icon="list" label={tr("Таблиця для Excel")} hint={tr("Усі підходи одним файлом .csv")} control={<Pill icon="download" label={tr("Завантажити")} onPress={() => say(backup.saveCsv())} />} wrap={false} />
+          {web || isNative ? (
+            <Row icon="list" label={tr("Таблиця для Excel")} hint={tr("Усі підходи одним файлом .csv")} control={<Pill icon="download" label={tr("Завантажити")} onPress={async () => say(await backup.saveCsv())} />} wrap={false} />
           ) : null}
           <Row icon="copy" label={tr("Скопіювати текстом")} hint={tr("Щоб переслати собі")} control={<Pill icon="copy" label={tr("Скопіювати")} onPress={async () => say(await backup.copyText())} />} />
         </Group>
@@ -121,7 +126,7 @@ export function DataScreen({ onBack }: { onBack: () => void }) {
               </View>
             </View>
           ) : null}
-          {confirmImport === null && web ? (
+          {confirmImport === null && (web || isNative) ? (
             <Row icon="upload" label={tr("Вибрати файл копії")} hint={tr("Файл virtus-….json")} control={<Pill icon="upload" label={tr("Вибрати")} onPress={pickFile} />} />
           ) : null}
           {confirmImport === null ? (

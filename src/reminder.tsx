@@ -1,3 +1,4 @@
+import { askNotifications, isNative, notifyNow, planReminders } from './native';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Tap } from './components/ui';
@@ -52,6 +53,7 @@ export function useReminder() {
 
 /** Системне сповіщення: на комп'ютері й у браузері, поки Virtus відкритий або згорнута */
 export async function notify(title: string, body: string): Promise<'ok' | 'denied' | 'unsupported'> {
+  if (isNative) return notifyNow(title, body);
   const N = (globalThis as any).Notification;
   if (!N) return 'unsupported';
   let perm = N.permission;
@@ -67,10 +69,46 @@ export async function notify(title: string, body: string): Promise<'ok' | 'denie
 
 /** Раз на хвилину перевіряє, чи настав час нагадати (якщо нагадування увімкнені) */
 export function ReminderLoop() {
-  const { settings } = useStore();
+  const { settings, setSettings, workouts, sessions } = useStore();
   const r = useReminder();
+  const lastDay = sessions.reduce((m, s) => (s.date > m ? s.date : m), '');
+  // На телефоні нагадування ставимо в розклад системи: вони приходять, навіть коли Virtus закритий
   useEffect(() => {
-    if (!settings.remind) return;
+    if (!isNative) return;
+    if (!settings.remind) { void planReminders([]); return; }
+    const hour = settings.remindHour ?? 18;
+    const after = settings.remindAfter ?? 2;
+    const at = (base: Date, plus: number) => { const d = new Date(base); d.setDate(d.getDate() + plus); d.setHours(hour, 0, 0, 0); return d; };
+    const now = new Date();
+    const list: { at: Date; title: string; body: string }[] = [];
+    if (!lastDay) {
+      // ще жодного тренування: два м'які запрошення почати
+      const x = { title: tr("Перше тренування чекає"), body: tr("Відкрий Virtus і запиши перший підхід: це хвилина.") };
+      list.push({ at: at(now, 1), ...x }, { at: at(now, 3), ...x });
+    } else {
+      const base = fromDateKey(lastDay);
+      const name = dayFull(nextTemplate(workouts, '9999-12-31'));
+      for (const k of [after, after + 2, after + 5]) {
+        const d = at(base, k);
+        if (d.getTime() > now.getTime()) list.push({ at: d, ...reminderText(name, k) });
+      }
+      if (!list.length) {
+        // пауза вже довга: одне нагадування найближчим вечором і ще одне за три дні
+        const gone = Math.max(1, Math.round((fromDateKey(toDateKey()).getTime() - base.getTime()) / 86400000));
+        const first = at(now, 0).getTime() > now.getTime() ? 0 : 1;
+        list.push({ at: at(now, first), ...reminderText(name, gone + first) }, { at: at(now, first + 3), ...reminderText(name, gone + first + 3) });
+      }
+    }
+    void planReminders(list);
+  }, [settings.remind, settings.remindHour, settings.remindAfter, lastDay, workouts.length]);
+  // після першого записаного тренування один раз питаємо дозвіл на сповіщення
+  useEffect(() => {
+    if (!isNative || settings.remind || !lastDay || ls.get('virtus-notify-asked')) return;
+    ls.set('virtus-notify-asked', '1');
+    void askNotifications().then((a) => setSettings({ remind: a === 'ok' }));
+  }, [lastDay, settings.remind]);
+  useEffect(() => {
+    if (isNative || !settings.remind) return;
     const tick = () => {
       const now = new Date();
       if (!r.due || now.getHours() < (settings.remindHour ?? 18) || ls.get(SENT) === r.today) return;

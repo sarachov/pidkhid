@@ -9,10 +9,15 @@
     "backgroundColor": "#0A0B0D",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.pidkhid.app"
+      "bundleIdentifier": "app.virtus.workout",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
-      "package": "com.pidkhid.app",
+      "package": "app.virtus.workout",
       "adaptiveIcon": {
         "backgroundColor": "#0A0B0D",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -28,8 +33,24 @@
       "backgroundColor": "#0A0B0D"
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      "expo-image",
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#D8B25A"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Virtus opens your photo library only when you choose a progress photo or a profile picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-status-bar"
     ]
   }
 }
-

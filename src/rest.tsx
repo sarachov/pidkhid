@@ -1,5 +1,6 @@
+import { haptic, planRestEnd } from './native';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Platform, StyleSheet, Text, Vibration, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Icon } from './components/Icon';
 import { Tap } from './components/ui';
 import { useStore } from './store';
@@ -46,7 +47,7 @@ function alertEnd() {
       }
       w.navigator?.vibrate?.([200, 100, 200]);
     } else {
-      Vibration.vibrate([0, 250, 120, 250]);
+      haptic('done');
     }
   } catch {
     // звук необов'язковий
@@ -91,6 +92,11 @@ export function RestProvider({ children }: { children: React.ReactNode }) {
       if (settings.restSound !== false) alertEnd();
     }
   }, [now, timer, done]);
+
+  // на телефоні кінець відпочинку ставимо в розклад системи: спрацює і з заблокованим екраном
+  useEffect(() => {
+    void planRestEnd(timer && !done && settings.restSound !== false ? timer.endsAt : null, tr("Відпочинок закінчився"), tr("Час на наступний підхід."));
+  }, [timer?.endsAt, done, settings.restSound]);
 
   // після сигналу плашка сама зникає
   useEffect(() => {

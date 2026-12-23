@@ -2647,6 +2647,11 @@ export const es: Record<string, string> = {
   "Щось пішло не так": "Algo ha fallado",
   "Твої записи на місці. Відкрий застосунок ще раз.": "Tus registros están a salvo. Abre la app de nuevo.",
   "Відкрити знову": "Abrir de nuevo",
+  "Перше тренування чекає": "Tu primer entrenamiento te espera",
+  "Відкрий Virtus і запиши перший підхід: це хвилина.": "Abre Virtus y anota tu primera serie: es un minuto.",
+  "Відпочинок закінчився": "Se acabó el descanso",
+  "Час на наступний підхід.": "Toca la siguiente serie.",
+  "Таблицю збережено.": "Tabla guardada.",
 };
 /** Як виконувати вправу, кроки */
 export const esHow: Record<string, string[]> = {

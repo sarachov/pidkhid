@@ -1,4 +1,5 @@
 // Спільні дрібниці кабінету тренера: кнопки, чип статусу, крапки тижня, копіювання.
+import { copyText as copyNative, isNative } from '../../native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { BRAND, Grad } from '../../components/Glow';
@@ -16,6 +17,7 @@ export const usePhone = () => useWindowDimensions().width < 1000;
 
 /** Кладе текст у буфер; false, якщо не вийшло (тоді «Скопійовано» не показуємо) */
 export async function copyText(text: string): Promise<boolean> {
+  if (isNative) return copyNative(text);
   if (!text) return false;
   try {
     const nav: any = (globalThis as any).navigator;

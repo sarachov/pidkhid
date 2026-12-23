@@ -95,7 +95,12 @@
   "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Juste un compteur : appli ouverte, séance terminée. Ni noms ni données",
   "Щось пішло не так": "Un problème est survenu",
   "Твої записи на місці. Відкрий застосунок ще раз.": "Tes données sont intactes. Rouvre l’appli.",
-  "Відкрити знову": "Rouvrir"
+  "Відкрити знову": "Rouvrir",
+  "Перше тренування чекає": "Ta première séance t’attend",
+  "Відкрий Virtus і запиши перший підхід: це хвилина.": "Ouvre Virtus et note ta première série : ça prend une minute.",
+  "Відпочинок закінчився": "Repos terminé",
+  "Час на наступний підхід.": "C’est l’heure de la série suivante.",
+  "Таблицю збережено.": "Tableau enregistré."
  },
  "pt": {
   "Почати з цією": "Começar",
@@ -193,7 +198,12 @@
   "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Só um contador: abriste a app, terminaste um treino. Sem nomes nem registos",
   "Щось пішло не так": "Algo correu mal",
   "Твої записи на місці. Відкрий застосунок ще раз.": "Os teus registos estão a salvo. Abre a app de novo.",
-  "Відкрити знову": "Abrir de novo"
+  "Відкрити знову": "Abrir de novo",
+  "Перше тренування чекає": "O teu primeiro treino está à espera",
+  "Відкрий Virtus і запиши перший підхід: це хвилина.": "Abre o Virtus e regista a primeira série: é um minuto.",
+  "Відпочинок закінчився": "Descanso terminado",
+  "Час на наступний підхід.": "Hora da próxima série.",
+  "Таблицю збережено.": "Tabela guardada."
  },
  "de": {
   "Почати з цією": "Damit starten",
@@ -294,7 +304,12 @@
   "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Nur ein Zähler: App geöffnet, Training beendet. Keine Namen, keine Einträge",
   "Щось пішло не так": "Etwas ist schiefgelaufen",
   "Твої записи на місці. Відкрий застосунок ще раз.": "Deine Einträge sind sicher. Öffne die App noch einmal.",
-  "Відкрити знову": "Erneut öffnen"
+  "Відкрити знову": "Erneut öffnen",
+  "Перше тренування чекає": "Dein erstes Training wartet",
+  "Відкрий Virtus і запиши перший підхід: це хвилина.": "Öffne Virtus und trag deinen ersten Satz ein: Das dauert eine Minute.",
+  "Відпочинок закінчився": "Pause vorbei",
+  "Час на наступний підхід.": "Zeit für den nächsten Satz.",
+  "Таблицю збережено.": "Tabelle gespeichert."
  },
  "es": {
   "Почати з цією": "Empezar",
@@ -392,7 +407,12 @@
   "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Solo un contador: abriste la app, terminaste un entrenamiento. Sin nombres ni registros",
   "Щось пішло не так": "Algo ha fallado",
   "Твої записи на місці. Відкрий застосунок ще раз.": "Tus registros están a salvo. Abre la app de nuevo.",
-  "Відкрити знову": "Abrir de nuevo"
+  "Відкрити знову": "Abrir de nuevo",
+  "Перше тренування чекає": "Tu primer entrenamiento te espera",
+  "Відкрий Virtus і запиши перший підхід: це хвилина.": "Abre Virtus y anota tu primera serie: es un minuto.",
+  "Відпочинок закінчився": "Se acabó el descanso",
+  "Час на наступний підхід.": "Toca la siguiente serie.",
+  "Таблицю збережено.": "Tabla guardada."
  },
  "pl": {
   "перший такий період": "pierwszy taki okres",
@@ -488,6 +508,11 @@
   "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Tylko licznik: otwarcie aplikacji, zakończony trening. Bez imion i wpisów",
   "Щось пішло не так": "Coś poszło nie tak",
   "Твої записи на місці. Відкрий застосунок ще раз.": "Twoje wpisy są bezpieczne. Otwórz aplikację ponownie.",
-  "Відкрити знову": "Otwórz ponownie"
+  "Відкрити знову": "Otwórz ponownie",
+  "Перше тренування чекає": "Pierwszy trening czeka",
+  "Відкрий Virtus і запиши перший підхід: це хвилина.": "Otwórz Virtus i zapisz pierwszą serię: to minuta.",
+  "Відпочинок закінчився": "Koniec przerwy",
+  "Час на наступний підхід.": "Czas na kolejną serię.",
+  "Таблицю збережено.": "Tabela zapisana."
  }
 }

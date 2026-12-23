@@ -2647,4 +2647,9 @@ export const en: Record<string, string> = {
   "Щось пішло не так": "Something went wrong",
   "Твої записи на місці. Відкрий застосунок ще раз.": "Your records are safe. Open the app again.",
   "Відкрити знову": "Open again",
+  "Перше тренування чекає": "Your first workout is waiting",
+  "Відкрий Virtus і запиши перший підхід: це хвилина.": "Open Virtus and log your first set: it takes a minute.",
+  "Відпочинок закінчився": "Rest is over",
+  "Час на наступний підхід.": "Time for the next set.",
+  "Таблицю збережено.": "Spreadsheet saved.",
 };

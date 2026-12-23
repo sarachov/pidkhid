@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { DayTemplate, isProgram } from '../data/templates';
 import { Data, migrate, useStore } from '../store';
 import { mergeData } from '../sync';
@@ -337,7 +337,13 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
 
   // коли повертаєшся в програму
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined' || !user) return;
+    if (Platform.OS !== 'web') {
+      if (!user) return;
+      // на телефоні: щойно застосунок знову на екрані
+      const sub = AppState.addEventListener('change', (st) => { if (st === 'active') void run(); });
+      return () => sub.remove();
+    }
+    if (typeof document === 'undefined' || !user) return;
     const onVisible = () => {
       if (document.visibilityState === 'visible') void run();
     };

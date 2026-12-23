@@ -1,3 +1,4 @@
+import { isNative, keepScreenOn } from '../native';
 import { equipOf } from '../data/exerciseInfo';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
@@ -65,6 +66,7 @@ export function WorkoutScreen({
   // екран не гасне, поки йде тренування (якщо дозволено в налаштуваннях)
   useEffect(() => {
     if (!live || settings.keepAwake === false) return;
+    if (isNative) return keepScreenOn();
     const nav = (globalThis as any).navigator;
     let lock: any = null;
     let off = false;

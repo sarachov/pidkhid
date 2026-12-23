@@ -1,3 +1,7 @@
+import { askNotifications, isNative } from '../native';
+import { kv } from '../kv';
+
+const ASKED = 'virtus-notify-asked';
 import React, { useEffect, useState } from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Text, View, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -61,6 +65,8 @@ export function Welcome({ onBuild, onCatalog }: { onBuild: () => void; onCatalog
       if (pr) setProgram(pr.days, null);
     }
     close();
+    // на телефоні одразу питаємо про сповіщення: нагадування й сигнал кінця відпочинку
+    if (isNative && !kv.get(ASKED)) { kv.set(ASKED, '1'); void askNotifications().then((a) => setSettings({ remind: a === 'ok' })); }
     if (build) onBuild();
   };
 

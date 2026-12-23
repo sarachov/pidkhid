@@ -8,6 +8,9 @@ import { colors, groupById } from '../theme';
 import { bestSide, MuscleMap, musclesOfGroup } from './MuscleMap';
 import { Tap } from './ui';
 import { tr } from '../i18n';
+import { isNative } from '../native';
+// на телефоні рух у картинці вміє показувати лише ця бібліотека
+import { Image as MovingImage } from 'expo-image';
 
 export const musclesOf = (ex: Exercise) => musclesOfId(ex.id) ?? musclesOfGroup(ex.group);
 
@@ -46,7 +49,7 @@ export function ExerciseArt({ ex, radius = 22 }: { ex: Exercise; radius?: number
   if (CAESAR[ex.id]) {
     return (
       <View style={[st.paper, st.moves, { borderRadius: radius, backgroundColor: CAESAR_TONE[ex.id] }]} accessibilityRole="image" accessibilityLabel={tr("Як виконувати: {0}", ex.name)}>
-        <Image source={CAESAR[ex.id]} style={st.img} resizeMode="cover" />
+        {isNative ? <MovingImage source={CAESAR[ex.id]} style={st.img} contentFit="cover" autoplay /> : <Image source={CAESAR[ex.id]} style={st.img} resizeMode="cover" />}
       </View>
     );
   }

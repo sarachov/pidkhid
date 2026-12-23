@@ -1,4 +1,5 @@
 // Копія записів: файл, текст і таблиця. Дату останньої копії пам'ятає сам пристрій.
+import { isNative, shareTextFile } from '../../native';
 import { useCallback, useState } from 'react';
 import { Platform, Share } from 'react-native';
 import { templateById } from '../../data/templates';
@@ -51,8 +52,11 @@ export function useBackup() {
         mark();
         return { text: tr("Файл копії збережено. Шукай його в «Завантаженнях»."), ok: true };
       }
-      const r = await Share.share({ message: json });
-      if (r.action === Share.dismissedAction) return { text: tr("Копію не збережено."), ok: false };
+      // на телефоні — справжній файл через «Поділитися»: у «Файли», пошту чи месенджер
+      if (!(await shareTextFile(json, `virtus-${toDateKey()}.json`, 'application/json'))) {
+        const r = await Share.share({ message: json });
+        if (r.action === Share.dismissedAction) return { text: tr("Копію не збережено."), ok: false };
+      }
       mark();
       return { text: tr("Копію збережено."), ok: true };
     } catch {
@@ -71,7 +75,7 @@ export function useBackup() {
   };
 
   /** Таблиця для Excel чи Google Sheets: один рядок на підхід, далі кардіо й вага тіла */
-  const saveCsv = (): Said => {
+  const saveCsv = async (): Promise<Said> => {
     const q = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows: string[] = [[tr("Дата"), tr("Тренування"), tr("Вправа"), tr("Підхід"), tr("Вага, кг"), tr("Повтори"), tr("Тип"), tr("Як далося")].map(q).join(';')];
     const typeOf = new Map(workouts.map((w) => [w.date, templateById(w.typeId)?.name ?? '']));
@@ -87,6 +91,7 @@ export function useBackup() {
     for (const b of bodyweight) rows.push([b.date, tr("Вага тіла"), '', '', String(b.kg).replace('.', ','), '', '', ''].map(q).join(';'));
     try {
       // мітка на початку, щоб Excel прочитав кирилицю
+      if (isNative) return (await shareTextFile('\ufeff' + rows.join('\r\n'), `virtus-${toDateKey()}.csv`, 'text/csv')) ? { text: tr("Таблицю збережено."), ok: true } : { text: tr("Не вдалося зберегти таблицю."), ok: false };
       download('﻿' + rows.join('\r\n'), 'text/csv;charset=utf-8', `virtus-${toDateKey()}.csv`);
       return { text: tr("Таблицю збережено. Шукай її в «Завантаженнях»."), ok: true };
     } catch {

@@ -252,21 +252,26 @@ export async function anonRpc(fn: string, args: Record<string, unknown>): Promis
 
 // ───────────── Файлове сховище: фото прогресу лежать тут, а не в базі ─────────────
 const BUCKET = 'photos';
-async function storageCall(method: string, path: string, body?: Blob, extra: Record<string, string> = {}): Promise<Response> {
+async function storageCall(method: string, path: string, body?: Blob | Uint8Array, extra: Record<string, string> = {}): Promise<Response> {
   const s = await fresh();
   if (!s) throw new CloudError(401, 'not_signed_in');
   const res = await fetch(`${base}/storage/v1/object/${path}`, {
     method,
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${s.access_token}`, ...extra },
-    body,
+    body: body as BodyInit | undefined,
   });
   if (!res.ok) throw new CloudError(res.status, `storage ${res.status}`);
   return res;
 }
 /** Кладе картинку (data:…) у сховище за шляхом «користувач/фото» */
 export async function storagePut(path: string, dataUri: string): Promise<void> {
-  const blob = await (await fetch(dataUri)).blob();
-  await storageCall('POST', `${BUCKET}/${path}`, blob, { 'Content-Type': blob.type || 'image/jpeg', 'x-upsert': 'true' });
+  // розбираємо data:… самі: так працює однаково в браузері й на телефоні
+  const m = /^data:([^;,]+)?(;base64)?,(.*)$/s.exec(dataUri);
+  if (!m) throw new CloudError(400, 'bad_image');
+  const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  await storageCall('POST', `${BUCKET}/${path}`, bytes, { 'Content-Type': m[1] || 'image/jpeg', 'x-upsert': 'true' });
 }
 /** Забирає картинку зі сховища як data:… — так вона живе на пристрої без інтернету */
 export async function storageGet(path: string): Promise<string> {
