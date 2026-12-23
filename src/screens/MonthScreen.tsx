@@ -1,3 +1,5 @@
+import { type CardRef, MonthShareCard, shareCardNative } from '../components/ShareCard';
+import { isNative } from '../native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,6 +33,7 @@ export function MonthScreen({ onBack, who }: { onBack: () => void; who?: string 
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isNative) return; // на телефоні картку малює сам екран
     let alive = true;
     setImg(null);
     void drawMonthCard(st, who, honorText).then((c) => {
@@ -42,7 +45,13 @@ export function MonthScreen({ onBack, who }: { onBack: () => void; who?: string 
   }, [st, who, honorText]);
 
   const name = `virtus-${ym}.png`;
+  const cardRef = useRef<CardRef>(null);
   const share = async () => {
+    if (isNative) {
+      const r = await shareCardNative(cardRef, name);
+      setMsg(r === 'failed' ? tr("Не вийшло створити картинку.") : null);
+      return;
+    }
     if (!canvas.current) return;
     const r = await shareCanvas(canvas.current, name);
     setMsg(r === 'saved' ? tr("Картинку збережено в «Завантаження».") : r === 'failed' ? tr("Не вийшло створити картинку.") : null);
@@ -71,7 +80,9 @@ export function MonthScreen({ onBack, who }: { onBack: () => void; who?: string 
         </View>
 
         <View style={[s.preview, { width: w, height: (w * 16) / 9 }]}>
-          {img ? <Image source={{ uri: img }} style={{ width: w, height: (w * 16) / 9 }} accessibilityLabel={tr("Підсумок місяця {0}", label)} /> : <ActivityIndicator color={colors.muted} />}
+          {isNative ? (
+            <View style={{ position: 'absolute', left: 0, top: 0, transform: [{ scale: w / 360 }], transformOrigin: 'top left' }}><MonthShareCard ref={cardRef} st={st} who={who} honor={honorText} /></View>
+          ) : img ? <Image source={{ uri: img }} style={{ width: w, height: (w * 16) / 9 }} accessibilityLabel={tr("Підсумок місяця {0}", label)} /> : <ActivityIndicator color={colors.muted} />}
         </View>
         {honorText ? <Text style={[s.note, { color: colors.accent, fontWeight: '800' }]}>{honor === 'triumph' ? tr("Тріумф: кожен тиждень місяця в строю.") : tr("Овація: місяць у строю з однією відпусткою.")}</Text> : null}
         {st.workouts === 0 ? <Text style={s.note}>{tr("У цьому місяці ще нема тренувань, тому картинка майже порожня.")}</Text> : null}
@@ -80,9 +91,11 @@ export function MonthScreen({ onBack, who }: { onBack: () => void; who?: string 
           <Grad colors={BRAND} angle="right" style={StyleSheet.absoluteFill} />
           <Text style={s.primaryText}>{tr("Поділитись у сторіс")}</Text>
         </Tap>
-        <Tap onPress={save} style={s.ghost} accessibilityRole="button">
-          <Text style={s.ghostText}>{tr("Зберегти картинку")}</Text>
-        </Tap>
+        {isNative ? null : (
+          <Tap onPress={save} style={s.ghost} accessibilityRole="button">
+            <Text style={s.ghostText}>{tr("Зберегти картинку")}</Text>
+          </Tap>
+        )}
         {msg ? <Text style={s.msg}>{msg}</Text> : null}
         <Text style={s.note}>{tr("Розмір під сторіс Instagram: 1080 × 1920. На телефоні відкриється меню «Поділитись», звідти одразу в Instagram.")}</Text>
       </ScrollView>

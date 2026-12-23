@@ -313,7 +313,7 @@ function renderRoute(
     case 'calendar':
       return <CalendarScreen onBack={canBack ? back : undefined} onOpenDay={openDay} />;
     case 'progress':
-      return <ProgressScreen onStart={() => openDay(toDateKey())} onBack={canBack ? back : undefined} onOpenExercise={(id) => push({ name: 'exercise', exerciseId: id })} onMonth={Platform.OS === 'web' ? () => push({ name: 'month' }) : undefined} onPhotos={() => push({ name: 'photos' })} />;
+      return <ProgressScreen onStart={() => openDay(toDateKey())} onBack={canBack ? back : undefined} onOpenExercise={(id) => push({ name: 'exercise', exerciseId: id })} onMonth={() => push({ name: 'month' })} onPhotos={() => push({ name: 'photos' })} />;
     case 'month':
       return <MonthScreen onBack={back} who={clientName} />;
     case 'photos':

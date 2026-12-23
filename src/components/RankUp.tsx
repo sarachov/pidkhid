@@ -4,7 +4,9 @@ import { Animated, Modal, Platform, ScrollView, StyleSheet, Text, View } from 'r
 import { RANK_INFO, RankDots, RankPortrait, rankN } from './Legion';
 import { rankOf } from './Mascot';
 import { Button } from './ui';
-import { drawRankCard, shareCanvas } from '../monthCard';
+import { drawRankCard, shareCanvas, type RankCardData } from '../monthCard';
+import { type CardRef, RankShareCard, shareCardNative } from './ShareCard';
+import { isNative } from '../native';
 import { alpha, colors, fonts } from '../theme';
 import { tr } from '../i18n';
 
@@ -26,9 +28,16 @@ export function RankUp({ k, replay, who, onClose }: { k: number; replay?: boolea
   const info = RANK_INFO[n - 1];
   const left = 10 - n;
   const road = n >= 10 ? tr("Ти на вершині. Ave, Caesar!") : tr("Лишилось рангів до Цезаря: {0}", left);
+  const cardRef = useRef<CardRef>(null);
+  const cardData: RankCardData = { n, kicker: replay ? tr("Мій ранг") : tr("Новий ранг"), name: rankOf(n), latin: info.latin, desc: tr(info.desc), perk: tr(info.perk), road, roman: ROMAN[n] };
   const share = async () => {
     try {
-      const c = await drawRankCard({ n, kicker: replay ? tr("Мій ранг") : tr("Новий ранг"), name: rankOf(n), latin: info.latin, desc: tr(info.desc), perk: tr(info.perk), road, roman: ROMAN[n] }, who);
+      if (isNative) {
+        const r = await shareCardNative(cardRef, `virtus-rank-${n}.png`);
+        setMsg(r === 'failed' ? tr("Не вийшло створити картинку.") : null);
+        return;
+      }
+      const c = await drawRankCard(cardData, who);
       const r = await shareCanvas(c, `virtus-rank-${n}.png`);
       setMsg(r === 'saved' ? tr("Картинку збережено в «Завантаження».") : r === 'failed' ? tr("Не вийшло створити картинку.") : null);
     } catch {
@@ -57,6 +66,7 @@ export function RankUp({ k, replay, who, onClose }: { k: number; replay?: boolea
             </View>
           </Animated.View>
         </ScrollView>
+        {isNative ? <View style={{ position: 'absolute', left: -5000, top: 0 }} pointerEvents="none"><RankShareCard ref={cardRef} d={cardData} k={k} who={who} /></View> : null}
         <View style={st.actions}>
           <Button icon="upload" label={tr("Поділитись у сторіс")} onPress={share} style={{ height: 52 }} />
           <Button kind="ghost" label={tr("Далі")} onPress={onClose} style={{ height: 48 }} />
