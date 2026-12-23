@@ -5,7 +5,7 @@ export const SUPABASE_ANON_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhhcndieG5iZHRkbWlidG9sdmphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMjYyNzgsImV4cCI6MjExMDYwMjI3OH0.FABVAv_6Ood__9yxXKruwRNlaV-XvzXmHntSg2LqHCY';
 
 /** Політика конфіденційності на сайті */
-export const PRIVACY_URL = 'https://sarachov-roman.github.io/pidkhid/privacy.html';
+export const PRIVACY_URL = 'https://sarachov.github.io/pidkhid/privacy.html';
 
 /** Куди йдуть відгуки з кнопки «Написати розробнику» */
 export const FEEDBACK_EMAIL = 'sarachov.roman10@gmail.com';
