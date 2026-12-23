@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Platform, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../components/Icon';
@@ -14,7 +14,9 @@ import {
   cmpProgress,
 } from '../utils';
 import { fmtW, toV, tr } from '../i18n';
-import { drawWorkoutCard, shareCanvas } from '../monthCard';
+import { drawWorkoutCard, shareCanvas, type WorkoutCardData } from '../monthCard';
+import { type CardRef, shareCardNative, WorkoutShareCard } from '../components/ShareCard';
+import { isNative } from '../native';
 
 /** Підсумок тренування: що вийшло, рекорди і порівняння з минулим разом */
 export function SummaryScreen({
@@ -93,21 +95,28 @@ export function SummaryScreen({
   };
 
   const like = liftLike(vol);
+  const cardRef = useRef<CardRef>(null);
+  const cardData = (transparent = false): WorkoutCardData => ({
+    kicker: dayTag(t),
+    title: t.id === 'free' ? formatDayLong(date) : t.name,
+    date: formatDayLong(date),
+    color: t.color,
+    duration: duration > 60000 ? fmtDuration(duration) : null,
+    sets: setsCount,
+    kg: vol,
+    records: records.length,
+    items: items.filter((x) => x.ex).map((x) => ({ name: x.ex!.name, sets: fmtSets(x.s.sets, x.ex!.timed), pr: x.pr })),
+    like,
+    transparent,
+  });
   const shareImg = async (transparent = false) => {
     try {
-      const c = await drawWorkoutCard({
-        kicker: dayTag(t),
-        title: t.id === 'free' ? formatDayLong(date) : t.name,
-        date: formatDayLong(date),
-        color: t.color,
-        duration: duration > 60000 ? fmtDuration(duration) : null,
-        sets: setsCount,
-        kg: vol,
-        records: records.length,
-        items: items.filter((x) => x.ex).map((x) => ({ name: x.ex!.name, sets: fmtSets(x.s.sets, x.ex!.timed), pr: x.pr })),
-        like,
-        transparent,
-      });
+      if (isNative) {
+        const r = await shareCardNative(cardRef, `virtus-${date}.png`);
+        setShareMsg(r === 'failed' ? tr("Не вийшло створити картинку.") : null);
+        return;
+      }
+      const c = await drawWorkoutCard(cardData(transparent));
       const r = await shareCanvas(c, `virtus-${date}${transparent ? '-story' : ''}.png`);
       setShareMsg(r === 'saved' ? tr("Картинку збережено в «Завантаження».") : r === 'failed' ? tr("Не вийшло створити картинку.") : null);
     } catch {
@@ -209,6 +218,13 @@ export function SummaryScreen({
         ) : null}
 
         <View style={st.actions}>
+          {isNative && items.length > 0 ? (
+            <>
+              <Button icon="upload" label={tr("Поділитись картинкою")} color={t.color} onPress={() => shareImg(false)} style={{ height: 48 }} />
+              {/* картка для знімка: стоїть поза екраном */}
+              <View style={{ position: 'absolute', left: -5000, top: 0 }} pointerEvents="none"><WorkoutShareCard ref={cardRef} d={cardData()} /></View>
+            </>
+          ) : null}
           {Platform.OS === 'web' && items.length > 0 ? (
             <>
               <Button icon="upload" label={tr("Поділитись картинкою")} color={t.color} onPress={() => shareImg(false)} style={{ height: 48 }} />
