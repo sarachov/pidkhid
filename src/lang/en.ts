@@ -2644,4 +2644,7 @@ export const en: Record<string, string> = {
   "Коли час на легкий тиждень": "When it is time for an easy week",
   "Анонімна статистика": "Anonymous statistics",
   "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Only a counter: opened the app, finished a workout. No names, no records",
+  "Щось пішло не так": "Something went wrong",
+  "Твої записи на місці. Відкрий застосунок ще раз.": "Your records are safe. Open the app again.",
+  "Відкрити знову": "Open again",
 };

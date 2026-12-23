@@ -59,3 +59,17 @@ export async function pingOpen(account: boolean) {
 
 /** Тренування закінчено */
 export const pingWorkout = (account: boolean) => { send(true, account); };
+
+let reported = 0;
+/** Збій екрана: надсилаємо лише текст помилки й версію, не більше трьох за запуск. Без записів і без імен */
+export function reportError(e: unknown) {
+  if (reported >= 3) return;
+  reported += 1;
+  (async () => {
+    try {
+      if (quiet() || (await statsOff())) return;
+      const msg = (e instanceof Error ? `${e.name}: ${e.message}\n${(e.stack ?? '').split('\n').slice(0, 6).join('\n')}` : String(e)).slice(0, 900);
+      await anonRpc('log_error', { p_message: msg, p_platform: platform(), p_version: APP_VERSION, p_lang: prefs.lang });
+    } catch {}
+  })();
+}

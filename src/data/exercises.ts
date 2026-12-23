@@ -187,7 +187,7 @@ export const presetExercises: Exercise[] = [
   { id: 'seated-knee-tuck', name: tr("Підтягування колін сидячи на лаві"), group: 'core', bodyweight: true },
   { id: 'pallof', name: tr("Паллоф-прес на блоці"), group: 'core' },
 
-  // Ще вправи з бази анімацій (© Gym visual)
+  // Ще вправи з бази анімацій
   { id: 'bb-hack-squat', name: tr("Гакк-присідання зі штангою"), group: 'legs' },
   { id: 'zercher-squat', name: tr("Присідання Зерхера"), group: 'legs' },
   { id: 'wide-squat', name: tr("Присідання зі штангою широкою постановкою"), group: 'legs' },
@@ -337,7 +337,7 @@ export const presetExercises: Exercise[] = [
   { id: 'l-sit', name: tr("Кут (L-сід)"), group: 'core', bodyweight: true, timed: true },
   { id: 'landmine-180', name: tr("Повороти зі штангою (лендмайн 180)"), group: 'core' },
 
-  // Третя порція вправ з бази анімацій (© Gym visual)
+  // Третя порція вправ з бази анімацій
   { id: 'kb-swing', name: tr("Махи гирею"), group: 'legs' },
   { id: 'thruster', name: tr("Трастер зі штангою"), group: 'legs' },
   { id: 'power-clean', name: tr("Взяття штанги на груди"), group: 'legs' },

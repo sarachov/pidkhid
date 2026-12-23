@@ -6,7 +6,7 @@ import { useFonts } from 'expo-font';
 import { loadDisplayFont } from './src/displayFont';
 import { StatusBar } from 'expo-status-bar';
 import { ProHost } from './src/pro';
-import { pingOpen } from './src/stats';
+import { pingOpen, reportError } from './src/stats';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, BackHandler, Image, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -413,12 +413,33 @@ function StatsPing() {
   return null;
 }
 
+/** Якщо екран упав, людина бачить пояснення й кнопку, а не білий аркуш. Записи при цьому цілі */
+class Crash extends React.Component<{ children: React.ReactNode }, { err: boolean }> {
+  state = { err: false };
+  static getDerivedStateFromError() { return { err: true }; }
+  componentDidCatch(e: unknown) { reportError(e); }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return (
+      <View style={{ flex: 1, backgroundColor: '#0C0A07', alignItems: 'center', justifyContent: 'center', padding: 28, gap: 14 }}>
+        <Text style={{ color: '#F3EADB', fontSize: 20, fontWeight: '800', textAlign: 'center' }}>{tr("Щось пішло не так")}</Text>
+        <Text style={{ color: '#B5A98F', fontSize: 15, lineHeight: 21, textAlign: 'center' }}>{tr("Твої записи на місці. Відкрий застосунок ще раз.")}</Text>
+        <Text
+          onPress={() => (Platform.OS === 'web' && typeof location !== 'undefined' ? location.reload() : this.setState({ err: false }))}
+          accessibilityRole="button"
+          style={{ color: '#0C0A07', backgroundColor: '#D8B25A', fontSize: 16, fontWeight: '800', paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14, overflow: 'hidden' }}
+        >{tr("Відкрити знову")}</Text>
+      </View>
+    );
+  }
+}
+
 function Root() {
   const [client, setClient] = useState<Client | null>(null);
   const ctx = useMemo(() => ({ open: (c: Client) => setClient(c) }), []);
   return (
     <ClientModeCtx.Provider value={ctx}>
-      <Navigator />
+      <Crash><Navigator /></Crash>
       <ReminderLoop />
       <AuthOverlay />
       <ProHost />

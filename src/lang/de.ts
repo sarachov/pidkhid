@@ -2644,6 +2644,9 @@ export const de: Record<string, string> = {
   "Коли час на легкий тиждень": "Wann eine leichte Woche fällig ist",
   "Анонімна статистика": "Anonyme Statistik",
   "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Nur ein Zähler: App geöffnet, Training beendet. Keine Namen, keine Einträge",
+  "Щось пішло не так": "Etwas ist schiefgelaufen",
+  "Твої записи на місці. Відкрий застосунок ще раз.": "Deine Einträge sind sicher. Öffne die App noch einmal.",
+  "Відкрити знову": "Erneut öffnen",
 };
 /** Як виконувати вправу, кроки */
 export const deHow: Record<string, string[]> = {

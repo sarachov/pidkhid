@@ -294,7 +294,6 @@ export function DataGroup({ onLayout, onData }: G & { onData: () => void }) {
 }
 
 const CREDITS: { what: string; who: string; url: string }[] = [
-  { what: "Анімації вправ", who: '© Gym visual', url: 'https://gymvisual.com/' },
   { what: "Малюнки аватарів", who: 'game-icons.net, CC BY 3.0', url: 'https://game-icons.net/' },
   { what: "Мармурові голови", who: 'Cleveland Museum of Art, Open Access', url: 'https://www.clevelandart.org/open-access' },
 ];
@@ -311,7 +310,7 @@ export function AboutGroup({ onLayout }: G) {
         <Row icon="send" label={tr("Написати розробнику")} hint={tr("Помилка, ідея чи питання")} onPress={() => void writeToDev(acc.user?.email ?? null)} go />
         <Row icon="check" label={tr("Політика конфіденційності")} onPress={() => void Linking.openURL(PRIVACY_URL)} go role="link" />
         <SwitchRow icon="chart" label={tr("Анонімна статистика")} hint={tr("Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів")} on={stats} onChange={(v) => { setStats(v); void setStatsOff(!v); }} />
-        <Row icon="star" label={tr("Подяки й ліцензії")} hint={tr("Анімації вправ, малюнки аватарів")} onPress={() => setCredits(true)} go />
+        <Row icon="star" label={tr("Подяки й ліцензії")} hint={tr("Малюнки аватарів")} onPress={() => setCredits(true)} go />
       </Group>
       {credits ? (
         <Sheet title={tr("Подяки й ліцензії")} onClose={() => setCredits(false)}>

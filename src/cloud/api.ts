@@ -203,7 +203,7 @@ async function fresh(): Promise<Session | null> {
         return session;
       } catch (e) {
         // сервер відкинув вхід: виходимо; немає мережі: лишаємо сесію і пробуємо пізніше
-        if (e instanceof CloudError && e.status >= 400 && e.status < 500) {
+        if (e instanceof CloudError && e.status >= 400 && e.status < 500 && e.status !== 429 && e.status !== 408) { // «забагато запитів» — не привід виходити з акаунта
           await setSession(null);
           return null;
         }

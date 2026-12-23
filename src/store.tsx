@@ -409,7 +409,12 @@ export function StoreProvider({
           setRaw(migrate({ sessions: demoSessions() }));
         }
       } catch {
-        // пошкоджені дані: стартуємо з чистого аркуша, щоб застосунок не падав
+        // пошкоджені дані: стартуємо з чистого аркуша, щоб застосунок не падав,
+        // але спершу відкладаємо зіпсований запис убік — перше ж збереження інакше затре його назавжди
+        try {
+          const bad = await AsyncStorage.getItem(storageKey);
+          if (bad) await AsyncStorage.setItem(`${storageKey}:damaged`, bad);
+        } catch {}
       }
       loaded.current = true;
       setReady(true);

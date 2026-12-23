@@ -92,7 +92,10 @@
   "Не зараз": "Pas maintenant",
   "Коли час на легкий тиждень": "Quand une semaine légère s’impose",
   "Анонімна статистика": "Statistiques anonymes",
-  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Juste un compteur : appli ouverte, séance terminée. Ni noms ni données"
+  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Juste un compteur : appli ouverte, séance terminée. Ni noms ni données",
+  "Щось пішло не так": "Un problème est survenu",
+  "Твої записи на місці. Відкрий застосунок ще раз.": "Tes données sont intactes. Rouvre l’appli.",
+  "Відкрити знову": "Rouvrir"
  },
  "pt": {
   "Почати з цією": "Começar",
@@ -187,7 +190,10 @@
   "Не зараз": "Agora não",
   "Коли час на легкий тиждень": "Quando é hora de uma semana leve",
   "Анонімна статистика": "Estatísticas anónimas",
-  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Só um contador: abriste a app, terminaste um treino. Sem nomes nem registos"
+  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Só um contador: abriste a app, terminaste um treino. Sem nomes nem registos",
+  "Щось пішло не так": "Algo correu mal",
+  "Твої записи на місці. Відкрий застосунок ще раз.": "Os teus registos estão a salvo. Abre a app de novo.",
+  "Відкрити знову": "Abrir de novo"
  },
  "de": {
   "Почати з цією": "Damit starten",
@@ -285,7 +291,10 @@
   "Не зараз": "Nicht jetzt",
   "Коли час на легкий тиждень": "Wann eine leichte Woche fällig ist",
   "Анонімна статистика": "Anonyme Statistik",
-  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Nur ein Zähler: App geöffnet, Training beendet. Keine Namen, keine Einträge"
+  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Nur ein Zähler: App geöffnet, Training beendet. Keine Namen, keine Einträge",
+  "Щось пішло не так": "Etwas ist schiefgelaufen",
+  "Твої записи на місці. Відкрий застосунок ще раз.": "Deine Einträge sind sicher. Öffne die App noch einmal.",
+  "Відкрити знову": "Erneut öffnen"
  },
  "es": {
   "Почати з цією": "Empezar",
@@ -380,7 +389,10 @@
   "Не зараз": "Ahora no",
   "Коли час на легкий тиждень": "Cuándo toca una semana suave",
   "Анонімна статистика": "Estadísticas anónimas",
-  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Solo un contador: abriste la app, terminaste un entrenamiento. Sin nombres ni registros"
+  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Solo un contador: abriste la app, terminaste un entrenamiento. Sin nombres ni registros",
+  "Щось пішло не так": "Algo ha fallado",
+  "Твої записи на місці. Відкрий застосунок ще раз.": "Tus registros están a salvo. Abre la app de nuevo.",
+  "Відкрити знову": "Abrir de nuevo"
  },
  "pl": {
   "перший такий період": "pierwszy taki okres",
@@ -473,6 +485,9 @@
   "Не зараз": "Nie teraz",
   "Коли час на легкий тиждень": "Kiedy czas na lżejszy tydzień",
   "Анонімна статистика": "Anonimowe statystyki",
-  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Tylko licznik: otwarcie aplikacji, zakończony trening. Bez imion i wpisów"
+  "Лише лічильник: відкрив застосунок, закінчив тренування. Без імен і записів": "Tylko licznik: otwarcie aplikacji, zakończony trening. Bez imion i wpisów",
+  "Щось пішло не так": "Coś poszło nie tak",
+  "Твої записи на місці. Відкрий застосунок ще раз.": "Twoje wpisy są bezpieczne. Otwórz aplikację ponownie.",
+  "Відкрити знову": "Otwórz ponownie"
  }
 }
